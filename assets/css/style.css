@@ -1136,12 +1136,12 @@ td {
   color: #fff;
 }
 
+/* Brand Red: #B01A00 (hardcoded so dark-mode --accent doesn't break the red scale) */
 .diff-ad {
-  background-color: var(--accent);
+  background-color: #b01a00;
   color: #fff;
 }
 
-/* Brand Red: #B01A00 */
 .diff-d {
   background-color: #c91e00;
   color: #fff;
