@@ -111,8 +111,9 @@ module MatephisAids
 
   def solution(body)
     long = visible_length(body) > SHORT_MAX
-    %(<span class="solution-tag#{' is-long' if long}"><span class="aid-label">Soluzione</span> ) +
-      %(<span class="solution-text" tabindex="0" role="button" aria-expanded="false">#{body}</span></span><span class="aid-end"></span>)
+    text = %(<span class="solution-text" tabindex="0" role="button" aria-expanded="false">#{body}</span>)
+    text = %(<span class="aid-body">#{text}</span>) if long
+    %(<span class="solution-tag#{' is-long' if long}"><span class="aid-label">Soluzione</span> #{text}</span><span class="aid-end"></span>)
   end
 
   def hint(body, number)

@@ -1194,16 +1194,19 @@ td {
 
 /* --- Hints, Solutions, Working, Notes --- */
 /* Markup from _plugins/solution_styler.rb and details_converter.rb, behaviour in
-   assets/js/matephis-aids.js. Whatever lacks .is-revealed stays hidden; the board reveals
-   the same elements with its step buttons. */
+   assets/js/matephis-aids.js. Labels stay flush left with a +/− cue; revealed bodies sit
+   below them behind a uniform 2px left rail. Whatever lacks .is-revealed stays hidden;
+   the board reveals the same elements with its step buttons. */
 
 .aid-label {
   font-family: var(--font-title);
   font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.4;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--secondary-text);
+  transition: color 0.15s ease;
 }
 
 .solution-tag,
@@ -1212,12 +1215,61 @@ details.work {
   color: var(--text-soft);
 }
 
+/* Shared flush-left header row for block aids (hints, long solutions, working) */
+.hint-tag .aid-label,
+.solution-tag.is-long .aid-label,
+details.work > summary {
+  display: flex;
+  width: fit-content;
+  align-items: baseline;
+  gap: 0.45em;
+  margin-right: 0;
+  padding: 0.15rem 0;
+}
+
+/* Shared +/− cue for block aids (hints, long solutions, working) */
+.hint-next::after,
+.hints .hint-tag[role="button"] .aid-label::after,
+.content .solution-tag.is-long .aid-label::after,
+details.work > summary::after {
+  content: "+";
+  font-family: var(--font-plot);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.hints .hint-tag[role="button"] .aid-label::after,
+.content .solution-tag.is-long.is-revealed .aid-label::after,
+details.work[open] > summary::after {
+  content: "\2212";
+}
+
+/* Shared left rail for revealed block bodies */
+.hint-tag .hint-text,
+.solution-tag.is-long .aid-body,
+.solution-tag.is-long > .solution-text,
+details.work > .details-content {
+  display: block;
+  margin-top: 0.25rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--border);
+  font-size: var(--scale-sm);
+  transition: border-color 0.2s ease;
+}
+
 /* A short solution floats on the exercise's last line, or right-aligned just below it */
 .solution-tag {
   float: right;
   max-width: 100%;
   margin-left: 1.5em;
   cursor: pointer;
+}
+
+.hint-next + .solution-tag:not(.is-long) {
+  margin-top: 0.35rem;
+  padding: 0.15rem 0;
 }
 
 .solution-tag .aid-label {
@@ -1238,20 +1290,19 @@ li li .solution-tag:not(.is-long) .aid-label {
   display: none;
 }
 
-/* A long one becomes a block, whose rule turns red once revealed */
+/* A long solution sits flush left like Svolgimento; its body's rail turns red once revealed */
 .solution-tag.is-long {
   float: none;
   display: block;
-  margin: 0.5rem 0 0;
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--border);
+  margin: 0.35rem 0 0;
 }
 
-.solution-tag.is-long .aid-label {
+.solution-tag.is-long .solution-text {
   display: block;
 }
 
-.solution-tag.is-long.is-revealed {
+.solution-tag.is-long.is-revealed .aid-body,
+.solution-tag.is-long.is-revealed > .solution-text {
   border-left-color: var(--accent);
 }
 
@@ -1272,26 +1323,23 @@ li li .solution-tag:not(.is-long) .aid-label {
   user-select: text;
 }
 
-/* Hints: one at a time, each on its own line, with the button below them */
-.hints::before {
-  content: "";
-  display: block;
+/* Hints: flow-root contains the first hint's margin-top so it never collapses out of a
+   paragraph that starts right after a plot or code block, matching .hint-next. */
+.hints {
+  display: flow-root;
+}
+
+.hints > br {
+  display: none;
 }
 
 .hint-tag {
   display: none;
-  margin-top: 0.4rem;
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--border);
-  font-size: var(--scale-sm);
+  margin-top: 0.35rem;
 }
 
 .hint-tag.is-revealed {
   display: block;
-}
-
-.hint-tag .aid-label {
-  margin-right: 0.45em;
 }
 
 /* A revealed hint hides again on tap, with the ones after it */
@@ -1306,12 +1354,21 @@ li li .solution-tag:not(.is-long) .aid-label {
 
 .hint-next {
   appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: top;
+  gap: 0.45em;
   margin: 0.35rem 1.25em 0 0;
   padding: 0.15rem 0;
   border: 0;
   background: none;
   font: inherit;
+  line-height: 1.4;
   cursor: pointer;
+}
+
+.hint-next[hidden] {
+  display: none;
 }
 
 .hint-next:hover .aid-label,
@@ -1320,9 +1377,9 @@ li li .solution-tag:not(.is-long) .aid-label {
 }
 
 .hint-count {
-  margin-left: 0.4em;
   font-family: var(--font-plot);
   font-size: 0.7rem;
+  line-height: 1;
   color: var(--secondary-text);
 }
 
@@ -1335,28 +1392,16 @@ details.work {
 }
 
 /* The +/− follows the label on its baseline instead of sitting at a fixed offset */
-details.work > summary {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45em;
-  padding: 0.15rem 0;
+details.work > summary .aid-label {
+  margin-right: 0;
 }
 
 details.work > summary::after {
   position: static;
-  font-size: 0.8rem;
-  line-height: 1;
 }
 
 details.work > summary:hover .aid-label {
   color: var(--accent);
-}
-
-details.work > .details-content {
-  margin-top: 0.25rem;
-  padding-left: 0.9rem;
-  border-left: 1px solid var(--border);
-  font-size: var(--scale-sm);
 }
 
 details.work li::marker {
