@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light" data-palette="new">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matephis UI — option tester (#53 mockup)</title>
+<link rel="stylesheet" href="mp-mockup.css">
+</head>
+<body>
+
+<!-- ============ HARNESS ============ -->
+<div class="harness mp" data-sel="ink" data-round="square" data-switch="square" data-shadow="none">
+  <div class="wrap">
+    <div class="harness-top">
+      <h1>Matephis UI — option tester</h1>
+      <nav class="hnav"><a data-nav="ui-options.html" aria-current="page">Componenti</a><a data-nav="sliders.html">Slider</a></nav>
+      <span class="note">Mockup for #53, not site code. Real site fonts; colours from the palette rework (2026-12-06 decisions), switchable to the current site. <span style="color:var(--accent)">•</span> = my suggestion. Choices are kept in the URL.</span>
+    </div>
+    <div class="harness-grid">
+      <div class="hctl"><span>Palette</span><div class="mp-seg" role="radiogroup" data-key="palette"><button role="radio" data-v="new">New (#40)</button><button role="radio" data-v="current">Current</button></div></div>
+      <div class="hctl"><span>Theme</span><div class="mp-seg" role="radiogroup" data-key="theme"><button role="radio" data-v="light">Light</button><button role="radio" data-v="dark">Dark</button></div></div>
+      <div class="hctl"><span>Scale</span><div class="mp-seg" role="radiogroup" data-key="scale"><button role="radio" data-v="1">Page 1×</button><button role="radio" data-v="1.25">Touch 1.25×</button><button role="radio" data-v="1.3">Board 52 px</button><button role="radio" data-v="2.2">Board 88 px</button></div></div>
+      <div class="hctl"><span>D1 shadows</span><div class="mp-seg" role="radiogroup" data-key="shadow"><button role="radio" data-v="none">None</button><button role="radio" data-v="float" class="rec">Floating only</button></div></div>
+      <div class="hctl"><span>D2 selected</span><div class="mp-seg" role="radiogroup" data-key="sel"><button role="radio" data-v="ink" class="rec">Ink</button><button role="radio" data-v="fill">Red fill</button><button role="radio" data-v="outline">Red outline</button><button role="radio" data-v="tint">Red tint</button></div></div>
+      <div class="hctl"><span>D3 round</span><div class="mp-seg" role="radiogroup" data-key="round"><button role="radio" data-v="square" class="rec">All square</button><button role="radio" data-v="dots">Round dots</button></div></div>
+      <div class="hctl"><span>D4 switch</span><div class="mp-seg" role="radiogroup" data-key="switch"><button role="radio" data-v="square" class="rec">Square</button><button role="radio" data-v="pill">Pill</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STAGE ============ -->
+<main id="stage" class="mp">
+<div class="wrap">
+
+  <!-- 0. Palette -->
+  <section class="section">
+    <header><h2>0 · Palette</h2><p>Layer 1, from the palette rework. Components never read these directly: they go through the UI roles (layer 2).</p></header>
+    <div class="cols" style="grid-template-columns:1fr">
+      <div class="card"><div class="sw-grid" id="sw-greys"></div></div>
+      <div class="card"><div class="sw-ramps" id="sw-ramps"></div></div>
+    </div>
+  </section>
+
+  <!-- 1. States -->
+  <section class="section">
+    <header><h2>1 · Stati</h2><p>Every component, every state, forced so you can compare without hovering. Selected always beats hover.</p></header>
+    <div class="card"><div class="states">
+      <span></span><span class="h">rest</span><span class="h">hover</span><span class="h">pressed</span><span class="h">selected</span><span class="h">focus</span><span class="h">disabled</span>
+
+      <span class="n">mp-btn</span>
+      <span><button class="mp-btn">Annulla</button></span><span><button class="mp-btn is-hover">Annulla</button></span><span><button class="mp-btn is-active">Annulla</button></span><span class="label">—</span><span><button class="mp-btn is-focus">Annulla</button></span><span><button class="mp-btn" disabled>Annulla</button></span>
+
+      <span class="n">primary</span>
+      <span><button class="mp-btn mp-btn--primary">Inserisci</button></span><span><button class="mp-btn mp-btn--primary is-hover">Inserisci</button></span><span><button class="mp-btn mp-btn--primary is-active">Inserisci</button></span><span class="label">—</span><span><button class="mp-btn mp-btn--primary is-focus">Inserisci</button></span><span><button class="mp-btn mp-btn--primary" disabled>Inserisci</button></span>
+
+      <span class="n">toggle</span>
+      <span><button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="pen"></button></span><span><button class="mp-icon-btn mp-toggle is-hover" aria-pressed="false" data-ic="pen"></button></span><span><button class="mp-icon-btn mp-toggle is-active" aria-pressed="false" data-ic="pen"></button></span><span><button class="mp-icon-btn mp-toggle is-hover" aria-pressed="true" data-ic="pen"></button></span><span><button class="mp-icon-btn mp-toggle is-focus" aria-pressed="true" data-ic="pen"></button></span><span><button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="pen" disabled></button></span>
+
+      <span class="n">segmented</span>
+      <span><div class="mp-seg"><button>Fine</button></div></span><span><div class="mp-seg"><button class="is-hover">Fine</button></div></span><span><div class="mp-seg"><button class="is-hover" style="background:var(--mp-surface-3)">Fine</button></div></span><span><div class="mp-seg"><button class="is-selected is-hover">Fine</button></div></span><span><div class="mp-seg"><button class="is-selected is-focus">Fine</button></div></span><span><div class="mp-seg"><button disabled>Fine</button></div></span>
+
+      <span class="n">chip</span>
+      <span><button class="mp-chip">x ∈ A</button></span><span><button class="mp-chip is-hover">x ∈ A</button></span><span><button class="mp-chip is-hover" style="background:var(--mp-surface-3)">x ∈ A</button></span><span><button class="mp-chip is-selected">x ∈ A</button></span><span><button class="mp-chip is-focus">x ∈ A</button></span><span><button class="mp-chip" disabled>x ∈ A</button></span>
+
+      <span class="n">switch</span>
+      <span><input type="checkbox" role="switch" class="mp-switch"></span><span class="label">border → ink</span><span class="label">—</span><span><input type="checkbox" role="switch" class="mp-switch" checked></span><span><input type="checkbox" role="switch" class="mp-switch is-focus" checked></span><span><input type="checkbox" role="switch" class="mp-switch" disabled></span>
+
+      <span class="n">colour</span>
+      <span><button class="mp-dot" aria-pressed="false" aria-label="rosso" style="--c: var(--pen-1)"><i></i></button></span><span><button class="mp-dot is-hover" aria-pressed="false" aria-label="rosso" style="--c: var(--pen-1)"><i></i></button></span><span class="label">—</span><span><button class="mp-dot" aria-pressed="true" aria-label="rosso" style="--c: var(--pen-1)"><i></i></button></span><span><button class="mp-dot is-focus" aria-pressed="true" aria-label="rosso" style="--c: var(--pen-1)"><i></i></button></span><span><button class="mp-dot" aria-pressed="false" aria-label="rosso" style="--c: var(--pen-1)" disabled><i></i></button></span>
+
+      <span class="n">field</span>
+      <span class="mp-field"><input value="2,5" size="5"></span><span class="mp-field"><input class="is-hover" value="2,5" size="5"></span><span class="label">—</span><span class="label">—</span><span class="mp-field"><input class="is-focus" value="2,5" size="5"></span><span class="mp-field"><input value="2,5" size="5" disabled></span>
+
+      <span class="n">checkbox</span>
+      <span><input type="checkbox" class="mp-checkbox"></span><span class="label">border → ink</span><span class="label">—</span><span><input type="checkbox" class="mp-checkbox" checked></span><span><input type="checkbox" class="mp-checkbox is-focus" checked></span><span><input type="checkbox" class="mp-checkbox" disabled checked></span>
+    </div></div>
+  </section>
+
+  <!-- 2. On/off -->
+  <section class="section">
+    <header><h2>2 · Acceso / spento</h2><p>Switch if it applies at once · checkbox to pick items in a list or form · toggle button for a tool or mode.</p></header>
+    <div class="cols">
+      <div class="card">
+        <h3>Switch — opzioni della lavagna</h3><p class="why">Replaces the 11 native checkboxes in board options. Each one applies immediately.</p>
+        <label class="switch-row"><span>Tema scuro<small>Lavagna e pannelli</small></span><input type="checkbox" role="switch" class="mp-switch" data-theme-switch></label>
+        <label class="switch-row"><span>Solo penna<small>Il dito sposta, la penna scrive</small></span><input type="checkbox" role="switch" class="mp-switch" checked></label>
+        <label class="switch-row"><span>Blocca zoom</span><input type="checkbox" role="switch" class="mp-switch"></label>
+        <label class="switch-row"><span>Cancella col palmo</span><input type="checkbox" role="switch" class="mp-switch" checked></label>
+        <div class="mp-range-row" style="padding:6px 0"><span class="label">Soglia</span><input type="range" class="mp-range" min="26" max="80" step="2" value="44" data-unit=" px"><output>44 px</output></div>
+      </div>
+      <div class="card">
+        <h3>Checkbox — scegliere elementi</h3><p class="why">Several items, confirmed with a button. Nothing happens until "Inserisci".</p>
+        <div class="stack">
+          <label class="check-row"><input type="checkbox" class="mp-checkbox" checked> Esercizio 1 · Dominio</label>
+          <label class="check-row"><input type="checkbox" class="mp-checkbox" checked> Esercizio 2 · Segno</label>
+          <label class="check-row"><input type="checkbox" class="mp-checkbox"> Esercizio 3 · Limiti</label>
+          <label class="check-row"><input type="checkbox" class="mp-checkbox"> Nascondi le soluzioni</label>
+          <div class="row" style="justify-content:flex-end; margin-top:4px"><button class="mp-btn">Annulla</button><button class="mp-btn mp-btn--primary">Inserisci 2</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Toggle button — strumenti e modalità</h3><p class="why">Exclusive tools in a group; standalone toggles stay on until pressed again.</p>
+        <div class="stack">
+          <div class="row" role="group" data-exclusive>
+            <button class="mp-icon-btn mp-toggle" aria-pressed="true" data-ic="pen" data-tip="Penna"></button>
+            <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="highlighter" data-tip="Evidenziatore"></button>
+            <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="eraser" data-tip="Gomma"></button>
+            <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="move" data-tip="Sposta"></button>
+          </div>
+          <div class="row">
+            <button class="mp-btn mp-toggle" aria-pressed="true"><span data-ic="grid"></span>Griglia</button>
+            <button class="mp-btn mp-toggle" aria-pressed="false"><span data-ic="magnet"></span>Aggancia</button>
+            <button class="mp-btn mp-toggle" aria-pressed="false"><span data-ic="lock"></span>Blocca</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. One of many -->
+  <section class="section">
+    <header><h2>3 · Una scelta tra molte</h2><p>Up to 4 short options → segmented · more, or long labels → dropdown · views of one panel → tabs.</p></header>
+    <div class="cols">
+      <div class="card">
+        <h3>Segmented</h3><p class="why">All options visible, one tap.</p>
+        <div class="stack">
+          <span class="label">Spessore</span>
+          <div class="mp-seg" role="radiogroup"><button role="radio" aria-checked="false">Fine</button><button role="radio" aria-checked="true">Medio</button><button role="radio" aria-checked="false">Spesso</button></div>
+          <span class="label">Sfondo</span>
+          <div class="mp-seg" role="radiogroup"><button role="radio" aria-checked="true">Bianco</button><button role="radio" aria-checked="false">Righe</button><button role="radio" aria-checked="false">Quadretti</button><button role="radio" aria-checked="false">Punti</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Dropdown (custom)</h3><p class="why">Replaces the playground's native selects. Arrow keys, type-ahead, Esc, outside tap. A hidden native &lt;select&gt; keeps .value and change working.</p>
+        <div class="stack">
+          <span class="label">Motore</span>
+          <div class="mp-select"><select id="pg-engine"><option value="physics">Fisica</option><option value="sets">Insiemi</option><option value="matephis" selected>Grafici</option><option value="circuit">Circuiti</option><option value="slides">Slide</option></select></div>
+          <span class="label">Esempio</span>
+          <div class="mp-select"><select><option>Parabola con parametro</option><option>Funzione a tratti</option><option>Asintoti obliqui</option><option>Derivata come pendenza</option><option>Integrale come area</option><option>Seno e coseno</option><option>Esponenziale e logaritmo</option><option>Retta tangente in un punto</option></select></div>
+          <details class="native-cmp" style="margin-top:6px"><summary class="label" style="cursor:pointer">Compare with today's native select</summary>
+            <div style="margin-top:6px"><select><option>Fisica</option><option>Insiemi</option><option selected>Grafici</option></select></div></details>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tabs</h3><p class="why">Board tabs + physics tabs become one. Tabs keep the red underline whatever D2 says.</p>
+        <div class="mp-tabs" role="tablist"><button role="tab" aria-selected="true">Grafico</button><button role="tab" aria-selected="false">Tabella</button><button role="tab" aria-selected="false">Energia</button></div>
+        <p class="label" style="padding-top:10px">Contenuto della scheda…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Numbers and text -->
+  <section class="section">
+    <header><h2>4 · Numeri e testo</h2><p>Continuous → range with readout · exact small steps → stepper · anything else → field.</p></header>
+    <div class="cols">
+      <div class="card">
+        <h3>Range</h3><p class="why">Bar thumb in ink; see the Slider page for the full design.</p>
+        <div class="mp-range-row"><span class="mono label">a</span><input type="range" class="mp-range" min="-3" max="3" step="0.05" value="1.5" data-fixed="2"><output>1.50</output></div>
+        <div class="mp-range-row"><span class="mono label">k</span><input type="range" class="mp-range" min="0" max="10" step="1" value="3" data-fixed="0"><output>3</output></div>
+      </div>
+      <div class="card">
+        <h3>Stepper</h3><p class="why">Speed, pen size, page number.</p>
+        <div class="row">
+          <span class="label">Velocità</span>
+          <div class="mp-stepper" data-values="0.25,0.5,1,2,4" data-i="2" data-suffix="×"><button class="mp-icon-btn" data-ic="minus" aria-label="Più lento"></button><output>1×</output><button class="mp-icon-btn" data-ic="plus" aria-label="Più veloce"></button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Field</h3><p class="why">Search, exam name, board fields. Focus: ink border + ring.</p>
+        <div class="stack">
+          <label class="mp-field"><span class="label">Nome</span><input type="text" placeholder="Nome e cognome"></label>
+          <label class="mp-field is-error"><span class="label">Funzione</span><input type="text" value="f(x) = 1/(x-"><span class="hint"><span data-ic="alert"></span>Parentesi non chiusa</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Colours, chips -->
+  <section class="section">
+    <header><h2>5 · Colori e chip</h2><p>Ink colours are content colours: they never style controls. Swatches are square like everything else (D3); the selected one gets a 2px ink frame, focus turns that frame red.</p></header>
+    <div class="cols">
+      <div class="card">
+        <h3>Colori dell'inchiostro</h3><p class="why">Board pens = site colours: ink, red, lake, pine, sunrise; then lavender, deep red, grey.</p>
+        <div class="row" role="group" data-exclusive data-dots></div>
+      </div>
+      <div class="card">
+        <h3>Chip</h3><p class="why">Toggled tags, set elements, removable filters.</p>
+        <div class="stack">
+          <div class="row"><button class="mp-chip" aria-pressed="true">Funzioni</button><button class="mp-chip" aria-pressed="false">Limiti</button><button class="mp-chip" aria-pressed="false">Derivate</button><button class="mp-chip" aria-pressed="true">Integrali</button></div>
+          <div class="row"><button class="mp-chip is-math" aria-pressed="false">A ∩ B</button><button class="mp-chip is-math" aria-pressed="true">A ∪ B</button><button class="mp-chip is-math" aria-pressed="false">A \ B</button></div>
+          <div class="row"><span class="mp-chip" style="cursor:default">Classe 4ªB <button class="x mp-icon-btn" style="width:auto;height:auto" aria-label="Rimuovi" data-ic="x"></button></span><span class="mp-chip" style="cursor:default">Difficoltà ★★ <button class="x mp-icon-btn" style="width:auto;height:auto" aria-label="Rimuovi" data-ic="x"></button></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Floating layers -->
+  <section class="section">
+    <header><h2>6 · Livelli flottanti e tooltip</h2><p>D1 decides the shadow. Tooltips show after hover, at once on keyboard focus, and on a long-press on touch.</p></header>
+    <div class="cols">
+      <div class="card dotted" style="min-height:calc(230px * var(--mp-scale))">
+        <div class="mp-popover" style="max-width:calc(280px * var(--mp-scale))">
+          <h4>Inserisci</h4>
+          <div class="stack">
+            <button class="mp-btn mp-btn--quiet" style="justify-content:flex-start"><span data-ic="grid"></span>Grafico di funzione</button>
+            <button class="mp-btn mp-btn--quiet" style="justify-content:flex-start"><span data-ic="move"></span>Simulazione di fisica</button>
+            <button class="mp-btn mp-btn--quiet" style="justify-content:flex-start"><span data-ic="text"></span>Testo</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tooltip</h3><p class="why">Hover, Tab to focus, or long-press with touch. Replaces the 33 native title= tooltips.</p>
+        <div class="row">
+          <button class="mp-icon-btn" data-ic="undo" data-tip="Annulla (⌘Z)"></button>
+          <button class="mp-icon-btn" data-ic="redo" data-tip="Ripeti (⇧⌘Z)"></button>
+          <button class="mp-icon-btn" data-ic="trash" data-tip="Cancella pagina"></button>
+          <button class="mp-icon-btn" data-ic="play" data-tip="Avvia simulazione"></button>
+          <span class="label" style="margin-left:10px">vs native:</span>
+          <button class="mp-icon-btn" data-ic="undo" title="Annulla (⌘Z)"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Messages -->
+  <section class="section">
+    <header><h2>7 · Messaggi</h2><p>One box, four roles. Status = names, not new colours: info lake, success pine, warning sunrise, error red with ✕.</p></header>
+    <div class="cols">
+      <div class="mp-message"><span data-ic="info"></span><b>Suggerimento</b><p>Studia prima il segno del denominatore.</p></div>
+      <div class="mp-message is-success"><span data-ic="check"></span><b>Salvato</b><p>La lavagna è stata salvata.</p></div>
+      <div class="mp-message is-warning"><span data-ic="alert"></span><b>Pagina pesante</b><p>Molti tratti: l'esportazione può essere lenta.</p></div>
+      <div class="mp-message is-error"><span data-ic="x"></span><b>Errore nel grafico</b><p>Espressione non valida alla riga 3.</p></div>
+    </div>
+  </section>
+
+  <!-- 8. In context -->
+  <section class="section">
+    <header><h2>8 · Nel contesto</h2><p>Same components on the board and in an engine. Switch Scale to "Board 88 px" to see the engine grow with the rail.</p></header>
+    <div class="board-mock dotted">
+      <div class="board-rail">
+        <div role="group" data-exclusive style="display:grid;gap:2px">
+          <button class="mp-icon-btn mp-toggle" aria-pressed="true" data-ic="pen" data-tip="Penna"></button>
+          <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="highlighter" data-tip="Evidenziatore"></button>
+          <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="eraser" data-tip="Gomma"></button>
+          <button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="move" data-tip="Sposta"></button>
+        </div>
+        <hr>
+        <button class="mp-icon-btn" data-ic="undo" data-tip="Annulla"></button>
+        <button class="mp-icon-btn" data-ic="redo" data-tip="Ripeti"></button>
+      </div>
+      <div class="board-pop">
+        <div class="mp-popover">
+          <h4>Penna</h4>
+          <div class="stack">
+            <div class="mp-seg" role="radiogroup"><button role="radio" aria-checked="true">Fine</button><button role="radio" aria-checked="false">Medio</button><button role="radio" aria-checked="false">Spesso</button></div>
+            <div class="row" role="group" data-exclusive data-dots data-n="5"></div>
+            <label class="switch-row" style="border:0"><span>Solo penna</span><input type="checkbox" role="switch" class="mp-switch" checked></label>
+          </div>
+        </div>
+        <div class="engine-mock mp-popover" style="padding:0">
+          <div class="engine-plot"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><line x1="0" y1="110" x2="300" y2="110" stroke="var(--mp-ink)" stroke-width="1"/><line x1="60" y1="0" x2="60" y2="150" stroke="var(--mp-ink)" stroke-width="1"/><path d="M0 150 Q 60 -40 140 70 T 300 20" fill="none" stroke="var(--red)" stroke-width="2"/><path d="M0 60 L300 130" fill="none" stroke="var(--lake)" stroke-width="2" stroke-dasharray="7 5"/></svg></div>
+          <div class="engine-bar">
+            <button class="mp-icon-btn" data-ic="play" data-tip="Avvia"></button>
+            <div class="mp-stepper" data-values="0.25,0.5,1,2,4" data-i="2" data-suffix="×"><button class="mp-icon-btn" data-ic="minus" aria-label="Più lento"></button><output>1×</output><button class="mp-icon-btn" data-ic="plus" aria-label="Più veloce"></button></div>
+            <div class="mp-range-row"><span class="mono label">a</span><input type="range" class="mp-range" min="-3" max="3" step="0.05" value="0.8" data-fixed="2"><output>0.80</output></div>
+          </div>
+        </div>
+      </div>
+      <div class="board-ink">f(x) = x² − 2x</div>
+    </div>
+  </section>
+
+  <!-- 9. Side by side -->
+  <section class="section">
+    <header><h2>9 · Fianco a fianco</h2><p>Each decision with all its options next to each other, ignoring the picks above.</p></header>
+    <h3 style="font-size:var(--mp-fs);margin:0 0 8px">D2 · Selected state</h3>
+    <div class="side" style="margin-bottom:22px">
+      <div data-sel="ink"><span class="t rec"><b>Ink</b> (board, draw today)</span><div class="sbs-d2"></div></div>
+      <div data-sel="fill"><span class="t"><b>Red fill</b> (plot today)</span><div class="sbs-d2"></div></div>
+      <div data-sel="outline"><span class="t"><b>Red outline</b> (physics today)</span><div class="sbs-d2"></div></div>
+      <div data-sel="tint"><span class="t"><b>Red tint</b> (new: palette steps)</span><div class="sbs-d2"></div></div>
+    </div>
+    <div class="cols">
+      <div><h3 style="font-size:var(--mp-fs);margin:0 0 8px">D1 · Shadows</h3>
+        <div class="side">
+          <div class="dotted" data-shadow="none"><span class="t"><b>None</b></span><div class="mp-popover"><h4>Penna</h4><div class="sbs-mini"></div></div></div>
+          <div class="dotted" data-shadow="float"><span class="t rec"><b>Floating only</b></span><div class="mp-popover"><h4>Penna</h4><div class="sbs-mini"></div></div></div>
+        </div></div>
+      <div><h3 style="font-size:var(--mp-fs);margin:0 0 8px">D3 · Round shapes</h3>
+        <div class="side">
+          <div data-round="square"><span class="t rec"><b>All square</b> (decided: swatches too)</span><div class="sbs-d3"></div></div>
+          <div data-round="dots"><span class="t"><b>Round dots</b> (dropped)</span><div class="sbs-d3"></div></div>
+        </div></div>
+      <div><h3 style="font-size:var(--mp-fs);margin:0 0 8px">D4 · Switch</h3>
+        <div class="side">
+          <div data-switch="square"><span class="t rec"><b>Square</b></span><div class="sbs-d4"></div></div>
+          <div data-switch="pill"><span class="t"><b>Pill</b></span><div class="sbs-d4"></div></div>
+        </div></div>
+    </div>
+  </section>
+
+</div>
+</main>
+<div class="mp-tooltip" role="tooltip" id="mp-tip" hidden></div>
+
+<template id="tpl-d2">
+  <div class="stack">
+    <div class="row" role="group" data-exclusive><button class="mp-icon-btn mp-toggle" aria-pressed="true" data-ic="pen"></button><button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="highlighter"></button><button class="mp-icon-btn mp-toggle" aria-pressed="false" data-ic="eraser"></button></div>
+    <div class="mp-seg" role="radiogroup"><button role="radio" aria-checked="false">Fine</button><button role="radio" aria-checked="true">Medio</button><button role="radio" aria-checked="false">Spesso</button></div>
+    <div class="row"><button class="mp-chip" aria-pressed="true">A ∪ B</button><button class="mp-chip" aria-pressed="false">A ∩ B</button></div>
+    <label class="check-row" style="min-height:0"><input type="checkbox" role="switch" class="mp-switch" checked> Solo penna</label>
+    <label class="check-row" style="min-height:0"><input type="checkbox" class="mp-checkbox" checked> Esercizio 1</label>
+    <div class="row"><button class="mp-btn mp-btn--primary">Inserisci</button><button class="mp-btn">Annulla</button></div>
+  </div>
+</template>
+<template id="tpl-mini">
+  <div class="stack"><div class="mp-seg" role="radiogroup"><button role="radio" aria-checked="true">Fine</button><button role="radio" aria-checked="false">Medio</button></div><div class="row" role="group" data-exclusive data-dots data-n="4"></div></div>
+</template>
+<template id="tpl-d3">
+  <div class="stack"><div class="row" role="group" data-exclusive data-dots data-n="5"></div><div class="mp-range-row"><span class="mono label">a</span><input type="range" class="mp-range" min="0" max="10" step="0.1" value="6.2" data-fixed="1"><output>6.2</output></div></div>
+</template>
+<template id="tpl-d4">
+  <div class="stack"><label class="switch-row"><span>Tema scuro</span><input type="checkbox" role="switch" class="mp-switch"></label><label class="switch-row"><span>Solo penna</span><input type="checkbox" role="switch" class="mp-switch" checked></label></div>
+</template>
+
+<script src="mp-mockup.js"></script>
+</body>
+</html>

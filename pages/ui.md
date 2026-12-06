@@ -1,0 +1,175 @@
+---
+title: UI
+layout: Post
+permalink: /ui/
+content-type: static
+toc: false
+sitemap: false
+noindex: true
+---
+
+{%- comment -%}
+Unlisted reference page for the UI guidelines (docs/ui-guidelines.md, #53).
+It renders today's controls with their real classes and CSS, in both themes (site toggle),
+as the baseline for before/after captures (docs/ui-audit/tools/cdp.mjs). As the mp-*
+components land (#96–#100), each gets a section here in the PR of its first use.
+Only stylesheets are loaded: no engine or board script runs on this page.
+{%- endcomment -%}
+
+{%- capture pen -%}<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Z"/></svg>{%- endcapture -%}
+
+<link href="{{ site.baseurl }}/assets/css/matephis-plot.css?v={{ site.data.engines.plot.css }}" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-physics.css?v={{ site.data.engines.physics.css }}" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-sets.css?v={{ site.data.engines.sets.css }}" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.1" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.24" rel="stylesheet" />
+
+<style>
+  .uispec { font-family: var(--font); color: var(--text); }
+  .uispec > p.lead { color: var(--text-soft); max-width: 46rem; }
+  .uispec h2 { font: 600 1.15rem/1.3 var(--font-title); color: var(--title); margin: 2.2rem 0 .5rem; }
+  .uispec h2 small { font: 400 .78rem var(--font-plot); color: var(--secondary-text); margin-left: .5em; }
+  .uispec .why { color: var(--text-soft); font-size: .9rem; margin: 0 0 .8rem; max-width: 46rem; }
+  .uispec .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 22px; margin: 0 0 1rem; }
+  .uispec .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; }
+  .uispec .cap { font: 11px/1.25 var(--font-plot); color: var(--secondary-text); text-align: center; max-width: 140px; }
+  .uispec .swatch { width: 64px; height: 40px; border: 1px solid var(--border); }
+  .uispec .type-row { display: grid; grid-template-columns: 9rem 1fr; gap: 6px 16px; align-items: baseline; margin-bottom: 1rem; }
+  .uispec .type-row code { font-size: .78rem; color: var(--secondary-text); }
+  /* the board's root is a full-screen layer on /board/; here it is only a scope for its classes */
+  .uispec .board-root { position: static; inset: auto; width: auto; height: auto; overflow: visible; display: block; background: none; }
+  .uispec .board-root.is-xl { --bu-n: 88; --bu-k: 1.05; }
+  .uispec .board-popover { position: static; display: block; max-width: 340px; }
+</style>
+
+<div class="uispec">
+
+<p class="lead">Reference for the <a href="https://github.com/Bradwave/matephis/blob/main/docs/ui-guidelines.md">UI guidelines</a>. Every control below uses its real class and stylesheet, as it is today. Use the theme toggle for dark mode; hover, press and focus are live. The groups follow the component catalogue (§4): each row shows the variants that one <code>mp-*</code> component will replace.</p>
+
+<h2>Colours <small>style.css variables</small></h2>
+<p class="why">UI roles become <code>--mp-*</code> tokens (#96) mapped onto the palette (#40). Data colours never style controls.</p>
+<div class="row">
+  <div class="cell"><div class="swatch" style="background:var(--bg)"></div><div class="cap">--bg</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--bg2)"></div><div class="cap">--bg2</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--border)"></div><div class="cap">--border</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--rule)"></div><div class="cap">--rule</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--secondary-text)"></div><div class="cap">--secondary-text</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--text-soft)"></div><div class="cap">--text-soft</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--text)"></div><div class="cap">--text</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--title)"></div><div class="cap">--title</div></div>
+  <div class="cell"><div class="swatch" style="background:var(--accent)"></div><div class="cap">--accent</div></div>
+</div>
+
+<h2>Type <small>four roles</small></h2>
+<div class="type-row">
+  <code>--font-title</code><span style="font:600 1.2rem var(--font-title);color:var(--title)">Opzioni lavagna</span>
+  <code>--font</code><span style="font-family:var(--font)">Cancella col palmo, solo penna, tema scuro</span>
+  <code>--font-plot</code><span style="font-family:var(--font-plot)">a = 1.50 · θ = 45° · t = 1.20 s</span>
+  <code>--font-code</code><span style="font-family:var(--font-code)">plot: y = sin(x)</span>
+</div>
+
+<h2>Buttons <small>→ mp-btn, mp-btn--primary</small></h2>
+<div class="row">
+  <div class="cell"><a class="btn" href="#ui-buttons">Leggi</a><div class="cap">site .btn</div></div>
+  <div class="cell"><button type="button" class="matephis-physics-button">Avvia</button><div class="cap">physics / sets button</div></div>
+  <div class="cell"><div class="playground-bar"><button type="button">Copia blocco</button></div><div class="cap">playground (browser default)</div></div>
+  <div class="cell"><div class="exam-actions"><button type="button" class="btn">Estrai</button></div><div class="cap">exam .btn</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-action-btn">Annulla</button></div><div class="cap">board action</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-action-btn board-action-primary">Inserisci</button></div><div class="cap">board primary</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-action-btn is-danger">Cancella</button></div><div class="cap">board danger</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-action-btn" disabled>Annulla</button></div><div class="cap">board disabled</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-dock-mono-btn">100%</button></div><div class="cap">board mono</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-tool-btn board-tray-text-btn">Lazo</button></div><div class="cap">board tray text</div></div>
+</div>
+
+<h2>Icon buttons and toggles <small>→ mp-icon-btn, mp-toggle</small></h2>
+<p class="why">The same glyph in every variant. Selected becomes inverted ink (D2).</p>
+<div class="row">
+  <div class="cell"><div class="matephis-plot-toolbar" style="margin:0;width:auto"><button type="button" class="matephis-plot-btn" aria-label="Penna">{{ pen }}</button></div><div class="cap">plot toolbar</div></div>
+  <div class="cell"><div class="matephis-plot-toolbar" style="margin:0;width:auto"><button type="button" class="matephis-plot-btn active" aria-label="Penna">{{ pen }}</button></div><div class="cap">plot active</div></div>
+  <div class="cell"><button type="button" class="matephis-plot-play-btn" aria-label="Penna">{{ pen }}</button><div class="cap">plot play</div></div>
+  <div class="cell"><div class="matephis-physics-speed"><button type="button" class="matephis-physics-speed-btn" aria-label="Penna">{{ pen }}</button></div><div class="cap">physics speed</div></div>
+  <div class="cell"><button type="button" class="draw-btn" aria-label="Penna">{{ pen }}</button><div class="cap">draw</div></div>
+  <div class="cell"><button type="button" class="draw-btn active" aria-label="Penna">{{ pen }}</button><div class="cap">draw active</div></div>
+  <div class="cell"><button type="button" class="exam-icon" aria-label="Penna">{{ pen }}</button><div class="cap">exam icon</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-tool-btn" aria-label="Penna">{{ pen }}</button></div><div class="cap">board tool</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-tool-btn active" aria-label="Penna">{{ pen }}</button></div><div class="cap">board tool active</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-quick-item" aria-label="Penna">{{ pen }}</button></div><div class="cap">board quick menu</div></div>
+  <div class="cell"><button type="button" class="matephis-physics-button" aria-pressed="true">Forze</button><div class="cap">physics pressed</div></div>
+</div>
+
+<h2>On/off <small>→ mp-switch, mp-checkbox</small></h2>
+<p class="why">Native checkboxes and range today (browser look). Settings that apply at once become switches.</p>
+<div class="board-root"><div class="board-popover" role="group" aria-label="Opzioni (copia statica)">
+  <div class="board-popover-title">Opzioni lavagna</div>
+  <div class="board-options-list">
+    <label class="board-opt-row"><span>Tema scuro</span><input type="checkbox" /></label>
+    <label class="board-opt-row"><span>Palmo come gomma</span><input type="checkbox" checked /></label>
+    <div class="board-opt-slider"><span>Soglia palmo: <strong>42 px</strong></span><input type="range" min="26" max="80" step="2" value="42" /></div>
+  </div>
+</div></div>
+
+<h2>One of many <small>→ mp-seg, mp-tabs, mp-select</small></h2>
+<div class="row">
+  <div class="cell"><div class="board-root"><div class="board-seg-row"><button type="button" class="board-seg-btn active">±5</button><button type="button" class="board-seg-btn">±10</button></div></div><div class="cap">board segmented</div></div>
+  <div class="cell"><div class="board-root"><div class="board-bg-seg" style="width:300px"><button type="button" class="board-bg-btn active">Vuoto</button><button type="button" class="board-bg-btn">Quadretti</button><button type="button" class="board-bg-btn">Puntini</button></div></div><div class="cap">board page background</div></div>
+  <div class="cell"><div class="board-root"><div class="board-tab-row"><button type="button" class="board-tab-btn active">Funzioni</button><button type="button" class="board-tab-btn">Fisica</button></div></div><div class="cap">board tabs</div></div>
+  <div class="cell"><div class="matephis-physics-tablist" role="tablist"><button type="button" class="matephis-physics-tab" role="tab" aria-selected="true">s(t)</button><button type="button" class="matephis-physics-tab" role="tab" aria-selected="false">v(t)</button></div><div class="cap">physics graph tabs</div></div>
+  <div class="cell"><div class="playground-bar"><label>Motore <select><option>physics</option><option>plot</option><option>sets</option></select></label></div><div class="cap">playground select (native)</div></div>
+</div>
+
+<h2>Numbers <small>→ mp-slider, mp-stepper, mp-field</small></h2>
+<p class="why">The plot slider row becomes the "Righello" slider (guidelines §4.1).</p>
+<div class="row">
+  <div class="cell"><div class="matephis-plot-controls" style="width:280px;margin:0;grid-template-columns:[label] auto [val] auto [min] auto [track] minmax(4rem,1fr) [max] auto"><div class="matephis-slider-row"><span class="matephis-slider-label">a</span><span class="matephis-slider-val">= 1</span><span class="matephis-slider-min">0</span><input type="range" min="0" max="5" value="1" step="0.1" aria-label="a" /><span class="matephis-slider-max">5</span></div></div><div class="cap">engine slider row</div></div>
+  <div class="cell"><div class="board-root"><div class="board-stepper"><button type="button" class="board-stepper-btn">−</button><span class="board-stepper-value">-5</span><button type="button" class="board-stepper-btn">+</button></div></div><div class="cap">board stepper</div></div>
+  <div class="cell"><input class="search-input" style="width:180px" placeholder="Cerca…" aria-label="Cerca" /><div class="cap">site search</div></div>
+  <div class="cell"><div class="board-root"><div class="board-field"><input style="width:160px" value="1.5" aria-label="Valore" /></div></div><div class="cap">board field</div></div>
+  <div class="cell"><input class="exam-name" value="Rossi" aria-label="Nome" /><div class="cap">exam name</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-keypad-key">sin</button></div><div class="cap">board keypad key</div></div>
+</div>
+
+<h2>Chips and tags <small>→ mp-chip</small></h2>
+<div class="row">
+  <div class="cell"><div class="board-root"><button type="button" class="board-chip">Retta</button></div><div class="cap">board chip</div></div>
+  <div class="cell"><div class="board-root"><button type="button" class="board-chip active">Parabola</button></div><div class="cap">board chip active</div></div>
+  <div class="cell"><span class="matephis-sets-chip is-yes">iniettiva</span><div class="cap">sets yes</div></div>
+  <div class="cell"><span class="matephis-sets-chip is-no">suriettiva</span><div class="cap">sets no</div></div>
+  <div class="cell"><span class="matephis-sets-chip is-unknown">?</span><div class="cap">sets unknown</div></div>
+</div>
+<div class="row">
+  {%- assign diffs = "t,e,ee,ee-f,f,pd,ad,d,td,ed" | split: "," -%}
+  {%- for k in diffs %}
+  <div class="cell"><span class="difficulty-tag diff-{{ k }}">{{ k | upcase }}</span><div class="cap">diff-{{ k }}</div></div>
+  {%- endfor %}
+</div>
+
+<h2>Colour swatches <small>→ mp-swatch</small></h2>
+<p class="why">Today: round dots, the current one underlined. Target: square, one 2 px ink frame when selected, focus turns the frame red (D3, no double borders).</p>
+<div class="row">
+  <div class="cell"><div class="board-root"><div class="board-quick-colors" style="display:flex">
+    <button type="button" class="board-quick-dot active" aria-label="Inchiostro"><span class="board-quick-dot-fill"></span></button>
+    <button type="button" class="board-quick-dot" aria-label="Rosso" style="--swatch-color:#b01a00"><span class="board-quick-dot-fill"></span></button>
+    <button type="button" class="board-quick-dot" aria-label="Blu" style="--swatch-color:#1d4ed8"><span class="board-quick-dot-fill"></span></button>
+    <button type="button" class="board-quick-dot" aria-label="Verde" style="--swatch-color:#15803d"><span class="board-quick-dot-fill"></span></button>
+  </div></div><div class="cap">board quick colours</div></div>
+</div>
+
+<h2>Messages <small>→ mp-message</small></h2>
+<div class="row">
+  <div class="cell"><div class="matephis-plot-error">Errore: funzione non valida alla riga 2</div><div class="cap">plot error</div></div>
+  <div class="cell"><div class="matephis-plot-warnings" style="width:320px">Attenzione: dominio troncato a [−10, 10]</div><div class="cap">plot warning</div></div>
+</div>
+
+<h2>Board at the largest size <small>--bu 88 px</small></h2>
+<p class="why">Components must hold at every scale; engines inside the board will follow it through <code>--mp-scale</code>.</p>
+<div class="row">
+  <div class="cell"><div class="board-root is-xl"><button type="button" class="board-tool-btn active" aria-label="Penna">{{ pen }}</button></div><div class="cap">tool active</div></div>
+  <div class="cell"><div class="board-root is-xl"><button type="button" class="board-action-btn board-action-primary">Inserisci</button></div><div class="cap">primary</div></div>
+  <div class="cell"><div class="board-root is-xl"><div class="board-seg-row"><button type="button" class="board-seg-btn active">Fine</button><button type="button" class="board-seg-btn">Medio</button></div></div><div class="cap">segmented</div></div>
+  <div class="cell"><div class="board-root is-xl"><div class="board-stepper"><button type="button" class="board-stepper-btn">−</button><span class="board-stepper-value">1×</span><button type="button" class="board-stepper-btn">+</button></div></div><div class="cap">stepper</div></div>
+</div>
+
+</div>

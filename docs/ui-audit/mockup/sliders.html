@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light" data-palette="new">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matephis UI — slider options (#53 mockup)</title>
+<link rel="stylesheet" href="mp-mockup.css">
+<style>
+/* ================= Slider mockup ================= */
+.sl-list { display: grid; grid-template-columns: [play] auto [label] auto [val] auto [min] auto [track] minmax(7rem, 1fr) [max] auto; column-gap: calc(10px * var(--mp-scale)); row-gap: calc(4px * var(--mp-scale)); align-items: center; }
+.sl { display: contents; }
+.sl > .c-play { grid-column: play; }
+.sl > .c-label { grid-column: label; font-family: var(--font-plot); color: var(--mp-ink); font-size: var(--mp-fs); white-space: nowrap; }
+.sl > .c-val { grid-column: val; }
+.sl > .c-min { grid-column: min; justify-self: end; }
+.sl > .c-track { grid-column: track; }
+.sl > .c-max { grid-column: max; }
+.sl .c-min, .sl .c-max { font-family: var(--font-plot); font-size: var(--mp-fs-xs); color: var(--mp-muted); white-space: nowrap; }
+.sl-list[data-bounds="under"] .c-min, .sl-list[data-bounds="under"] .c-max, .sl-list[data-bounds="off"] .c-min, .sl-list[data-bounds="off"] .c-max { visibility: hidden; width: 0; }
+.sl-list[data-bounds="under"] { row-gap: calc(14px * var(--mp-scale)); padding-bottom: calc(10px * var(--mp-scale)); }
+
+/* stacked: each slider is its own block — label + value on top, bounds + track below */
+.sl-list.stacked { display: grid; grid-template-columns: 1fr; row-gap: calc(8px * var(--mp-scale)); }
+.sl.st { display: grid; grid-template-columns: [play] auto [body] minmax(0, 1fr); column-gap: calc(8px * var(--mp-scale)); align-items: center; }
+.sl.st > .c-play { grid-column: play; grid-row: 1 / span 2; min-width: var(--pw); display: inline-flex; }
+.st-head { grid-column: body; display: flex; align-items: center; justify-content: space-between; gap: var(--mp-gap); min-height: calc(var(--mp-control) * .8); }
+.st-line { grid-column: body; display: flex; align-items: center; gap: calc(8px * var(--mp-scale)); }
+.st-line .c-min { min-width: var(--bw); text-align: right; }
+.st-line .c-max { min-width: var(--bw); }
+.st-line .c-track { flex: 1; }
+.c-val { display: inline-flex; align-items: center; gap: calc(2px * var(--mp-scale)); }
+.c-val .mp-icon-btn { width: calc(var(--mp-control) * .8); height: calc(var(--mp-control) * .8); }
+.sl-val .mp-icon-btn + .num, .sl-val .num + .mp-icon-btn, .sl-val .unit + .mp-icon-btn { margin-left: calc(-4px * var(--mp-scale)); }
+.c-label.is-text { font-family: var(--font); font-size: var(--mp-fs-sm); color: var(--mp-text); }
+.sl-list[data-bounds="under"].stacked { row-gap: calc(18px * var(--mp-scale)); }
+.sl-list[data-bounds="under"] .st-line .c-min, .sl-list[data-bounds="under"] .st-line .c-max, .sl-list[data-bounds="off"] .st-line .c-min, .sl-list[data-bounds="off"] .st-line .c-max { display: none; }
+
+/* value: fixed width, mono, optionally editable */
+.sl-val { font-family: var(--font-plot); font-size: var(--mp-fs); color: var(--mp-ink); white-space: nowrap; display: inline-flex; align-items: center; gap: .35em; }
+.sl-val .eq { color: var(--mp-muted); }
+/* the value and its edit field share one box (same width, height, padding, border): editing never moves the row */
+.sl-val .num { display: inline-block; box-sizing: border-box; width: var(--nw); height: calc(var(--mp-control) * .7); padding: 0 3px; margin: 0; border: 1px solid transparent; text-align: right; font-variant-numeric: tabular-nums; line-height: calc(var(--mp-control) * .7 - 2px); }
+.sl-val button.num { appearance: none; background: transparent; border-bottom: 1px dashed var(--mp-line-strong); font: inherit; color: inherit; cursor: text; border-radius: 0; }
+@media (hover: hover) { .sl-val button.num:hover { border-bottom-color: var(--mp-ink); background: var(--mp-surface-2); } }
+.sl-val input.num { appearance: none; font: inherit; color: var(--mp-ink); background: var(--mp-surface); border-color: var(--mp-ink); border-radius: 0; outline-offset: -1px; }
+.sl-val input.num.is-out { color: var(--mp-danger); }
+.sl-val input.num:focus, .sl-val input.num:focus-visible { outline: 2px solid var(--mp-focus); outline-offset: -1px; }
+.sl-val .unit { color: var(--mp-soft); font-size: var(--mp-fs-sm); }
+
+/* track cell */
+.c-track { display: flex; align-items: center; gap: calc(2px * var(--mp-scale)); min-width: 0; }
+.c-track .mp-icon-btn { width: calc(var(--mp-control) * .8); height: var(--mp-control); flex: none; }
+.sl-track { position: relative; flex: 1; height: var(--mp-control); min-width: calc(80px * var(--mp-scale)); --p: .5; --o: 0; }
+.sl-rail, .sl-fill { position: absolute; top: 50%; height: var(--trk); transform: translateY(-50%); pointer-events: none; }
+.sl-rail { left: calc(var(--tw) / 2); right: calc(var(--tw) / 2); background: var(--mp-line-strong); }
+.sl-fill { background: var(--fill); left: calc(var(--tw) / 2 + (100% - var(--tw)) * min(var(--p), var(--o))); width: calc((100% - var(--tw)) * (max(var(--p), var(--o)) - min(var(--p), var(--o)))); }
+.sl-ticks { position: absolute; inset: 0; pointer-events: none; }
+.sl-ticks i { position: absolute; top: calc(50% + var(--trk) / 2 + 3px * var(--mp-scale)); width: 1px; height: calc(5px * var(--mp-scale)); background: var(--mp-muted); left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--t)); }
+.sl-ticks i.zero { top: calc(50% - 7px * var(--mp-scale)); height: calc(14px * var(--mp-scale)); background: var(--mp-ink); opacity: .55; }
+.sl-under b { position: absolute; left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--t)); transform: translateX(-50%); font-weight: 400; }
+.sl-under { position: absolute; left: 0; right: 0; top: calc(100% - 3px * var(--mp-scale)); display: flex; justify-content: space-between; font-family: var(--font-plot); font-size: var(--mp-fs-xs); color: var(--mp-muted); pointer-events: none; line-height: 1; }
+.sl-bubble { position: absolute; bottom: calc(100% - 2px); left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--p)); transform: translateX(-50%); background: var(--mp-ink); color: var(--mp-surface); font: 400 var(--mp-fs-sm)/1 var(--font-plot); padding: calc(5px * var(--mp-scale)) calc(7px * var(--mp-scale)); white-space: nowrap; pointer-events: none; display: none; z-index: 3; }
+.sl-track.is-drag .sl-bubble { display: block; }
+
+/* the native input sits on top, transparent track, styled thumb */
+.sl-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; z-index: 2; touch-action: pan-y; }
+.mp .sl-input:focus-visible { outline: none; } /* the red bar is the focus mark */
+.sl-input::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.sl-input::-moz-range-track { background: transparent; }
+.sl-input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--tw); height: var(--th); margin-top: calc((var(--mp-control) - var(--th)) / 2); background: var(--thumb-bg); border: var(--thumb-bd); border-radius: var(--thumb-r); box-shadow: 0 0 0 2px var(--mp-surface); box-sizing: border-box; cursor: grab; transition: none; }
+.sl-input::-moz-range-thumb { width: var(--tw); height: var(--th); background: var(--thumb-bg); border: var(--thumb-bd); border-radius: var(--thumb-r); box-shadow: 0 0 0 2px var(--mp-surface); box-sizing: border-box; cursor: grab; }
+.sl-input:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(var(--press, 1)); }
+.sl-input:active::-moz-range-thumb { cursor: grabbing; transform: scale(var(--press, 1)); }
+.sl-input:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); border-color: var(--mp-focus); }
+.sl-input:focus-visible::-moz-range-thumb { background: var(--mp-focus); border-color: var(--mp-focus); }
+
+/* option: thumb */
+[data-thumb="bar"]    { --tw: calc(6px * var(--mp-scale));  --th: calc(18px * var(--mp-scale)); --thumb-bg: var(--thumb-col); --thumb-bd: 0; --thumb-r: 0; --press: 1.15; }
+[data-thumb="round"]  { --tw: calc(18px * var(--mp-scale)); --th: calc(18px * var(--mp-scale)); --thumb-bg: var(--mp-surface); --thumb-bd: calc(2px * var(--mp-scale)) solid var(--thumb-col); --thumb-r: 50%; --press: 1.2; }
+[data-thumb="dot"]    { --tw: calc(18px * var(--mp-scale)); --th: calc(18px * var(--mp-scale)); --thumb-bg: var(--thumb-col); --thumb-bd: 0; --thumb-r: 50%; --press: 1.2; }
+[data-thumb="square"] { --tw: calc(16px * var(--mp-scale)); --th: calc(16px * var(--mp-scale)); --thumb-bg: var(--mp-surface); --thumb-bd: calc(2px * var(--mp-scale)) solid var(--thumb-col); --thumb-r: 0; --press: 1.15; }
+/* option: fill colour */
+[data-fill="accent"] { --fill: var(--mp-accent); --thumb-col: var(--mp-accent); }
+[data-fill="ink"]    { --fill: var(--mp-ink);    --thumb-col: var(--mp-ink); }
+[data-fill="none"]   { --fill: transparent;      --thumb-col: var(--mp-ink); }
+/* option: track weight */
+[data-trk="thin"]  { --trk: 2px; }
+[data-trk="thick"] { --trk: calc(4px * var(--mp-scale)); }
+/* larger thumbs when the track is thick (board) */
+[data-trk="thick"][data-thumb="round"], [data-trk="thick"][data-thumb="dot"] { --tw: calc(22px * var(--mp-scale)); --th: calc(22px * var(--mp-scale)); }
+[data-trk="thick"][data-thumb="bar"] { --tw: calc(8px * var(--mp-scale)); --th: calc(24px * var(--mp-scale)); }
+[data-trk="thick"][data-thumb="square"] { --tw: calc(20px * var(--mp-scale)); --th: calc(20px * var(--mp-scale)); }
+
+/* step buttons: pair, on the thumb, in the value */
+.sl-list.has-pair { grid-template-columns: [play] auto [label] auto [val] auto [min] auto [track] minmax(7rem, 1fr) [max] auto [step] auto; }
+.sl > .c-step { grid-column: step; }
+.sl-pair { display: inline-flex; border: 1px solid var(--mp-line); margin-left: calc(4px * var(--mp-scale)); }
+.sl-pair .mp-icon-btn { width: calc(var(--mp-control) * .8); height: calc(var(--mp-control) * .8); }
+.sl-pair .mp-icon-btn + .mp-icon-btn { border-left: 1px solid var(--mp-line); }
+.sl-float { position: absolute; bottom: calc(100% - 6px * var(--mp-scale)); left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--p)); transform: translateX(-50%); display: none; align-items: center; background: var(--mp-ink); color: var(--mp-surface); z-index: 4; box-shadow: var(--mp-shadow-float); white-space: nowrap; }
+.sl-track.is-open .sl-float { display: inline-flex; }
+.sl-float .mp-icon-btn { color: var(--mp-surface); width: calc(var(--mp-control) * .9); height: calc(var(--mp-control) * .9); }
+@media (hover: hover) { .sl-float .mp-icon-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--mp-surface) 18%, transparent); color: var(--mp-surface); } }
+.sl-float .mp-icon-btn:active { background: color-mix(in srgb, var(--mp-surface) 28%, transparent); }
+.sl-float .fv { font: 400 var(--mp-fs-sm)/1 var(--font-plot); padding: 0 calc(2px * var(--mp-scale)); }
+.c-val { position: relative; }
+.sl-pop { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 2px; padding: calc(4px * var(--mp-scale)); background: var(--mp-surface); border: 1px solid var(--mp-line); box-shadow: var(--mp-shadow-float); }
+.sl-pop input { width: calc(8ch * var(--mp-scale)); min-height: calc(var(--mp-control) * .9); font: 400 var(--mp-fs)/1 var(--font-plot); color: var(--mp-ink); background: var(--mp-surface); border: 1px solid var(--mp-ink); border-radius: 0; text-align: center; }
+.sl-pop input:focus-visible { outline: 2px solid var(--mp-focus); outline-offset: -1px; }
+.sl-pop .mp-icon-btn { width: calc(var(--mp-control) * .9); height: calc(var(--mp-control) * .9); }
+
+/* "Nel valore" bar */
+.sl-tools { position: absolute; top: calc(100% + 4px); left: 0; z-index: 6; display: flex; background: var(--mp-surface); border: 1px solid var(--mp-line); box-shadow: var(--mp-shadow-float); }
+.sl-tools.is-right { left: auto; right: 0; }
+.sl-tools .mp-icon-btn { width: calc(var(--mp-control) * .95); height: calc(var(--mp-control) * .95); }
+.sl-tools .mp-icon-btn + .mp-icon-btn { border-left: 1px solid var(--mp-line); }
+.c-val.is-open .sl-val button.num { background: var(--mp-surface-2); border-bottom: 1px solid var(--mp-ink); }
+.c-val.is-editing .sl-tools .kb { display: none; }
+/* "Trascina il valore" */
+.sl-val button.num.scrub { cursor: ew-resize; touch-action: none; position: relative; user-select: none; }
+.sl-val button.num.scrub::before, .sl-val button.num.scrub::after { position: absolute; top: 50%; transform: translateY(-50%); color: var(--mp-muted); opacity: 0; font-family: var(--font); }
+.sl-val button.num.scrub::before { content: "‹"; left: -.75em; } .sl-val button.num.scrub::after { content: "›"; right: -.75em; }
+@media (hover: hover) { .sl-val button.num.scrub:hover::before, .sl-val button.num.scrub:hover::after { opacity: 1; } }
+.sl-val button.num.scrub.is-scrub { background: var(--mp-surface-2); border-bottom-color: var(--mp-ink); }
+.sl-val button.num.scrub.is-scrub::before, .sl-val button.num.scrub.is-scrub::after { opacity: 1; }
+/* "Una coppia per gruppo" */
+.sl-shared { display: flex; justify-content: flex-end; align-items: center; gap: calc(8px * var(--mp-scale)); margin-bottom: calc(4px * var(--mp-scale)); }
+.sl-shared-lab { font-size: var(--mp-fs-sm); color: var(--mp-muted); }
+.sl-shared-lab b { font-family: var(--font-plot); font-weight: 400; color: var(--mp-ink); }
+.sl.is-active > .c-label, .sl.is-active .st-head > .c-label { box-shadow: inset 0 -2px 0 var(--mp-accent); }
+
+/* play buttons in the play column */
+.c-play .mp-icon-btn { width: var(--mp-control); height: var(--mp-control); }
+.c-play .mp-icon-btn[aria-pressed="true"] { color: var(--mp-accent); }
+
+/* cards */
+.props { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(440px * var(--mp-scale)), 1fr)); gap: calc(18px * var(--mp-scale)); }
+.prop { border: 1px solid var(--mp-line); padding: var(--mp-pad); display: grid; gap: calc(10px * var(--mp-scale)); align-content: start; }
+.prop h3 { font-size: var(--mp-fs); display: flex; align-items: baseline; gap: 10px; }
+.prop h3 .tag { font: 400 var(--mp-fs-xs)/1 var(--font-plot); color: var(--mp-muted); }
+.prop h3 .rec { font: 400 var(--mp-fs-xs)/1 var(--font-plot); color: var(--mp-accent); }
+.prop h3 .rec::after { content: none; }
+.prop ul { margin: 0; padding-left: 1.1em; color: var(--mp-soft); font-size: var(--mp-fs-sm); }
+.prop .sub { font: 400 var(--mp-fs-xs)/1 var(--font-plot); color: var(--mp-muted); margin-top: calc(4px * var(--mp-scale)); }
+.issues { margin: 0; padding-left: 1.1em; font-size: var(--mp-fs-sm); color: var(--mp-text); columns: 2; column-gap: 32px; }
+.issues li { margin-bottom: 4px; break-inside: avoid; }
+.builder { display: grid; grid-template-columns: minmax(calc(260px * var(--mp-scale)), auto) 1fr; gap: calc(22px * var(--mp-scale)); align-items: start; }
+.builder .opts { display: grid; gap: calc(10px * var(--mp-scale)); }
+.builder .opts .o { display: grid; gap: 4px; }
+.builder .opts .o > span { font: 400 var(--mp-fs-xs)/1 var(--font-plot); color: var(--mp-muted); }
+.builder .opts .mp-seg > button { padding: 0 calc(9px * var(--mp-scale)); font-size: var(--mp-fs-sm); }
+.live-plot { height: calc(170px * var(--mp-scale)); border: 1px solid var(--mp-line); margin-bottom: calc(12px * var(--mp-scale)); }
+.live-plot svg { width: 100%; height: 100%; display: block; }
+.board-opts { border: 1px solid var(--mp-line); padding: 0 var(--mp-pad); margin-top: calc(14px * var(--mp-scale)); max-width: calc(380px * var(--mp-scale)); }
+.narrow { max-width: calc(300px * var(--mp-scale)); border: 1px solid var(--mp-line); padding: calc(8px * var(--mp-scale)) var(--mp-pad); margin-top: calc(14px * var(--mp-scale)); }
+@media (max-width: 860px) { .builder { grid-template-columns: 1fr; } .issues { columns: 1; } }
+</style>
+</head>
+<body>
+
+<div class="harness mp" data-sel="ink" data-round="square" data-switch="square" data-shadow="none">
+  <div class="wrap">
+    <div class="harness-top">
+      <h1>Matephis UI — option tester</h1>
+      <nav class="hnav"><a data-nav="ui-options.html">Componenti</a><a data-nav="sliders.html" aria-current="page">Slider</a></nav>
+      <span class="note">Mockup for #53, not site code. Palette-rework colours. Choices are kept in the URL.</span>
+    </div>
+    <div class="harness-grid">
+      <div class="hctl"><span>Palette</span><div class="mp-seg" role="radiogroup" data-key="palette"><button role="radio" data-v="new">New (#40)</button><button role="radio" data-v="current">Current</button></div></div>
+      <div class="hctl"><span>Theme</span><div class="mp-seg" role="radiogroup" data-key="theme"><button role="radio" data-v="light">Light</button><button role="radio" data-v="dark">Dark</button></div></div>
+      <div class="hctl"><span>Scale</span><div class="mp-seg" role="radiogroup" data-key="scale"><button role="radio" data-v="1">Page 1×</button><button role="radio" data-v="1.25">Touch 1.25×</button><button role="radio" data-v="1.3">Board 52 px</button><button role="radio" data-v="2.2">Board 88 px</button></div></div>
+    </div>
+  </div>
+</div>
+
+<main id="stage" class="mp">
+<div class="wrap">
+
+  <section class="section">
+    <header><h2>Slider · cosa non va oggi</h2><p>Plot and physics share one slider (matephis-plot.css); the board uses the browser's.</p></header>
+    <ul class="issues">
+      <li><b>Thumb is a 6 × 14 px bar.</b> Fine with a mouse, hard to see from the back of a classroom, and it doesn't grow on the board.</li>
+      <li><b>Every slider fills in red.</b> Five sliders under a plot are five red bars competing with the red curve.</li>
+      <li><b>Fill always starts at the minimum.</b> For <span class="mono">a ∈ [−3, 3]</span> at <span class="mono">a = 0</span> half the track is red, which reads as "half way", not "zero".</li>
+      <li><b>No ticks.</b> Integer and degree sliders (<span class="mono">k</span>, <span class="mono">θ</span>) don't show where the steps are.</li>
+      <li><b>No exact value.</b> A teacher can't type <span class="mono">a = 1.5</span>; they have to drag until it lands there.</li>
+      <li><b>On touch the finger covers the thumb and the value</b> is far away at the other end of the row.</li>
+      <li><b>Small steps are hard on a smartboard</b>: dragging one step of 0.05 by finger is nearly impossible.</li>
+      <li><b>The board's palm threshold</b> uses the browser's native slider.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <header><h2>Pollice: Righello</h2><p>Decided. Today's slider next to it for comparison, and the same slider with its touch extras.</p></header>
+    <div class="props" id="props"></div>
+  </section>
+
+  <section class="section">
+    <header><h2>Pulsanti ‹ ›: altre idee</h2><p>Min/max follow the mixed rule. Each card shows short names (one row) and long names (stacked). Tap or drag the values; try Scale → Board 52 px.</p></header>
+    <div class="props" id="placements"></div>
+  </section>
+
+  <section class="section">
+    <header><h2>Prova le combinazioni</h2><p>Start from a proposal, then change single options. Layout is automatic: one row for short names, stacked for long names or narrow panels. The plot follows a, k and θ.</p></header>
+    <div class="builder">
+      <div class="opts" id="opts">
+        <div class="o"><span>Start from</span><div class="mp-seg" role="radiogroup" data-opt="preset"></div></div>
+        <div class="o"><span>Thumb</span><div class="mp-seg" role="radiogroup" data-opt="thumb"><button role="radio" data-v="bar">Bar</button><button role="radio" data-v="round">Ring</button><button role="radio" data-v="dot">Dot</button><button role="radio" data-v="square">Square</button></div></div>
+        <div class="o"><span>Fill colour</span><div class="mp-seg" role="radiogroup" data-opt="fill"><button role="radio" data-v="accent">Red</button><button role="radio" data-v="ink">Ink</button><button role="radio" data-v="none">None</button></div></div>
+        <div class="o"><span>Fill starts at</span><div class="mp-seg" role="radiogroup" data-opt="origin"><button role="radio" data-v="min">Minimum</button><button role="radio" data-v="zero">Zero</button></div></div>
+        <div class="o"><span>Track</span><div class="mp-seg" role="radiogroup" data-opt="trk"><button role="radio" data-v="thin">Thin 2 px</button><button role="radio" data-v="thick">Thick</button></div></div>
+        <div class="o"><span>Ticks (≤ 24 steps)</span><div class="mp-seg" role="radiogroup" data-opt="ticks"><button role="radio" data-v="off">Off</button><button role="radio" data-v="on">On</button></div></div>
+        <div class="o"><span>Value</span><div class="mp-seg" role="radiogroup" data-opt="edit"><button role="radio" data-v="off">Read only</button><button role="radio" data-v="on">Tap to type</button></div></div>
+        <div class="o"><span>Bubble while dragging</span><div class="mp-seg" role="radiogroup" data-opt="bubble"><button role="radio" data-v="off">Off</button><button role="radio" data-v="on">On</button></div></div>
+        <div class="o"><span>Min / max</span><div class="mp-seg" role="radiogroup" data-opt="bounds"><button role="radio" data-v="axis">Always under</button><button role="radio" data-v="mixed" class="rec">Mixed</button><button role="radio" data-v="ends">Ends</button><button role="radio" data-v="off">Hidden</button></div></div>
+        <div class="o"><span>‹ › step buttons</span><div class="mp-seg" role="radiogroup" data-opt="nudge"><button role="radio" data-v="off">Off</button><button role="radio" data-v="tools" class="rec">In value</button><button role="radio" data-v="scrub">Drag value</button><button role="radio" data-v="shared">One per group</button><button role="radio" data-v="thumb">On thumb</button><button role="radio" data-v="pair">Pair</button></div></div>
+      </div>
+      <div>
+        <div class="live-plot"><svg id="live" viewBox="0 0 600 170" preserveAspectRatio="none"></svg></div>
+        <span class="label">Nomi brevi → una riga</span>
+        <div id="builder-sliders"></div>
+        <span class="label" style="display:block;margin-top:calc(16px * var(--mp-scale))">Nomi lunghi → etichetta e valore sopra la traccia</span>
+        <div id="builder-long"></div>
+        <div class="board-opts"><label class="switch-row"><span>Cancella col palmo</span><input type="checkbox" role="switch" class="mp-switch" checked></label><div id="builder-board" style="padding-bottom:8px"></div></div>
+        <div class="narrow"><span class="label">Pannello stretto: nomi brevi, ma impilati perché manca spazio</span><div id="builder-narrow"></div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<div class="mp-tooltip" role="tooltip" id="mp-tip" hidden></div>
+
+<script src="mp-mockup.js"></script>
+<script>
+/* ---------------- slider mockup ---------------- */
+const PRESETS = {
+  today:   { name: 'Oggi', tag: 'plot & physics now', thumb: 'bar', fill: 'accent', origin: 'min', trk: 'thin', ticks: 'off', edit: 'off', bubble: 'off', bounds: 'ends', nudge: 'off',
+             notes: ['Red bar thumb, red fill from the minimum', 'Value read only, no ticks', 'Kept here to compare'] },
+  ruler:   { name: 'Righello', tag: 'bar thumb', dec: true, thumb: 'bar', fill: 'ink', origin: 'zero', trk: 'thin', ticks: 'on', edit: 'on', bubble: 'off', bounds: 'mixed', nudge: 'off',
+             notes: ['Upright ink bar: marks the exact value like a ruler tick', 'Fill from zero; ticks when there are 24 steps or fewer', 'Min/max: under the track on one row or in a narrow panel, at the ends when stacked in a wide panel', 'Tap the value to type it'] },
+  board:   { name: 'Lavagna', tag: 'touch / coarse pointer', thumb: 'bar', fill: 'ink', origin: 'zero', trk: 'thick', ticks: 'on', edit: 'on', bubble: 'on', bounds: 'mixed', nudge: 'tools',
+             notes: ['Righello with the touch extras, switched on by a coarse pointer', 'Taller bar, thicker track, value bubble while dragging', 'Tap the value: ‹ › open under it'] },
+};
+/* where min/max and the step buttons go: the question being compared */
+const PLACEMENTS = {
+  tools:  { name: 'Nel valore', tag: 'tap the value: ‹ › under it', rec: true, nudge: 'tools',
+            notes: ['Click with a mouse: the value becomes a field at once, with ‹ › under it', 'Tap with a finger: only ‹ › and ⌨, so the on-screen keyboard opens only on request', 'Decided per tap, so a smartboard with a keyboard works both ways', 'The value stays the only copy; Enter, Esc or a click outside closes it'] },
+  scrub:  { name: 'Trascina il valore', tag: 'no buttons at all', nudge: 'scrub',
+            notes: ['Drag the value left or right: one step every ~10 px', 'The track is for big moves, the value for fine ones', 'A plain tap types the value', 'Nothing to see at rest: needs to be learned'] },
+  shared: { name: 'Una coppia per gruppo', tag: 'one ‹ › for all sliders', nudge: 'shared',
+            notes: ['One ‹ › above the group acts on the last slider you touched', 'Its name is shown next to the buttons; the active label is underlined', 'Always visible, fixed in place, never repeated'] },
+};
+const SLIDERS = [
+  { key: 'a', label: 'a', min: -3, max: 3, step: 0.05, val: 1.5, play: 'bounce' },
+  { key: 'k', label: 'k', min: 0, max: 10, step: 1, val: 3 },
+  { key: 'th', label: 'θ', min: 0, max: 360, step: 15, val: 45, unit: '°' },
+  { key: 't', label: 't', min: 0, max: 5, step: 'any', val: 1.2, unit: ' s', play: 'time' },
+];
+const BOARD = { key: 'palm', label: 'Soglia del palmo', min: 26, max: 80, step: 2, val: 44, unit: ' px' };
+const LONG = [
+  { key: 'm', label: 'Massa del carrello', min: 0.5, max: 5, step: 0.1, val: 2, unit: ' kg' },
+  { key: 'mu', label: "Coefficiente d'attrito μ", min: 0, max: 1, step: 0.05, val: 0.3 },
+  { key: 'ang', label: 'Inclinazione del piano', min: 0, max: 60, step: 5, val: 30, unit: '°', play: 'bounce' },
+];
+const ico = n => icon(n);
+ICONS.left = 'M15 5l-7 7 7 7'; ICONS.right = 'M9 5l7 7-7 7'; ICONS.pause = 'M8 5v14M16 5v14'; ICONS.replay = 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4';
+
+function stepBtn(dir, fn) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mp-icon-btn'; b.innerHTML = icon(dir < 0 ? 'left' : 'right'); b.setAttribute('aria-label', dir < 0 ? 'Un passo indietro' : 'Un passo avanti');
+  let t1, t2; const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 70); }, 400); });
+  b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+  return b;
+}
+ICONS.keyboard = 'M3 6h18v12H3zM7 10h1M11 10h1M15 10h1M7 14h10';
+const decs = st => st === 'any' ? 2 : (String(st).split('.')[1] || '').length;
+const fmt = (v, s) => { const d = decs(s.step); let t = (+v).toFixed(d); if (/^-0(\.0*)?$/.test(t)) t = t.slice(1); return t.replace('-', '−'); };
+const widthCh = s => Math.max(fmt(s.min, s).length, fmt(s.max, s).length) + 0.5;
+const parseNum = t => parseFloat(String(t).replace('−', '-').replace(',', '.'));
+
+const state = {}; // shared values per (group,key) so cards are independent
+let uid = 0;
+
+/* Layout is not a choice: short names (a, k, θ) go on one row; long names, or a
+   narrow panel, stack label + value above the track. Re-checked on resize. */
+const isShort = d => [...d.label].length <= 3;
+/* One measurement decides both layout and where min/max go, so authors never choose:
+   - all names short and room → one row, min/max under the track;
+   - long names → stacked; min/max at the ends if the panel is wide, under it if narrow. */
+function measure(container, defs) {
+  const sc = parseFloat(getComputedStyle(container).getPropertyValue('--mp-scale')) || 1;
+  const w = container.clientWidth;
+  return { stacked: !defs.every(isShort) || w < 380 * sc, wide: w >= 460 * sc };
+}
+function autoStacked(container, defs) { return measure(container, defs).stacked; }
+const RO = new ResizeObserver(es => es.forEach(e => { const a = e.target._sl; if (!a) return; const m = measure(e.target, a.defs); if (m.stacked !== a.stacked || m.wide !== a.wide) buildList(e.target, ...a.args); }));
+function buildList(container, o, defs, group, onChange) {
+  container.innerHTML = '';
+  const { stacked, wide } = measure(container, defs);
+  container._sl = { args: [o, defs, group, onChange], defs, stacked, wide }; RO.observe(container);
+  const list = document.createElement('div');
+  list.className = 'sl-list' + (stacked ? ' stacked' : '') + (o.nudge === 'pair' && !stacked ? ' has-pair' : '');
+  const bounds = o.bounds === 'axis' ? 'under' : o.bounds === 'mixed' ? (stacked && wide ? 'ends' : 'under') : o.bounds;
+  for (const k of ['thumb', 'fill', 'trk']) list.dataset[k] = o[k];
+  list.dataset.bounds = bounds;
+  const anyTime = defs.some(d => d.play === 'time'), anyPlay = defs.some(d => d.play);
+  list.style.setProperty('--pw', anyTime ? 'calc(var(--mp-control) * 2)' : anyPlay ? 'var(--mp-control)' : '0px');
+  list.style.setProperty('--bw', Math.max(...defs.map(d => Math.max(fmt(d.min, d).length, fmt(d.max, d).length))) + 1 + 'ch');
+  if (o.nudge === 'shared') {
+    // "Una coppia per gruppo": one ‹ › for the whole group, acting on the last slider touched
+    const bar = document.createElement('div'); bar.className = 'sl-shared';
+    const lab = document.createElement('span'); lab.className = 'sl-shared-lab';
+    let active = null;
+    const pair = document.createElement('span'); pair.className = 'sl-pair';
+    pair.append(stepBtn(-1, () => active && active._step(-1)), stepBtn(1, () => active && active._step(1)));
+    bar.append(lab, pair); container.append(bar);
+    container._activate = row => { if (active) active.classList.remove('is-active'); active = row; row.classList.add('is-active'); lab.innerHTML = `Passo · <b>${row._label}</b>`; };
+  }
+  container.append(list);
+  for (const s of defs) {
+    const row = buildSlider(s, { ...o, stacked, bounds }, group, onChange); list.append(row);
+    if (container._activate && o.nudge === 'shared') { row.addEventListener('pointerdown', () => container._activate(row)); row.addEventListener('focusin', () => container._activate(row)); }
+  }
+  if (o.nudge === 'shared') container._activate(list.firstElementChild); else container._activate = null;
+}
+
+function buildSlider(s, o, group, onChange) {
+  const id = 'sl' + (++uid), skey = group + ':' + s.key;
+  if (!(skey in state)) state[skey] = s.val;
+  const row = document.createElement('div'); row.className = 'sl';
+  const step = s.step === 'any' ? 0.01 : s.step;
+  const span = s.max - s.min, nSteps = s.step === 'any' ? Infinity : Math.round(span / s.step);
+  const origin = (o.origin === 'zero' && s.min < 0 && s.max > 0) ? (0 - s.min) / span : 0;
+  const unit = s.unit || '';
+
+  // play column
+  const cPlay = document.createElement('span'); cPlay.className = 'c-play';
+  // label, value
+  const cLabel = document.createElement('span'); cLabel.className = 'c-label' + (isShort(s) ? '' : ' is-text'); cLabel.textContent = s.label;
+  const cVal = document.createElement('span'); cVal.className = 'c-val';
+  const val = document.createElement('span'); val.className = 'sl-val';
+  const tappable = o.edit === 'on' || ['tools', 'scrub'].includes(o.nudge);
+  const num = document.createElement(tappable ? 'button' : 'span'); num.className = 'num'; num.style.setProperty('--nw', `calc(${widthCh(s)}ch + 8px)`);
+  if (tappable) { num.type = 'button'; num.setAttribute('aria-label', `Scrivi il valore di ${s.label}`); num.dataset.tip = 'Tocca per scrivere il valore'; }
+  val.innerHTML = '<span class="eq">=</span>'; val.append(num);
+  if (unit) { const u = document.createElement('span'); u.className = 'unit'; u.textContent = unit.trim(); if (unit === '°') u.style.marginLeft = '-.3em'; val.append(u); }
+  cVal.append(val);
+  // bounds
+  const cMin = document.createElement('span'); cMin.className = 'c-min'; cMin.textContent = fmt(s.min, s) + (unit === '°' ? '°' : '');
+  const cMax = document.createElement('span'); cMax.className = 'c-max'; cMax.textContent = fmt(s.max, s) + (unit === '°' ? '°' : '');
+  // track
+  const cTrack = document.createElement('span'); cTrack.className = 'c-track';
+  const tr = document.createElement('div'); tr.className = 'sl-track';
+  tr.style.setProperty('--o', origin);
+  tr.innerHTML = '<div class="sl-rail"></div><div class="sl-fill"></div><div class="sl-ticks"></div>';
+  const ticks = tr.querySelector('.sl-ticks');
+  if (o.ticks === 'on' && nSteps <= 24) for (let i = 0; i <= nSteps; i++) { const t = document.createElement('i'); t.style.setProperty('--t', i / nSteps); ticks.append(t); }
+  if (origin > 0) { const z = document.createElement('i'); z.className = 'zero'; z.style.setProperty('--t', origin); ticks.append(z); }
+  const input = document.createElement('input'); input.type = 'range'; input.className = 'sl-input'; input.id = id;
+  input.min = s.min; input.max = s.max; input.step = s.step; input.value = state[skey]; input.setAttribute('aria-label', s.label);
+  tr.append(input);
+  const bubble = document.createElement('output'); bubble.className = 'sl-bubble'; if (o.bubble === 'on') tr.append(bubble);
+  if (o.bounds === 'under') { const u = document.createElement('div'); u.className = 'sl-under'; u.innerHTML = `<span>${cMin.textContent}</span><span>${cMax.textContent}</span>` + (origin > 0 ? `<b style="--t:${origin}">0</b>` : ''); tr.append(u); }
+  const nudgeBtn = (dir) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mp-icon-btn'; b.innerHTML = ico(dir < 0 ? 'left' : 'right'); b.setAttribute('aria-label', dir < 0 ? 'Un passo indietro' : 'Un passo avanti');
+    let t1, t2; const once = () => set(+input.value + dir * step);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); once(); t1 = setTimeout(() => { t2 = setInterval(once, 70); }, 400); });
+    const stop = () => { clearTimeout(t1); clearInterval(t2); }; b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); once(); } }); return b; };
+  if (o.nudge === 'value') { num.before(nudgeBtn(-1)); val.append(nudgeBtn(1)); }
+  if (o.nudge === 'track') cTrack.append(nudgeBtn(-1));
+  cTrack.append(tr);
+  if (o.nudge === 'track') cTrack.append(nudgeBtn(1));
+  // pair: ‹|› together at the end of the row (or after the value when stacked)
+  let cStep = null;
+  if (o.nudge === 'pair') {
+    const pair = document.createElement('span'); pair.className = 'sl-pair'; pair.setAttribute('role', 'group'); pair.setAttribute('aria-label', 'Passi di ' + s.label);
+    pair.append(nudgeBtn(-1), nudgeBtn(1));
+    if (o.stacked) cVal.append(pair); else { cStep = document.createElement('span'); cStep.className = 'c-step'; cStep.append(pair); }
+  }
+  // thumb: ‹ value › floats above the thumb while the slider is touched or focused
+  let fv = null;
+  if (o.nudge === 'thumb') {
+    const fl = document.createElement('div'); fl.className = 'sl-float';
+    fv = document.createElement('span'); fv.className = 'fv';
+    fl.append(nudgeBtn(-1), fv, nudgeBtn(1)); tr.append(fl); bubble.remove();
+    let hideT;
+    const open = () => { clearTimeout(hideT); tr.classList.add('is-open'); };
+    const later = () => { clearTimeout(hideT); hideT = setTimeout(() => { if (!tr.contains(document.activeElement)) tr.classList.remove('is-open'); }, 2500); };
+    tr.addEventListener('pointerdown', open);
+    addEventListener('pointerup', () => { if (tr.classList.contains('is-open')) later(); });
+    input.addEventListener('focus', open); input.addEventListener('blur', later);
+  }
+
+  function paint() {
+    const v = +input.value, p = (v - s.min) / span;
+    tr.style.setProperty('--p', p);
+    const text = fmt(v, s); num.textContent = text; if (editing && !typing) editing.value = clean(text); bubble.textContent = s.label + ' = ' + text + (unit === '°' ? '°' : unit);
+    if (fv) fv.textContent = bubble.textContent;
+    input.setAttribute('aria-valuetext', text + unit);
+  }
+  function set(v, from) {
+    v = Math.min(s.max, Math.max(s.min, v));
+    if (s.step !== 'any') v = s.min + Math.round((v - s.min) / s.step) * s.step;
+    v = Math.min(s.max, Math.max(s.min, +v.toFixed(decs(s.step))));
+    input.value = v; state[skey] = +input.value; paint(); onChange && onChange();
+  }
+  input.addEventListener('input', () => { state[skey] = +input.value; stopPlay(); paint(); onChange && onChange(); });
+  tr.addEventListener('pointerdown', () => tr.classList.add('is-drag'));
+  addEventListener('pointerup', () => tr.classList.remove('is-drag'));
+  input.addEventListener('keydown', e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); set(+input.value + (e.key === 'PageUp' ? 1 : -1) * step * 10); } });
+
+  // only what the slider can hold: a minus only if min < 0, digits, one separator, at most d decimals
+  function clean(t) {
+    const d = decs(s.step);
+    t = String(t).replace(/−/g, '-').replace(/,/g, '.');
+    const neg = s.min < 0 && t.trimStart().startsWith('-');
+    t = t.replace(/[^0-9.]/g, '');
+    const i = t.indexOf('.');
+    if (i >= 0) t = d ? t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '').slice(0, d) : t.slice(0, i);
+    return (neg ? '-' : '') + t;
+  }
+  // typing happens in place: the value itself becomes the field (no second copy)
+  let editing = null, afterEdit = null, typing = false;
+  function startEdit(first) {
+    if (editing) return;
+    const v0 = +input.value;
+    const f = document.createElement('input'); f.className = 'num'; f.inputMode = 'decimal';
+    f.style.setProperty('--nw', num.style.getPropertyValue('--nw'));
+    f.maxLength = Math.max(clean(fmt(s.min, s)).length, clean(fmt(s.max, s)).length); // never longer than the box
+    f.setAttribute('aria-label', `Valore di ${s.label} (da ${fmt(s.min, s)} a ${fmt(s.max, s)})`);
+    // typing previews on the slider; past min/max the text turns red and the thumb waits at the end
+    const preview = () => {
+      const n = parseNum(f.value);
+      f.classList.toggle('is-out', !isNaN(n) && (n < s.min || n > s.max));
+      if (!isNaN(n)) { typing = true; set(n); typing = false; } // keep what was typed; the thumb shows where it lands
+    };
+    f.value = first != null ? clean(first) : clean(num.textContent);
+    num.replaceWith(f); editing = f; cVal.classList.add('is-editing'); f.focus(); if (first == null) f.select(); else preview();
+    f.addEventListener('input', () => { const c = clean(f.value); if (c !== f.value) { const at = f.selectionStart - (f.value.length - c.length); f.value = c; f.setSelectionRange(Math.max(0, at), Math.max(0, at)); } preview(); });
+    let done = false;
+    // commit: the slider already holds the clamped, snapped value; Esc puts the old one back
+    const end = (commit, refocus = true) => { if (done) return; done = true; editing = null; cVal.classList.remove('is-editing'); if (!commit || isNaN(parseNum(f.value))) set(v0); f.replaceWith(num); paint(); if (refocus) num.focus(); };
+    f.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); end(true); afterEdit && afterEdit(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); afterEdit && afterEdit(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(+input.value + (e.key === 'ArrowUp' ? 1 : -1) * step); f.value = clean(fmt(input.value, s)); f.classList.remove('is-out'); f.select(); }
+    });
+    f.addEventListener('blur', () => end(true, false));
+  }
+
+  // "Nel valore": tap the value → a small bar under it: ‹ › and ⌨ (the keyboard opens only on request)
+  if (o.nudge === 'tools') {
+    num.dataset.tip = 'Clic per scrivere · tocca per regolare';
+    const bar = document.createElement('div'); bar.className = 'sl-tools' + (o.stacked ? ' is-right' : '');
+    const kb = document.createElement('button'); kb.type = 'button'; kb.className = 'mp-icon-btn kb'; kb.innerHTML = ico('keyboard'); kb.setAttribute('aria-label', 'Scrivi il valore'); kb.dataset.tip = 'Scrivi il valore';
+    kb.addEventListener('pointerdown', e => e.preventDefault());
+    kb.addEventListener('click', () => startEdit());
+    bar.append(nudgeBtn(-1), nudgeBtn(1), kb);
+    const keys = e => { if (e.key === 'Escape') close(); else if (!editing && /^[0-9.,\-]$/.test(e.key) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); startEdit(e.key); } };
+    const outside = e => { if (!cVal.contains(e.target)) close(); };
+    const open = () => { cVal.classList.add('is-open'); cVal.append(bar); addEventListener('pointerdown', outside, true); addEventListener('keydown', keys); };
+    const close = () => { cVal.classList.remove('is-open'); bar.remove(); removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys); };
+    // The input decides, per tap, not per device: mouse, pen or keyboard → the value turns
+    // into a field at once (one step, as on any desktop UI); touch → only ‹ ›, ⌨ to type.
+    let how = 'keyboard';
+    num.addEventListener('pointerdown', e => { how = e.pointerType; });
+    num.addEventListener('click', () => {
+      if (cVal.classList.contains('is-open')) { close(); return; }
+      open(); if (how !== 'touch') startEdit(); how = 'keyboard';
+    });
+    afterEdit = close;
+  }
+
+  // "Trascina il valore": drag the value sideways for fine steps; a plain tap types
+  if (o.nudge === 'scrub') {
+    num.classList.add('scrub'); num.dataset.tip = 'Trascina per regolare · tocca per scrivere';
+    let x0 = null, v0 = 0, moved = false;
+    num.addEventListener('pointerdown', e => { x0 = e.clientX; v0 = +input.value; moved = false; num.setPointerCapture(e.pointerId); num.classList.add('is-scrub'); stopPlay(); });
+    num.addEventListener('pointermove', e => {
+      if (x0 == null) return;
+      const sc = parseFloat(getComputedStyle(num).getPropertyValue('--mp-scale')) || 1;
+      const n = Math.trunc((e.clientX - x0) / (10 * sc)); if (n) moved = true; if (moved) set(v0 + n * step);
+    });
+    num.addEventListener('pointerup', () => { num.classList.remove('is-scrub'); const was = moved; x0 = null; if (!was) startEdit(); });
+    num.addEventListener('pointercancel', () => { num.classList.remove('is-scrub'); x0 = null; });
+  }
+
+  // plain tap to type
+  if (o.edit === 'on' && !['tools', 'scrub'].includes(o.nudge)) num.addEventListener('click', () => startEdit());
+
+  // play
+  let raf = 0, dir = 1, last = 0, pb = null;
+  function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; if (pb) { pb.setAttribute('aria-pressed', 'false'); pb.innerHTML = ico('play'); } }
+  if (s.play) {
+    pb = document.createElement('button'); pb.type = 'button'; pb.className = 'mp-icon-btn'; pb.setAttribute('aria-pressed', 'false'); pb.innerHTML = ico('play'); pb.dataset.tip = s.play === 'time' ? 'Avvia' : 'Anima ' + s.label; pb.setAttribute('aria-label', pb.dataset.tip);
+    pb.addEventListener('click', () => {
+      if (raf) return stopPlay();
+      pb.setAttribute('aria-pressed', 'true'); pb.innerHTML = ico('pause'); last = performance.now();
+      if (s.play === 'time' && +input.value >= s.max) input.value = s.min;
+      const tick = now => {
+        const dt = (now - last) / 1000; last = now; let v = +input.value;
+        if (s.play === 'time') { v += dt; if (v >= s.max) { v = s.max; input.value = v; state[skey] = v; paint(); return stopPlay(); } }
+        else { v += dir * span * dt / 3; if (v >= s.max) { v = s.max; dir = -1; } if (v <= s.min) { v = s.min; dir = 1; } }
+        input.value = v; state[skey] = +input.value; paint(); onChange && onChange(); raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    cPlay.append(pb);
+    if (s.play === 'time') { const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'mp-icon-btn'; rb.innerHTML = ico('replay'); rb.dataset.tip = 'Ricomincia'; rb.setAttribute('aria-label', 'Ricomincia'); rb.addEventListener('click', () => { stopPlay(); set(s.min); }); cPlay.append(rb); cPlay.style.display = 'inline-flex'; }
+  }
+  if (o.stacked) {
+    row.className = 'sl st';
+    const head = document.createElement('div'); head.className = 'st-head'; head.append(cLabel, cVal);
+    const line = document.createElement('div'); line.className = 'st-line'; line.append(cMin, cTrack, cMax);
+    row.append(cPlay, head, line);
+  } else { row.append(cPlay, cLabel, cVal, cMin, cTrack, cMax); if (cStep) row.append(cStep); }
+  row._step = d => set(+input.value + d * step); row._label = s.label;
+  paint();
+  return row;
+}
+
+/* proposal cards */
+function renderProps() {
+  const host = document.getElementById('props'); host.innerHTML = '';
+  for (const [id, p] of Object.entries(PRESETS)) {
+    const card = document.createElement('div'); card.className = 'prop';
+    card.innerHTML = `<h3>${p.name} <span class="tag">${p.tag}</span>${p.dec ? '<span class="rec">• decided</span>' : ''}</h3><ul>${p.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="sl-host"></div>`;
+    host.append(card);
+    buildList(card.querySelector('.sl-host'), p, SLIDERS, id);
+  }
+  const ph = document.getElementById('placements'); ph.innerHTML = '';
+  for (const [id, p] of Object.entries(PLACEMENTS)) {
+    const o = { ...PRESETS.ruler, bounds: 'mixed', nudge: p.nudge };
+    const card = document.createElement('div'); card.className = 'prop';
+    card.innerHTML = `<h3>${p.name} <span class="tag">${p.tag}</span>${p.rec ? '<span class="rec">• suggested</span>' : ''}</h3><ul>${p.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="sl-host"></div><div class="sl-host" style="margin-top:calc(10px * var(--mp-scale))"></div>`;
+    ph.append(card);
+    const [h1, h2] = card.querySelectorAll('.sl-host');
+    buildList(h1, o, SLIDERS.slice(0, 3), 'p' + id);
+    buildList(h2, o, LONG.slice(0, 2), 'q' + id);
+  }
+}
+
+/* builder */
+const B = { preset: 'ruler', ...PRESETS.ruler };
+const presetSeg = document.querySelector('[data-opt="preset"]');
+presetSeg.innerHTML = Object.entries(PRESETS).map(([id, p]) => `<button role="radio" data-v="${id}"${p.rec ? ' class="rec"' : ''}>${p.name}</button>`).join('');
+function syncOpts() {
+  document.querySelectorAll('#opts [data-opt]').forEach(g => g.querySelectorAll('[role="radio"]').forEach(b => { const on = b.dataset.v === B[g.dataset.opt]; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }));
+}
+document.getElementById('opts').addEventListener('click', e => {
+  const b = e.target.closest('[role="radio"]'); if (!b) return;
+  const k = b.closest('[data-opt]').dataset.opt, v = b.dataset.v;
+  if (k === 'preset') Object.assign(B, PRESETS[v], { preset: v }); else { B[k] = v; B.preset = ''; }
+  syncOpts(); renderBuilder();
+});
+document.getElementById('opts').addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) setTimeout(() => { const b = document.activeElement.closest('[role="radio"]'); if (b) b.click(); }); });
+function renderBuilder() {
+  buildList(document.getElementById('builder-sliders'), B, SLIDERS, 'b', drawPlot);
+  buildList(document.getElementById('builder-long'), B, LONG, 'l');
+  buildList(document.getElementById('builder-board'), B, [BOARD], 'b');
+  buildList(document.getElementById('builder-narrow'), B, SLIDERS.slice(0, 2), 'n');
+  drawPlot();
+}
+function drawPlot() {
+  const a = state['b:a'] ?? 1.5, k = state['b:k'] ?? 3, th = (state['b:th'] ?? 45) * Math.PI / 180, t = state['b:t'] ?? 0;
+  const W = 600, H = 170, y0 = H / 2, sy = 22;
+  let d = '';
+  for (let i = 0; i <= 300; i++) { const x = i / 300 * 2 * Math.PI; const y = a * Math.sin(k * x / 2 + th); d += (i ? 'L' : 'M') + (i * 2).toFixed(1) + ',' + (y0 - y * sy).toFixed(1); }
+  const px = (t / 5) * W;
+  document.getElementById('live').innerHTML =
+    `<line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="var(--mp-ink)" stroke-width="1"/>` +
+    `<line x1="${px}" y1="0" x2="${px}" y2="${H}" stroke="var(--mp-line-strong)" stroke-width="1" stroke-dasharray="4 4"/>` +
+    `<path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.2"/>` +
+    `<text x="8" y="16" font-family="Space Mono" font-size="12" fill="var(--mp-muted)">y = a·sin(k·x/2 + θ)</text>`;
+}
+syncOpts(); renderProps(); renderBuilder();
+
+</script>
+</body>
+</html>
