@@ -2,6 +2,9 @@
 # GitHub Pages lets browsers cache for 10 minutes, so bump a bundle's version whenever it changes.
 # Read by _layouts/Post.html (pages) and by _layouts/Board.html and BoardBench.html, which hand
 # them to the board's engine loader (assets/js/matephis-board-src/ui/engine-loader.js).
+# Colour palette, layer 1 (generated from _data/palette.json; CSS only).
+palette:
+  css: "1.0"
 plot:
   js: "2.27"
   css: "2.4"
