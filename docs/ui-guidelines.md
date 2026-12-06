@@ -10,6 +10,8 @@ There are two companions to this document:
   - the mockups, [components and states](ui-audit/mockup/ui-options.html) and [sliders](ui-audit/mockup/sliders.html).
   Open the mockups through a local server so the site fonts load, for example `python3 -m http.server` from the repo root.
 
+> **Tokens are live** (`assets/css/matephis-tokens.css`, #96). They hold today's values; `style.css` names (`--bg`, `--title`, `--accent`, …) are aliases of them. New CSS reads `--mp-*`. The palette switch (#102) points the roles at the palette.
+>
 > **Where we are.** The `--mp-*` tokens and `mp-*` components named below are the target (#53). They land in the order given in the implementation plan: tokens in #96, focus in #97, then the components in #98–#100. Until a component exists, use the class it comes from (§4), and don't add a new one.
 
 ## 1. Principles
@@ -39,7 +41,7 @@ These are taken from what already works on the site, in the aids and on the boar
 
 | Foundation | Rule | Token(s) |
 |---|---|---|
-| Type | Four roles, no others: <br>• `--font-title` (Space Grotesk) for headings and panel titles; <br>• `--font` (Noto Sans) for text and control labels; <br>• `--font-plot` (Space Mono) for values, coordinates and numbers in engines; <br>• `--font-code` (Fira Code) for code only. <br>Font sizes come from a 6-step scale; no new sizes. | `--mp-text-xs … -xl` |
+| Type | Four roles, no others: <br>• `--font-title` (Space Grotesk) for headings and panel titles; <br>• `--font` (Noto Sans) for text and control labels; <br>• `--font-plot` (Space Mono) for values, coordinates and numbers in engines; <br>• `--font-code` (Fira Code) for code only. <br>Font sizes come from the five-step scale; no new sizes. | `--mp-font`, `--mp-font-title`, `--mp-font-plot`, `--mp-font-code`; `--mp-fs-xs … -xl` |
 | Space | 4 px steps | `--mp-space-1 … -8` |
 | Colour | UI roles only (§7); components never name a palette colour or a hex value | `--mp-surface`, `--mp-ink`, `--mp-line`, `--mp-accent`, `--mp-focus`, status roles |
 | Lines | 1 px normal, 2 px selected or rail | `--mp-line-w`, `--mp-line-w-strong` |

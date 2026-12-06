@@ -90,22 +90,24 @@
 /* --- 2. Variables --- */
 
 :root {
-  --bg: #ffffff;
-  --bg2: #f7f5f5;
+  /* Aliases of the UI roles in matephis-tokens.css (#96). Keep this block and the dark one:
+     older CSS reads these names, and the Obsidian plugin copies both blocks. New CSS reads --mp-*. */
+  --bg: var(--mp-surface);
+  --bg2: var(--mp-surface-2);
   /* Updated to match drawingfourier secondary bg */
-  --text: #0d0d0d;
-  --title: #000000;
-  --accent: #B01A00;
-  --border: #e1e1e1;
-  --secondary-text: #8a8a8a;
+  --text: var(--mp-text);
+  --title: var(--mp-ink);
+  --accent: var(--mp-accent);
+  --border: var(--mp-line);
+  --secondary-text: var(--mp-muted);
   /* Updated to match drawingfourier border */
-  --text-soft: #5a5a5a; /* hints, solutions, working: a step lighter than the text */
-  --rule: #c4c4c4; /* bracket dividers */
+  --text-soft: var(--mp-soft); /* hints, solutions, working: a step lighter than the text */
+  --rule: var(--mp-line-strong); /* bracket dividers */
 
-  --font: "Noto Sans", sans-serif;
-  --font-title: 'Space Grotesk', sans-serif;
-  --font-code: 'Fira Code', monospace;
-  --font-plot: 'Space Mono', monospace;
+  --font: var(--mp-font);
+  --font-title: var(--mp-font-title);
+  --font-code: var(--mp-font-code);
+  --font-plot: var(--mp-font-plot);
 
   --weight-medium: 400;
   --weight-bold: 600;
@@ -124,54 +126,55 @@
   /* Slight increase for modern feel */
 
   /* 5-level typography scale (1rem = 15px) */
-  --scale-xs: 0.8rem;
-  --scale-sm: 0.933rem;
-  --scale-base: 1rem;
-  --scale-lg: 1.2rem;
-  --scale-xl: 1.4rem;
+  --scale-xs: var(--mp-fs-xs);
+  --scale-sm: var(--mp-fs-sm);
+  --scale-base: var(--mp-fs-base);
+  --scale-lg: var(--mp-fs-lg);
+  --scale-xl: var(--mp-fs-xl);
 
-  --radius: 0;
-  --radius-sm: 0;
+  --radius: var(--mp-radius);
+  --radius-sm: var(--mp-radius);
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-hover: none;
 
   /* Plot & Canvas defaults */
-  --plot-bg: #ffffff;
-  --plot-axis: #222222;
-  --plot-grid: #c8c8c8;
-  --plot-text: #444444;
-  --plot-text-halo: #ffffff;
-  --plot-border: #e1e1e1;
+  --plot-bg: var(--mp-plot-bg);
+  --plot-axis: var(--mp-plot-axis);
+  --plot-grid: var(--mp-plot-grid);
+  --plot-text: var(--mp-plot-text);
+  --plot-text-halo: var(--mp-plot-halo);
+  --plot-border: var(--mp-plot-border);
 
   /* Background dotted pattern */
-  --bg-dot: #bfbfbf;
+  --bg-dot: var(--mp-dot);
   --bg-dot-size: 1.1px;
   --bg-dot-opacity: 0.65;
 }
 
 /* Dark theme variables */
 [data-theme="dark"] {
-  --bg: #121212;
-  --bg2: #1c1c1e;
-  --text: #c9cbcf;
-  --title: #ebebeb;
-  --accent: #ff523d;
-  --border: #282828;
-  --secondary-text: #8e95a0;
-  --text-soft: #909194;
-  --rule: #3c3c3c;
+  /* Same aliases, re-declared so they resolve on any element that sets data-theme. */
+  --bg: var(--mp-surface);
+  --bg2: var(--mp-surface-2);
+  --text: var(--mp-text);
+  --title: var(--mp-ink);
+  --accent: var(--mp-accent);
+  --border: var(--mp-line);
+  --secondary-text: var(--mp-muted);
+  --text-soft: var(--mp-soft);
+  --rule: var(--mp-line-strong);
 
   /* Plot & Canvas in Dark Theme (seamless with background) */
-  --plot-bg: var(--bg);
-  --plot-axis: #e2e8f0;
-  --plot-grid: #333333;
-  --plot-text: #c9cbcf;
-  --plot-text-halo: #121212;
-  --plot-border: #282828;
+  --plot-bg: var(--mp-plot-bg);
+  --plot-axis: var(--mp-plot-axis);
+  --plot-grid: var(--mp-plot-grid);
+  --plot-text: var(--mp-plot-text);
+  --plot-text-halo: var(--mp-plot-halo);
+  --plot-border: var(--mp-plot-border);
 
   /* Soft, discrete background dots */
-  --bg-dot: rgba(255, 255, 255, 0.05);
+  --bg-dot: var(--mp-dot);
   --bg-dot-size: 0.85px;
   --bg-dot-opacity: 0.35;
 }

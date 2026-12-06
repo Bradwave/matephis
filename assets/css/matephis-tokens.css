@@ -1,0 +1,76 @@
+/* Matephis UI tokens: layer 2 of the colour system (#53, #96). See docs/ui-guidelines.md §2 and §7.
+ *
+ *   layer 1  matephis-palette.css  named colours (generated from _data/palette.json)
+ *   layer 2  this file             UI roles: what a colour is FOR
+ *   layer 3  site / engine / board CSS: reads roles only
+ *
+ * Today the roles hold the site's current values, so nothing looks different. P-switch (#102)
+ * points them at layer 1 (`--mp-surface: var(--grey-bg)`, …). After that, a role here holds a
+ * var() of layer 1 only, never a hex value.
+ *
+ * style.css keeps its variable names (--bg, --title, --accent, …) as aliases of these roles,
+ * so existing CSS and the Obsidian plugin keep working. New CSS reads --mp-* directly.
+ * Tokens are added in the PR of their first use (sizes, z-index, motion come with #98).
+ * Names already taken outside this file: --mp-cols, --mp-cols-mobile, --mp-gap (plot group grid).
+ */
+
+:root {
+  /* surfaces, lines and ink, from the page towards the ink */
+  --mp-surface: #ffffff;          /* page and panels            (--bg) */
+  --mp-surface-2: #f7f5f5;        /* quiet fill, hover          (--bg2) */
+  --mp-line: #e1e1e1;             /* 1 px borders               (--border) */
+  --mp-line-strong: #c4c4c4;      /* dividers, control edges    (--rule) */
+  --mp-muted: #8a8a8a;            /* secondary text, captions   (--secondary-text) */
+  --mp-soft: #5a5a5a;             /* hints, solutions, working  (--text-soft) */
+  --mp-text: #0d0d0d;             /* body text                  (--text) */
+  --mp-ink: #000000;              /* headings, selected fill    (--title) */
+  --mp-dot: #bfbfbf;              /* page dot pattern           (--bg-dot) */
+
+  /* the one red */
+  --mp-accent: #B01A00;           /* focus, selected tab, primary hover (--accent) */
+  --mp-focus: var(--mp-accent);   /* focus line (used from #97) */
+
+  /* plot chrome (engines and board widgets) */
+  --mp-plot-bg: var(--mp-surface);
+  --mp-plot-axis: #222222;
+  --mp-plot-grid: #c8c8c8;
+  --mp-plot-text: #444444;
+  --mp-plot-halo: var(--mp-surface);
+  --mp-plot-border: var(--mp-line);
+
+  /* type: four roles and a five-step scale (1rem = 15px) */
+  --mp-font: "Noto Sans", sans-serif;
+  --mp-font-title: 'Space Grotesk', sans-serif;
+  --mp-font-plot: 'Space Mono', monospace;
+  --mp-font-code: 'Fira Code', monospace;
+  --mp-fs-xs: 0.8rem;
+  --mp-fs-sm: 0.933rem;
+  --mp-fs-base: 1rem;
+  --mp-fs-lg: 1.2rem;
+  --mp-fs-xl: 1.4rem;
+
+  /* shape (D3: square everywhere) */
+  --mp-radius: 0;
+}
+
+[data-theme="dark"] {
+  --mp-surface: #121212;
+  --mp-surface-2: #1c1c1e;
+  --mp-line: #282828;
+  --mp-line-strong: #3c3c3c;
+  --mp-muted: #8e95a0;
+  --mp-soft: #909194;
+  --mp-text: #c9cbcf;
+  --mp-ink: #ebebeb;
+  --mp-dot: rgba(255, 255, 255, 0.05);
+
+  --mp-accent: #ff523d;
+  --mp-focus: var(--mp-accent);
+
+  --mp-plot-bg: var(--mp-surface);
+  --mp-plot-axis: #e2e8f0;
+  --mp-plot-grid: #333333;
+  --mp-plot-text: #c9cbcf;
+  --mp-plot-halo: var(--mp-surface);
+  --mp-plot-border: var(--mp-line);
+}
