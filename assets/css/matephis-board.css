@@ -467,13 +467,15 @@ body.board-body {
     color: var(--title);
 }
 
-.board-tool-btn:hover:not(:disabled),
+@media (hover: hover) {
+.board-tool-btn:hover:not(:disabled):not(.active),
 .board-icon-btn:hover:not(:disabled),
-.board-tray-btn:hover:not(:disabled),
+.board-tray-btn:hover:not(:disabled):not(.active),
 .board-page-btn:hover:not(:disabled),
-.board-dock-mono-btn:hover:not(:disabled) {
+.board-dock-mono-btn:hover:not(:disabled):not(.active) {
     background: var(--bg2);
     color: var(--accent);
+}
 }
 
 .board-tool-btn.active,
@@ -575,8 +577,10 @@ body.board-body {
     width: var(--bu);
 }
 
+@media (hover: hover) {
 .board-quick-dot:hover {
     background: var(--bg2);
+}
 }
 
 .board-quick-dot-fill {
@@ -764,9 +768,11 @@ body.board-body {
     height: calc(var(--bu) * 0.3);
 }
 
-.board-quick-item:hover:not(:disabled) {
+@media (hover: hover) {
+.board-quick-item:hover:not(:disabled):not(.active) {
     background: var(--bg2);
     color: var(--accent);
+}
 }
 
 .board-quick-item.active {
@@ -797,8 +803,10 @@ body.board-body {
     background: var(--title);
 }
 
+@media (hover: hover) {
 .board-quick-item[data-color-id].active:hover {
     background: var(--bg2);
+}
 }
 
 .board-quick-item:disabled {
@@ -835,9 +843,11 @@ body.board-body {
     height: calc(var(--bu) * 0.45);
 }
 
+@media (hover: hover) {
 .is-rail .board-side-tab:hover {
     color: var(--accent);
     background: var(--bg2);
+}
 }
 
 .is-rail.is-side-right .board-side-tab {
@@ -897,8 +907,10 @@ body.board-body {
     height: calc(var(--bu) * 0.55);
 }
 
+@media (hover: hover) {
 .board-insert-item:hover {
     border-color: var(--title);
+}
 }
 
 /* --- Popovers: anchored, capped to the viewport, scroll when long ----------------- */
@@ -1092,9 +1104,11 @@ body.board-body {
     height: 1.25em;
 }
 
+@media (hover: hover) {
 .board-action-btn:hover:not(:disabled) {
     border-color: var(--title);
     color: var(--title);
+}
 }
 
 .board-action-btn:disabled {
@@ -1106,10 +1120,12 @@ body.board-body {
     color: var(--accent);
 }
 
+@media (hover: hover) {
 .board-action-btn.is-danger:hover:not(:disabled) {
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
+}
 }
 
 .board-opt-btn-row {
@@ -1231,7 +1247,12 @@ body.board-body {
     height: calc(var(--bu) * 1.4);
 }
 
-.board-pinned-resizer:hover .board-pinned-grip,
+@media (hover: hover) {
+.board-pinned-resizer:hover .board-pinned-grip {
+    background: var(--title);
+}
+}
+
 .board-pinned-resizer:active .board-pinned-grip {
     background: var(--title);
 }
@@ -1353,10 +1374,12 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-hud-stress:hover {
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
+}
 }
 
 .board-hud-grid {
@@ -1399,7 +1422,12 @@ body.board-body {
     opacity: 0.46;
 }
 
-.board-tool-btn.is-stub:hover,
+@media (hover: hover) {
+.board-tool-btn.is-stub:hover {
+    opacity: 0.78;
+}
+}
+
 .board-tool-btn.is-stub.active {
     opacity: 0.78;
 }
@@ -1801,15 +1829,22 @@ body.board-body {
     pointer-events: auto;
 }
 
-.board-connector:hover .board-connector-del,
+@media (hover: hover) {
+.board-connector:hover .board-connector-del {
+    display: inline-flex;
+}
+}
+
 .board-connector.is-selected .board-connector-del {
     display: inline-flex;
 }
 
+@media (hover: hover) {
 .board-connector-del:hover {
     background: #b01a00;
     border-color: #b01a00;
     color: #ffffff;
+}
 }
 
 .board-connector-ring {
@@ -1856,20 +1891,24 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-connector-chip-btn:hover {
     background: var(--title);
     border-color: var(--title);
     color: var(--bg);
+}
 }
 
 .board-connector-chip-btn.is-danger {
     color: var(--accent);
 }
 
+@media (hover: hover) {
 .board-connector-chip-btn.is-danger:hover {
     background: #b01a00;
     border-color: #b01a00;
     color: #ffffff;
+}
 }
 
 .board-connectors-open {
@@ -1951,8 +1990,10 @@ body.board-body {
     color: var(--secondary-text, #8e95a0);
 }
 
+@media (hover: hover) {
 [data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-switch:hover {
     stroke: var(--accent, #ff523d);
+}
 }
 
 [data-theme="dark"] .board-widget .matephis-circuit-container circle[fill="#333"] {
@@ -2027,8 +2068,10 @@ body.board-body {
     flex-shrink: 0;
 }
 
+@media (hover: hover) {
 .board-widget-grip:hover {
     color: var(--title);
+}
 }
 
 .board-widget-grip:active {
@@ -2115,9 +2158,11 @@ body.board-body {
     flex-shrink: 0;
 }
 
+@media (hover: hover) {
 .board-widget-chrome-btn:hover {
     border-color: var(--border);
     color: var(--title);
+}
 }
 
 .board-widget-chrome-btn.active {
@@ -2130,10 +2175,12 @@ body.board-body {
     color: var(--accent);
 }
 
+@media (hover: hover) {
 .board-widget-chrome-btn.is-danger:hover {
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
+}
 }
 
 .board-widget-chrome-sep {
@@ -2254,8 +2301,10 @@ body.board-body {
     background: var(--accent);
 }
 
-.board-ex-step:hover {
+@media (hover: hover) {
+.board-ex-step:hover:not([aria-pressed="true"]) {
     color: var(--accent);
+}
 }
 
 .board-widget-ex-content img {
@@ -2307,10 +2356,12 @@ body.board-body {
     cursor: pointer;
 }
 
-.board-engine-card:not(.is-stub):hover,
-.board-chip:not(.is-stub):hover {
+@media (hover: hover) {
+.board-engine-card:not(.is-stub):not(.active):hover,
+.board-chip:not(.is-stub):not(.active):hover {
     border-color: var(--title);
     color: var(--title);
+}
 }
 
 .board-engine-card.active,
@@ -2412,8 +2463,10 @@ body.board-body {
     height: 1.2em;
 }
 
+@media (hover: hover) {
 .board-stepper-btn:hover {
     background: var(--bg);
+}
 }
 
 .board-stepper-value {
@@ -2494,8 +2547,10 @@ body.board-body {
     height: 1.1em;
 }
 
+@media (hover: hover) {
 .board-fn-remove:hover {
     color: var(--accent);
+}
 }
 
 .board-fn-templates {
@@ -2538,9 +2593,11 @@ body.board-body {
     color: var(--secondary-text);
 }
 
-.board-fn-template:hover:not(:disabled),
+@media (hover: hover) {
+.board-fn-template:hover:not(:disabled):not(.active),
 .board-preset-card:hover {
     border-color: var(--title);
+}
 }
 
 .board-fn-template:disabled {
@@ -2620,8 +2677,10 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-keypad-key:hover {
     border-color: var(--title);
+}
 }
 
 .board-keypad-key.is-action {
@@ -2674,8 +2733,10 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-seg-btn:hover {
     color: var(--title);
+}
 }
 
 .board-seg-btn.active {
@@ -2847,8 +2908,10 @@ body.board-body {
     border-top: none;
 }
 
+@media (hover: hover) {
 .board-preset-row:hover {
     background: var(--bg2);
+}
 }
 
 .board-preset-row.active {
@@ -2997,8 +3060,10 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-ex-topic:hover {
     border-color: var(--title);
+}
 }
 
 .board-ex-topic.active {
@@ -3041,8 +3106,10 @@ body.board-body {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-ex-num:hover {
     border-color: var(--title);
+}
 }
 
 .board-ex-num.active {
@@ -3441,8 +3508,10 @@ mjx-container[jax="SVG"] use[data-c] {
     cursor: pointer;
 }
 
+@media (hover: hover) {
 .board-conn-open-row:hover {
     border-color: var(--border);
+}
 }
 
 .board-conn-open-row.active {
