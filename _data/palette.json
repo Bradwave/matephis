@@ -1,0 +1,115 @@
+{
+  "$about": "Matephis colour palette, layer 1: the single source for every colour. Edit this file, then run `npm run build:palette`, which writes assets/css/matephis-palette.css and assets/js/matephis-palette-src/palette.js. tests/palette.test.js fails if they are out of date. Decisions and reasons: docs/palette.md.",
+  "$refs": "A value is a hex colour, or a reference to another entry: \"red\", \"lake-deep\", \"grey-muted\" (accent name with an optional step, or grey-<step>). Pairs are [light, dark].",
+
+  "greys": {
+    "$about": "Slightly cool neutrals: hue 245 (lake), half the chroma of a full cool grey. Light keeps a pure white page.",
+    "bg":      ["#FFFFFF", "#0F1114"],
+    "bg2":     ["#F5F7F8", "#171A1C"],
+    "surface": ["#EFF0F2", "#1E2123"],
+    "border":  ["#DEE0E1", "#272B2D"],
+    "rule":    ["#C0C5C8", "#393C3F"],
+    "aux":     ["#A1A5A9", "#606467"],
+    "muted":   ["#707377", "#9B9FA2"],
+    "soft":    ["#585B5F", "#ADB2B5"],
+    "text":    ["#15181A", "#CDD1D5"],
+    "title":   ["#05080A", "#EBEFF3"]
+  },
+
+  "accents": {
+    "$about": "Red is the brand and primary colour. Lake is its counterpart. Pine, sunrise and lavender support them when a figure needs more. Steps: deep (darker in light, lighter in dark: more contrast), base, soft (towards the page), tint (fill), wash (faint background).",
+    "red":      { "deep": ["#801202", "#FD9685"], "base": ["#B01A00", "#FF523D"], "soft": ["#D65C47", "#CB3322"], "tint": ["#FED2C9", "#5A1A12"], "wash": ["#FFEDEA", "#3B130E"] },
+    "lake":     { "deep": ["#003D65", "#65A4E3"], "base": ["#00598F", "#3D85C9"], "soft": ["#4882B2", "#20619B"], "tint": ["#C9E1F7", "#1A354F"], "wash": ["#E9F3FD", "#132333"] },
+    "pine":     { "deep": ["#3C615A", "#99CBBF"], "base": ["#587E76", "#75ACA0"], "soft": ["#86A7A0", "#56867C"], "tint": ["#D4E2DE", "#233833"], "wash": ["#EDF3F2", "#182522"] },
+    "sunrise":  { "deep": ["#B65F04", "#FFD4AB"], "base": ["#E27704", "#FFA63E"], "soft": ["#FFAF75", "#D08324"], "tint": ["#FDD5BA", "#4A2A02"], "wash": ["#FFEEE4", "#311D06"] },
+    "lavender": { "deep": ["#6D4B8A", "#D2C0FE"], "base": ["#8A68A9", "#B895FF"], "soft": ["#B395CF", "#9273CF"], "tint": ["#E4D8F1", "#372A51"], "wash": ["#F4EFFA", "#241D35"] }
+  },
+
+  "status": {
+    "$about": "One set of status colours for every engine. Error is red, so it always comes with a cross or a word, never colour alone.",
+    "success": "pine",
+    "warning": "sunrise",
+    "error":   "red",
+    "info":    "lake"
+  },
+
+  "difficulty": {
+    "$about": "Difficulty chips. Greys for hiking grades (T, E, EE, EE/F), a red ramp for mountaineering grades (F to ED), ABO animated as today. Every chip with white text is at least 4.5:1.",
+    "t-bg":    ["grey-bg2", "grey-bg2"],
+    "t-fg":    ["grey-muted", "grey-muted"],
+    "t-border":["grey-border", "grey-border"],
+    "e-bg":    ["grey-border", "grey-rule"],
+    "e-fg":    ["grey-soft", "grey-text"],
+    "ee-bg":   ["#707377", "#66696D"],
+    "ee-fg":   ["#FFFFFF", "#FFFFFF"],
+    "ee-f-bg": ["#3D4043", "#B7BBBF"],
+    "ee-f-fg": ["#FFFFFF", "grey-bg"],
+    "f-bg":    ["#8B1500", "#8B1500"],
+    "pd-bg":   ["#A01800", "#A01800"],
+    "ad-bg":   ["#B01A00", "#B01A00"],
+    "d-bg":    ["#C91E00", "#C91E00"],
+    "td-bg":   ["#D81F00", "#D81F00"],
+    "ed-bg":   ["#E62200", "#E62200"],
+    "red-fg":  ["#FFFFFF", "#FFFFFF"],
+    "abo-1":   ["#B00000", "#B00000"],
+    "abo-2":   ["#FF4D00", "#FF4D00"],
+    "abo-3":   ["#FFB700", "#FFB700"]
+  },
+
+  "data": {
+    "$about": "Data palettes for the engines and the board. Loaded but not used yet: P-data (#103) and PR 8 (#104) switch the engines over.",
+    "names": {
+      "$about": "Colour names notes may write, and what they mean. Legacy names map to the nearest palette colour.",
+      "red": "red", "lake": "lake", "pine": "pine", "sunrise": "sunrise", "lavender": "lavender",
+      "blue": "lake", "green": "pine", "orange": "sunrise", "purple": "lavender",
+      "black": "grey-title", "ink": "grey-title", "gray": "grey-muted", "grey": "grey-muted"
+    },
+    "lineStyles": {
+      "$about": "Named dash patterns (SVG dasharray, in px at stroke width 2). Notes use 22 spellings today.",
+      "solid": "",
+      "dashed": "5,5",
+      "dotted": "2,3",
+      "dashdot": "8,3,2,3"
+    },
+    "plotCycle": [
+      { "color": "red",        "style": "solid" },
+      { "color": "grey-title", "style": "solid" },
+      { "color": "red",        "style": "dashed" },
+      { "color": "grey-title", "style": "dashed" },
+      { "color": "red",        "style": "dotted" },
+      { "color": "grey-title", "style": "dotted" },
+      { "color": "lake",       "style": "solid" },
+      { "color": "sunrise",    "style": "solid" },
+      { "color": "pine",       "style": "solid" },
+      { "color": "lavender",   "style": "solid" }
+    ],
+    "categorical": ["lake", "red", "sunrise", "pine", "lavender"],
+    "physics": {
+      "$about": "Warm for force and acceleration, cool for velocity and momentum. Energy colours are free.",
+      "force": "red",
+      "acceleration": "sunrise",
+      "velocity": "lake",
+      "momentum": "lake-deep",
+      "kinetic": "lavender",
+      "heat": "sunrise",
+      "gravitational": "pine",
+      "elastic": "pine-deep"
+    },
+    "sets": {
+      "image": "pine",
+      "preimage": "lake",
+      "collision": "red",
+      "probe": "sunrise"
+    },
+    "boardPens": [
+      { "name": "Inchiostro", "color": "grey-title", "quick": true },
+      { "name": "Rosso",      "color": "red",        "quick": true },
+      { "name": "Blu",        "color": "lake",       "quick": true },
+      { "name": "Verde",      "color": "pine",       "quick": true },
+      { "name": "Arancione",  "color": "sunrise",    "quick": true },
+      { "name": "Viola",      "color": "lavender",   "quick": false },
+      { "name": "Rosso scuro","color": "red-deep",   "quick": false },
+      { "name": "Grigio",     "color": "grey-muted", "quick": false }
+    ]
+  }
+}

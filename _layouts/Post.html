@@ -28,6 +28,7 @@
     {%- if site.favicon -%}
     <link rel="icon" href="{{ site.baseurl }}{{ site.favicon }}" type="image/svg+xml" sizes="any" />
     {%- endif -%}
+    <link href="{{ site.baseurl }}/assets/css/matephis-palette.css?v={{ site.data.engines.palette.css }}" rel="stylesheet" />
     {%- if site.css_file -%}
     <link href="{{ site.baseurl }}{{ site.css_file }}?v=2.18" rel="stylesheet" media="all" class="default" />
     {%- else -%}
