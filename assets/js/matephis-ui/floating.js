@@ -1,5 +1,6 @@
 /**
- * Anchored placement for trays and popovers.
+ * Anchored placement for trays and popovers (mp-popover, mp-sheet; shared UI, #98).
+ * Bundled by the board today; the select dropdown (#100) uses it too.
  *
  * Every tray / popover opens next to the control that opened it (never at a
  * fixed screen position), is clamped inside the viewport and gets a max size

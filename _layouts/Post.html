@@ -38,6 +38,9 @@
     {%- else -%}
     <link href="{{ site.baseurl }}/assets/css/style.css?v=2.20" rel="stylesheet" media="all" class="default" />
     {%- endif -%}
+    {%- if page.ui -%}
+    <link href="{{ site.baseurl }}/assets/css/matephis-ui.css?v={{ site.data.engines.ui.css }}" rel="stylesheet" />
+    {%- endif -%}
     {%- if page.plot or page.physics or page.sets -%}
     <link href="{{ site.baseurl }}/assets/css/matephis-plot.css?v={{ site.data.engines.plot.css }}" rel="stylesheet" />
     {%- endif -%}

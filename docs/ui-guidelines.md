@@ -45,9 +45,9 @@ These are taken from what already works on the site, in the aids and on the boar
 | Space | 4 px steps | `--mp-space-1 … -8` |
 | Colour | UI roles only (§7); components never name a palette colour or a hex value | `--mp-surface`, `--mp-ink`, `--mp-line`, `--mp-accent`, `--mp-focus`, status roles |
 | Lines | 1 px normal, 2 px selected or rail | `--mp-line-w`, `--mp-line-w-strong` |
-| Size | Starts from the board's 40 px base, × scale | `--mp-control`, `--mp-icon`, `--mp-thumb`, `--mp-scale` |
+| Size | Starts from the board's 40 px base, × scale; the board sets `--mp-control` from its own unit (`--bu`) | `--mp-control`, `--mp-control-font`, `--mp-scale` (live, #98); `--mp-icon`, `--mp-thumb` with their first use |
 | Layers | One z-index ladder; local layers inside `.board-root` | `--mp-z-*` |
-| Elevation | Floating layers only (D1) | `--mp-shadow-float` |
+| Elevation | Floating layers only (D1) | `--mp-shadow-float` (needs a palette shadow colour; until then the popover shadow is a literal in `matephis-ui.css`), `--mp-z-popover` |
 
 **Status colours are names, not new hues:**
 
@@ -74,6 +74,8 @@ Every component follows one table:
 | Disabled | muted text, no hover, `cursor: default` | `:disabled` / `aria-disabled` |
 | Error | danger-role border and a message | the text says what to do |
 
+**Components are live** (#98). `assets/css/matephis-ui.css` holds `mp-btn`, `mp-btn--primary`, `mp-icon-btn`, `mp-toggle`, `mp-tabs`, `mp-seg`, `mp-stepper`, `mp-chip`, `mp-field`, `mp-popover` and `mp-sheet`, with today's look. The board's classes are aliases in the same rules, so the board keeps its markup; new code uses `mp-*`. Placement for popovers is `assets/js/matephis-ui/floating.js`. A page loads the file with `ui: true` in its front matter (the board always does).
+
 **Focus is live** (#97). The one `:focus-visible` rule is in `style.css` §3 and covers the site, the engines and the board. Where a control has no 1 px border of its own, its box carries the line: `.board-search-box:focus-within`; the site search field's 2 px border takes `outline-offset: -2px`. Three controls keep `outline: none`, each with a replacement: the board search input (its box carries the line), the plot slider (the bar thumb turns red) and a sets element (its own shape gets the red stroke). A selected swatch draws its ink frame with the same outline, so focus only recolours it. Inside a box that scrolls or clips (the board's segment rows, editor sheets, option panels and plot preview; the sets table), the line takes `outline-offset: -2px` and stays inside the control, because the box would cut off its outer half.
 
 **Specificity.** Base styles go in `:where()`, so state classes always win. This prevents, by construction, the board bugs where hover beat the active tool or blanked a primary button.
@@ -90,12 +92,12 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 | `mp-toggle` | a tool or mode that stays on (`aria-pressed`): pen, grid, snap | saved settings | `board-tool-btn.active` |
 | `mp-switch` | a setting that applies at once: dark theme, pen only, HUD. Square track and knob (D4) | choices in a form submitted later | **new**; replaces the board options checkboxes |
 | `mp-checkbox` | picking several items in a list or a form | settings that apply at once | **new**; styled native input |
-| `mp-seg` | 2–4 exclusive, short options, all visible | 5 or more options | `board-seg-btn` |
+| `mp-seg` (+ `mp-seg-btn`) | 2–4 exclusive, short options, all visible | 5 or more options | `board-tab-row` / `board-tab-btn` (the grid of equal buttons, inverted ink) |
 | `mp-select` | 5 or more options, or long labels | 2–4 options | **new**: a custom listbox on `floating.js`; a hidden native `<select>` keeps `.value` and `change` |
 | `mp-slider` | continuous values, with the value shown (§4.1) | a few discrete values | the plot slider row |
 | `mp-stepper` | small exact steps (speed 1×, pen size) | free numbers | `board-stepper` |
 | `mp-field` | text and numbers | – | board field, search, `.exam-name` |
-| `mp-tabs` | switching views inside one panel | actions | board underline tabs, physics tabs |
+| `mp-tabs` (+ `mp-tab`) | switching views inside one panel | actions | `board-seg-row` / `board-seg-btn` (the board's underline tabs), physics tabs |
 | `mp-chip` | tags that can be toggled or removed; set elements | actions | `board-chip`, sets chips, `.exam-chip` |
 | `mp-swatch` | choosing an ink or plot colour. Square; selected = one 2 px ink frame on the button; focus turns that frame red | UI state (colours never style controls) | `board-quick-dot`, `plot-editor.js` swatches, `board-fn-swatch` |
 | `mp-popover` / `mp-sheet` | anchored menus / larger editors | confirmations that block everything | `board-popover` / `-sheet` + `floating.js` |

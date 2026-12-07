@@ -10,7 +10,7 @@
  *
  * style.css keeps its variable names (--bg, --title, --accent, …) as aliases of these roles,
  * so existing CSS and the Obsidian plugin keep working. New CSS reads --mp-* directly.
- * Tokens are added in the PR of their first use (sizes, z-index, motion come with #98).
+ * Tokens are added in the PR of their first use (size and z-index came with #98; motion with its first use).
  * Names already taken outside this file: --mp-cols, --mp-cols-mobile, --mp-gap (plot group grid).
  */
 
@@ -89,6 +89,16 @@
 
   /* shape (D3: square everywhere) */
   --mp-radius: 0;
+}
+
+/* Size and layering (#98). Not on [data-theme]: a themed sub-element keeps its parent's size.
+   The board sets --mp-control and --mp-control-font from its own unit (--bu), which follows
+   the Options size, so its components grow with it. */
+:root {
+  --mp-scale: 1;
+  --mp-control: calc(40px * var(--mp-scale));                 /* one control: button, swatch */
+  --mp-control-font: max(12.5px, calc(var(--mp-control) * 0.31)); /* text in floating panels */
+  --mp-z-popover: 45;                                          /* popovers and sheets */
 }
 
 [data-theme="dark"] {
