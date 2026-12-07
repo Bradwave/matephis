@@ -74,6 +74,8 @@ Every component follows one table:
 | Disabled | muted text, no hover, `cursor: default` | `:disabled` / `aria-disabled` |
 | Error | danger-role border and a message | the text says what to do |
 
+**Focus is live** (#97). The one `:focus-visible` rule is in `style.css` §3 and covers the site, the engines and the board. Where a control has no 1 px border of its own, its box carries the line: `.board-search-box:focus-within`; the site search field's 2 px border takes `outline-offset: -2px`. Three controls keep `outline: none`, each with a replacement: the board search input (its box carries the line), the plot slider (the bar thumb turns red) and a sets element (its own shape gets the red stroke). A selected swatch draws its ink frame with the same outline, so focus only recolours it. Inside a box that scrolls or clips (the board's segment rows, editor sheets, option panels and plot preview; the sets table), the line takes `outline-offset: -2px` and stays inside the control, because the box would cut off its outer half.
+
 **Specificity.** Base styles go in `:where()`, so state classes always win. This prevents, by construction, the board bugs where hover beat the active tool or blanked a primary button.
 
 ## 4. Components

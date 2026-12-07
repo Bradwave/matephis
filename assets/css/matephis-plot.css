@@ -112,11 +112,6 @@
   cursor: grabbing;
 }
 
-.matephis-plot-svg:focus-visible {
-  outline: 2px solid var(--accent, #B01A00);
-  outline-offset: 2px;
-}
-
 /* Press-and-hold feedback on touch */
 .matephis-touch-active .matephis-plot-stage::after {
   content: "";
@@ -383,7 +378,7 @@
   padding: 0;
   background: transparent;
   border-radius: 0;
-  outline: none;
+  outline: none; /* focus shows on the thumb, not as a box around the track */
   cursor: pointer;
   touch-action: pan-y;
 }
@@ -409,7 +404,7 @@
   width: 6px;
   height: 14px;
   margin-top: -6px;
-  background: var(--accent, #B01A00);
+  background: var(--mp-ink);
   border: none;
   border-radius: 0;
   box-shadow: 0 0 0 2px var(--plot-bg, #fff);
@@ -419,7 +414,7 @@
 .matephis-slider-row input[type=range]::-moz-range-thumb {
   width: 6px;
   height: 14px;
-  background: var(--accent, #B01A00);
+  background: var(--mp-ink);
   border: none;
   border-radius: 0;
   box-shadow: 0 0 0 2px var(--plot-bg, #fff);
@@ -434,12 +429,13 @@
   cursor: grabbing;
 }
 
+/* Focus: the bar itself turns red, with no ring (#97) */
 .matephis-slider-row input[type=range]:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px var(--plot-bg, #fff), 0 0 0 4px var(--accent, #B01A00);
+  background: var(--mp-focus);
 }
 
 .matephis-slider-row input[type=range]:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 2px var(--plot-bg, #fff), 0 0 0 4px var(--accent, #B01A00);
+  background: var(--mp-focus);
 }
 
 @media (pointer: coarse) {
@@ -529,11 +525,6 @@
 
 .matephis-plot-btn:active {
   background: #d0d0d0;
-}
-
-.matephis-plot-btn:focus-visible {
-  outline: 2px solid var(--accent, #B01A00);
-  outline-offset: 1px;
 }
 
 .matephis-plot-btn.active {

@@ -24,7 +24,7 @@ Only stylesheets are loaded: no engine or board script runs on this page.
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.1" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.24" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.26" rel="stylesheet" />
 
 <style>
   .uispec { font-family: var(--font); color: var(--text); }
@@ -147,7 +147,7 @@ Only stylesheets are loaded: no engine or board script runs on this page.
 </div>
 
 <h2>Colour swatches <small>→ mp-swatch</small></h2>
-<p class="why">Today: round dots, the current one underlined. Target: square, one 2 px ink frame when selected, focus turns the frame red (D3, no double borders).</p>
+<p class="why">The current colour has one 2 px ink frame; focus turns that frame red (no double borders). Target: square dots (D3).</p>
 <div class="row">
   <div class="cell"><div class="board-root"><div class="board-quick-colors" style="display:flex">
     <button type="button" class="board-quick-dot active" aria-label="Inchiostro"><span class="board-quick-dot-fill"></span></button>

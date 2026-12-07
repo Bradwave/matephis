@@ -85,14 +85,15 @@
   fill: transparent;
 }
 
+/* An element's focus line follows its shape instead of a box (#97) */
 .matephis-sets-svg .mps-el {
   cursor: default;
   outline: none;
 }
 
 .matephis-sets-svg .mps-el:focus-visible .mps-hit {
-  stroke: var(--accent, #B01A00);
-  stroke-width: 1.5px;
+  stroke: var(--mp-focus);
+  stroke-width: 2px;
 }
 
 .matephis-sets-svg .mps-arrow-line {
@@ -396,7 +397,11 @@
 
 .matephis-sets-table tbody tr {
   cursor: default;
-  outline: none;
+}
+
+/* The table clips its edges, so the row's focus line stays inside it (#97) */
+.matephis-sets-table tbody tr:focus-visible {
+  outline-offset: -2px;
 }
 
 .matephis-sets-table tbody tr.mps-lit,
@@ -432,7 +437,6 @@
   fill: transparent;
   stroke: none;
   pointer-events: all;
-  outline: none;
 }
 
 /* A column lit by hover: the map's colour with one mark, red with none or several */

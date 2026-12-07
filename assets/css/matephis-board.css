@@ -591,14 +591,15 @@ body.board-body {
     display: block;
 }
 
-.board-quick-dot.active::after {
-    content: "";
-    position: absolute;
-    left: 22%;
-    right: 22%;
-    bottom: 8%;
-    height: max(2px, calc(var(--bu) * 0.06));
-    background: var(--title);
+/* The current colour: one 2 px ink frame on the button, where focus draws its line, so focus
+   turns the frame red instead of adding a second line (#97) */
+.board-quick-dot.active {
+    outline: 2px solid var(--mp-ink);
+    outline-offset: -1px;
+}
+
+.board-quick-dot.active:focus-visible {
+    outline-color: var(--mp-focus);
 }
 
 .board-size-dot {
@@ -781,26 +782,18 @@ body.board-body {
     border-color: var(--title);
 }
 
-/* Colours mark the current one with the same underline as the rail's colour dots,
+/* Colours mark the current one with the same ink frame as the rail's colour dots,
    not the filled background tools use. */
-.board-quick-item[data-color-id] {
-    position: relative;
-}
-
 .board-quick-item[data-color-id].active {
     background: transparent;
     border-color: transparent;
     color: var(--text);
+    outline: 2px solid var(--mp-ink);
+    outline-offset: -1px;
 }
 
-.board-quick-item[data-color-id].active::after {
-    content: "";
-    position: absolute;
-    left: 26%;
-    right: 26%;
-    bottom: 12%;
-    height: max(2px, calc(var(--bu) * 0.06));
-    background: var(--title);
+.board-quick-item[data-color-id].active:focus-visible {
+    outline-color: var(--mp-focus);
 }
 
 @media (hover: hover) {
@@ -1560,7 +1553,6 @@ body.board-body {
     color: var(--title);
     font-family: var(--font-plot);
     font-size: 1.2em;
-    outline: none;
 }
 
 .board-field-full {
@@ -1657,7 +1649,13 @@ body.board-body {
     font-family: var(--font);
     font-size: 1em;
     width: 100%;
-    outline: none;
+    outline: none; /* the box shows the focus line */
+}
+
+/* The search input has no border of its own: its box carries the focus line (#97) */
+.board-search-box:focus-within {
+    outline: 2px solid var(--mp-focus);
+    outline-offset: -1px;
 }
 
 .board-ex-preview {
@@ -2213,7 +2211,6 @@ body.board-body {
     font-size: 0.85em;
     line-height: 1.35;
     resize: vertical;
-    outline: none;
 }
 
 .board-widget-json-actions {
@@ -2656,7 +2653,6 @@ body.board-body {
     color: var(--title);
     font-family: var(--font-plot);
     font-size: 1.1em;
-    outline: none;
 }
 
 .board-keypad-grid {
@@ -2702,7 +2698,9 @@ body.board-body {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    border-bottom: 1px solid var(--border);
+    /* The row line is drawn inside the row, not as a border: a button that hung 1 px below
+     * a scrolling row made it scroll by 1 px on focus and cut its focus line (#97) */
+    box-shadow: inset 0 -1px 0 var(--border);
     margin-bottom: 0.7em;
 }
 
@@ -2722,7 +2720,6 @@ body.board-body {
     flex: 0 0 auto;
     min-height: max(2.2em, calc(var(--bu) * 0.72));
     padding: 0 0.1em;
-    margin-bottom: -1px;
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -2742,6 +2739,15 @@ body.board-body {
 .board-seg-btn.active {
     color: var(--accent);
     border-bottom-color: var(--accent);
+}
+
+/* Scrolling and clipping boxes cut anything drawn outside them, so a control at their edge
+ * lost the outer half of its focus line. Inside these, the line stays inside the control (#97). */
+.board-seg-btn:focus-visible,
+.board-sheet-scroll :focus-visible,
+.board-opt-panels :focus-visible,
+.board-preview :focus-visible {
+    outline-offset: -2px;
 }
 
 .board-preset-grid {
@@ -2857,7 +2863,7 @@ body.board-body {
 
 /* Title row: the subject switch as two small text links */
 .board-seg-compact {
-    border-bottom: none;
+    box-shadow: none;
     margin-bottom: 0;
     gap: 0.9em;
     font-family: var(--font);

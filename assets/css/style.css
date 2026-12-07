@@ -196,6 +196,14 @@
   /* Remove blue highlight on mobile tap */
 }
 
+/* Focus (#97, docs/ui-guidelines.md §3): one 2 px red line over the control's own 1 px border,
+   never a ring around a border. It replaces the browser's ring on the site, the engines and the
+   board. Text fields show it on any focus: browsers match :focus-visible on them for mouse focus too. */
+:focus-visible {
+  outline: 2px solid var(--mp-focus);
+  outline-offset: -1px;
+}
+
 html {
   font-size: 14px;
   /* Increased base size slightly */
@@ -846,9 +854,9 @@ td {
 
 }
 
-.search-input:focus {
-  outline: none;
-  border-color: var(--accent);
+/* The search field's border is 2 px: the focus line sits exactly over it */
+.search-input:focus-visible {
+  outline-offset: -2px;
 }
 
 .search-results {
