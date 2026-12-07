@@ -196,6 +196,9 @@ body.board-body {
     --bu-n: 40;
     --bu: calc(var(--bu-n) * var(--bu-k) * 1px);
     --bu-font: max(12.5px, calc(var(--bu) * 0.31));
+    /* the shared components (matephis-ui.css) size from the board's unit */
+    --mp-control: var(--bu);
+    --mp-control-font: var(--bu-font);
     --chrome-shadow: 0 4px 16px rgba(0, 0, 0, 0.09);
 }
 
@@ -383,35 +386,7 @@ body.board-body {
 
 /* --- Buttons --------------------------------------------------------------------- */
 
-.board-tool-btn,
-.board-icon-btn,
-.board-tray-btn,
-.board-page-btn,
-.board-dock-mono-btn {
-    appearance: none;
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--text);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--bu);
-    height: var(--bu);
-    padding: 0;
-    flex-shrink: 0;
-    font-family: var(--font);
-    font-size: calc(var(--bu) * 0.32);
-}
-
-.board-tool-btn svg,
-.board-icon-btn svg,
-.board-page-btn svg,
-.board-tray-btn > svg:not([class]) {
-    width: calc(var(--bu) * 0.5);
-    height: calc(var(--bu) * 0.5);
-    display: block;
-}
+/* Base, hover, active and disabled: matephis-ui.css (mp-icon-btn, mp-toggle) */
 
 .board-page-btn {
     width: calc(var(--bu) * 0.8);
@@ -465,32 +440,6 @@ body.board-body {
 
 .board-zoom-btn.is-zoom-locked:not(.active) {
     color: var(--title);
-}
-
-@media (hover: hover) {
-.board-tool-btn:hover:not(:disabled):not(.active),
-.board-icon-btn:hover:not(:disabled),
-.board-tray-btn:hover:not(:disabled):not(.active),
-.board-page-btn:hover:not(:disabled),
-.board-dock-mono-btn:hover:not(:disabled):not(.active) {
-    background: var(--bg2);
-    color: var(--accent);
-}
-}
-
-.board-tool-btn.active,
-.board-tray-btn.active,
-.board-dock-mono-btn.active {
-    background: var(--title);
-    color: var(--bg);
-    border-color: var(--title);
-}
-
-.board-tool-btn:disabled,
-.board-icon-btn:disabled,
-.board-page-btn:disabled {
-    opacity: 0.28;
-    cursor: default;
 }
 
 .board-zoom-btn.is-zoomed {
@@ -908,28 +857,7 @@ body.board-body {
 
 /* --- Popovers: anchored, capped to the viewport, scroll when long ----------------- */
 
-.board-popover {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 45;
-    width: min(23.5em, calc(100vw - 20px));
-    background: var(--bg);
-    border: 1px solid var(--border);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
-    padding: 0.8em 1em;
-    font-size: var(--bu-font);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-[data-theme="dark"] .board-popover {
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
-}
-
-.board-popover[hidden] {
-    display: none;
-}
+/* Base, title and footer: matephis-ui.css (mp-popover) */
 
 /* Exercise picker: full-height side sheet on the side away from the tool rail */
 .board-popover.board-sheet {
@@ -955,20 +883,6 @@ body.board-body {
     .board-popover.board-sheet {
         top: max(12px, env(safe-area-inset-top), 32vh);
     }
-}
-
-.board-popover-title {
-    font-family: var(--font-title);
-    font-weight: 600;
-    font-size: 1.05em;
-    color: var(--title);
-    padding-bottom: 0.5em;
-    margin-bottom: 0.5em;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6em;
 }
 
 .board-options-list {
@@ -1076,38 +990,7 @@ body.board-body {
     border-top: none;
 }
 
-.board-action-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4em;
-    min-height: max(2.3em, calc(var(--bu) * 0.8));
-    padding: 0.3em 0.65em;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 0.96em;
-    cursor: pointer;
-}
-
-.board-action-btn svg {
-    width: 1.25em;
-    height: 1.25em;
-}
-
-@media (hover: hover) {
-.board-action-btn:hover:not(:disabled) {
-    border-color: var(--title);
-    color: var(--title);
-}
-}
-
-.board-action-btn:disabled {
-    opacity: 0.32;
-    cursor: default;
-}
+/* Base, hover, disabled and primary: matephis-ui.css (mp-btn) */
 
 .board-action-btn.is-danger {
     color: var(--accent);
@@ -1504,55 +1387,13 @@ body.board-body {
     width: min(26em, calc(100vw - 20px));
 }
 
-.board-tab-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.3em;
-    margin-bottom: 0.65em;
-}
-
-.board-tab-btn {
-    appearance: none;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 0.96em;
-    min-height: max(2.25em, calc(var(--bu) * 0.75));
-    padding: 0 0.65em;
-}
-
-.board-tab-btn.active {
-    background: var(--title);
-    color: var(--bg);
-    border-color: var(--title);
-}
+/* board-tab-row / -btn (segmented options) and board-field: matephis-ui.css (mp-seg, mp-field) */
 
 .board-limits-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.5em;
     margin-bottom: 0.65em;
-}
-
-.board-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25em;
-    font-family: var(--font-plot);
-    font-size: 0.8em;
-    color: var(--secondary-text);
-}
-
-.board-field input {
-    width: 100%;
-    height: max(2.3em, calc(var(--bu) * 0.75));
-    padding: 0 0.5em;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    color: var(--title);
-    font-family: var(--font-plot);
-    font-size: 1.2em;
 }
 
 .board-field-full {
@@ -1613,16 +1454,7 @@ body.board-body {
     gap: 0.3em;
 }
 
-.board-chip {
-    appearance: none;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 0.92em;
-    min-height: max(2em, calc(var(--bu) * 0.65));
-    padding: 0.25em 0.65em;
-}
+/* board-chip: matephis-ui.css (mp-chip) */
 
 .board-search-box {
     display: flex;
@@ -1678,15 +1510,6 @@ body.board-body {
     line-height: 1.35;
 }
 
-.board-popover-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65em;
-    padding-top: 0.65em;
-    border-top: 1px solid var(--border);
-}
-
 .board-inline-check {
     display: inline-flex;
     align-items: center;
@@ -1700,12 +1523,6 @@ body.board-body {
     height: 1.2em;
     accent-color: var(--accent);
     cursor: pointer;
-}
-
-.board-action-primary {
-    background: var(--title);
-    border-color: var(--title);
-    color: var(--bg);
 }
 
 .board-action-full {
@@ -2354,15 +2171,13 @@ body.board-body {
 }
 
 @media (hover: hover) {
-.board-engine-card:not(.is-stub):not(.active):hover,
-.board-chip:not(.is-stub):not(.active):hover {
+.board-engine-card:not(.is-stub):not(.active):hover {
     border-color: var(--title);
     color: var(--title);
 }
 }
 
-.board-engine-card.active,
-.board-chip.active {
+.board-engine-card.active {
     background: var(--title);
     border-color: var(--title);
     color: var(--bg);
@@ -2425,54 +2240,7 @@ body.board-body {
     margin-top: 0.45em;
 }
 
-.board-stepper {
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    align-items: center;
-    border: 1px solid var(--border);
-    background: var(--bg2);
-}
-
-.board-stepper-label {
-    padding-left: 0.5em;
-    white-space: nowrap;
-    font-family: var(--font-plot);
-    font-size: 0.82em;
-    color: var(--secondary-text);
-}
-
-.board-stepper-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: max(2.3em, calc(var(--bu) * 0.78));
-    height: max(2.3em, calc(var(--bu) * 0.78));
-    padding: 0;
-    background: transparent;
-    border: none;
-    color: var(--title);
-    cursor: pointer;
-}
-
-.board-stepper-btn svg {
-    width: 1.2em;
-    height: 1.2em;
-}
-
-@media (hover: hover) {
-.board-stepper-btn:hover {
-    background: var(--bg);
-}
-}
-
-.board-stepper-value {
-    text-align: center;
-    font-family: var(--font-plot);
-    font-size: 1.08em;
-    color: var(--title);
-    font-variant-numeric: tabular-nums;
-}
+/* board-stepper: matephis-ui.css (mp-stepper) */
 
 .board-range-zoom {
     grid-column: 1 / -1;
@@ -2688,25 +2456,8 @@ body.board-body {
     width: 100%;
 }
 
-/* Underline tabs (sections, subjects): text on one line, the active one in the accent
- * colour with a short underline — the same style as the engines' own tabs. A row that
- * does not fit scrolls sideways instead of wrapping. */
-.board-seg-row {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 1.1em;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    /* The row line is drawn inside the row, not as a border: a button that hung 1 px below
-     * a scrolling row made it scroll by 1 px on focus and cut its focus line (#97) */
-    box-shadow: inset 0 -1px 0 var(--border);
-    margin-bottom: 0.7em;
-}
-
-.board-seg-row::-webkit-scrollbar {
-    display: none;
-}
+/* Underline tabs (sections, subjects): board-seg-row / -btn, in matephis-ui.css (mp-tabs).
+ * A row that does not fit scrolls sideways; the edge fades are below (.has-more-*). */
 
 .board-action-btn[hidden],
 .board-seg-row[hidden],
@@ -2715,36 +2466,9 @@ body.board-body {
     display: none;
 }
 
-.board-seg-btn {
-    appearance: none;
-    flex: 0 0 auto;
-    min-height: max(2.2em, calc(var(--bu) * 0.72));
-    padding: 0 0.1em;
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--secondary-text);
-    font-family: var(--font);
-    font-size: 0.95em;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-.board-seg-btn:hover {
-    color: var(--title);
-}
-}
-
-.board-seg-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-}
-
 /* Scrolling and clipping boxes cut anything drawn outside them, so a control at their edge
- * lost the outer half of its focus line. Inside these, the line stays inside the control (#97). */
-.board-seg-btn:focus-visible,
-.board-sheet-scroll :focus-visible,
+ * lost the outer half of its focus line. Inside these, the line stays inside the control (#97;
+ * the tabs and sheet body: matephis-ui.css). */
 .board-opt-panels :focus-visible,
 .board-preview :focus-visible {
     outline-offset: -2px;
@@ -2773,35 +2497,8 @@ body.board-body {
     width: min(28em, calc(100vw - 20px));
 }
 
-/* === Editor sheets (plot, diagrams): fixed header, preview, scrolling body, footer === */
-
-.board-popover.board-editor-sheet {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    width: min(30em, calc(100vw - 24px));
-}
-
-.board-popover.board-editor-sheet[hidden] {
-    display: none;
-}
-
-.board-editor-sheet > * {
-    flex-shrink: 0;
-}
-
-.board-sheet-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    margin: 0 -1em;
-    padding: 0.2em 1em 0.6em;
-}
-
-.board-editor-sheet .board-popover-footer {
-    margin-top: auto;
-}
+/* === Editor sheets (plot, diagrams): fixed header, preview, scrolling body, footer ===
+ * The sheet itself: matephis-ui.css (mp-sheet). */
 
 .board-footer-spacer {
     flex: 1;
@@ -3579,7 +3276,6 @@ mjx-container[jax="SVG"] use[data-c] {
 
 .board-ex-topic.active,
 .board-ex-num.active,
-.board-chip.active,
 .board-engine-card.active,
 .board-fn-template.active {
     background: var(--bg2);

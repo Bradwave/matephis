@@ -6,6 +6,7 @@ content-type: static
 toc: false
 sitemap: false
 noindex: true
+ui: true
 ---
 
 {%- comment -%}
@@ -24,7 +25,7 @@ Only stylesheets are loaded: no engine or board script runs on this page.
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.1" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.26" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.27" rel="stylesheet" />
 
 <style>
   .uispec { font-family: var(--font); color: var(--text); }
