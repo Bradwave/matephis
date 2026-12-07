@@ -4,10 +4,10 @@
 # them to the board's engine loader (assets/js/matephis-board-src/ui/engine-loader.js).
 # Colour palette, layer 1 (generated from _data/palette.json; CSS only).
 palette:
-  css: "1.0"
+  css: "1.1"
 # UI tokens, layer 2 (--mp-* roles; style.css variables alias them).
 tokens:
-  css: "1.0"
+  css: "1.1"
 plot:
   js: "2.27"
   css: "2.4"

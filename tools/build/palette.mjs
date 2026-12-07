@@ -94,7 +94,8 @@ export function buildCss(palette) {
    Layer 1 of the colour system: named colours only. Components never read these directly;
    they read the --mp-* roles (layer 2), which point here. See docs/palette.md. */
 
-:root {
+:root,
+[data-theme="light"] {
 ${light.join('\n')}
 }
 

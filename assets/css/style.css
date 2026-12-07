@@ -1107,56 +1107,56 @@ td {
 
 /* Color Palette: Grayscale for hiking, Red for mountaineering */
 .diff-t {
-  background-color: #f5f5f5;
-  color: #777;
-  border: 1px solid var(--border);
+  background-color: var(--diff-t-bg);
+  color: var(--diff-t-fg);
+  border: 1px solid var(--diff-t-border);
 }
 
 .diff-e {
-  background-color: #e0e0e0;
-  color: #333;
+  background-color: var(--diff-e-bg);
+  color: var(--diff-e-fg);
 }
 
 .diff-ee {
-  background-color: #888;
-  color: #fff;
+  background-color: var(--diff-ee-bg);
+  color: var(--diff-ee-fg);
 }
 
 .diff-ee-f {
-  background-color: #444;
-  color: #fff;
+  background-color: var(--diff-ee-f-bg);
+  color: var(--diff-ee-f-fg);
 }
 
 .diff-f {
-  background-color: #8b1500;
-  color: #fff;
+  background-color: var(--diff-f-bg);
+  color: var(--diff-red-fg);
 }
 
 /* Starting lighter as requested */
 .diff-pd {
-  background-color: #a01800;
-  color: #fff;
+  background-color: var(--diff-pd-bg);
+  color: var(--diff-red-fg);
 }
 
-/* Brand Red: #B01A00 (hardcoded so dark-mode --accent doesn't break the red scale) */
+/* The red scale is the same in both themes (--diff-* in _data/palette.json) */
 .diff-ad {
-  background-color: #b01a00;
-  color: #fff;
+  background-color: var(--diff-ad-bg);
+  color: var(--diff-red-fg);
 }
 
 .diff-d {
-  background-color: #c91e00;
-  color: #fff;
+  background-color: var(--diff-d-bg);
+  color: var(--diff-red-fg);
 }
 
 .diff-td {
-  background-color: #e62200;
-  color: #fff;
+  background-color: var(--diff-td-bg);
+  color: var(--diff-red-fg);
 }
 
 .diff-ed {
-  background-color: #ff3311;
-  color: #fff;
+  background-color: var(--diff-ed-bg);
+  color: var(--diff-red-fg);
 }
 
 @keyframes abo-pulse {
@@ -1181,7 +1181,7 @@ td {
 
 .diff-abo {
   /* Aggressive Lava Gradient */
-  background: linear-gradient(120deg, #b00000 0%, #ff4d00 25%, #ffb700 50%, #ff4d00 75%, #b00000 100%);
+  background: linear-gradient(120deg, var(--diff-abo-1) 0%, var(--diff-abo-2) 25%, var(--diff-abo-3) 50%, var(--diff-abo-2) 75%, var(--diff-abo-1) 100%);
   background-size: 200% auto;
   animation: abo-pulse 2s ease-in-out infinite;
   color: #fff;
@@ -1908,17 +1908,17 @@ main, .page-layout main {
 }
 
 [data-theme="dark"] pre {
-  background: #18181b;
+  background: var(--mp-code-bg);
   border-color: var(--border);
 }
 
 [data-theme="dark"] pre code {
-  color: #d1d5db;
+  color: var(--mp-code-text);
 }
 
 [data-theme="dark"] code:not(pre code) {
   background: rgba(255, 255, 255, 0.08);
-  color: #ff7b6b;
+  color: var(--mp-code-inline);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -1937,14 +1937,7 @@ main, .page-layout main {
   border-color: var(--border);
 }
 
-/* Rouge Syntax Highlighting in Dark Mode */
-[data-theme="dark"] .highlight .k, [data-theme="dark"] .highlight .kd, [data-theme="dark"] .highlight .kn { color: #f472b6; }
-[data-theme="dark"] .highlight .s, [data-theme="dark"] .highlight .s2, [data-theme="dark"] .highlight .s1 { color: #34d399; }
-[data-theme="dark"] .highlight .mi, [data-theme="dark"] .highlight .mf, [data-theme="dark"] .highlight .m { color: #fbbf24; }
-[data-theme="dark"] .highlight .c, [data-theme="dark"] .highlight .c1, [data-theme="dark"] .highlight .cm { color: #6b7280; font-style: italic; }
-[data-theme="dark"] .highlight .nf, [data-theme="dark"] .highlight .na { color: #60a5fa; }
-[data-theme="dark"] .highlight .p, [data-theme="dark"] .highlight .o { color: #9ca3af; }
-[data-theme="dark"] .highlight .nl { color: #a78bfa; }
+/* Rouge syntax highlighting: colours come from the --mp-code-* roles in syntax.css for both themes */
 
 /* --- 20. Print Stylesheet --- */
 @media print {

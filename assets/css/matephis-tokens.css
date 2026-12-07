@@ -4,9 +4,9 @@
  *   layer 2  this file             UI roles: what a colour is FOR
  *   layer 3  site / engine / board CSS: reads roles only
  *
- * Today the roles hold the site's current values, so nothing looks different. P-switch (#102)
- * points them at layer 1 (`--mp-surface: var(--grey-bg)`, …). After that, a role here holds a
- * var() of layer 1 only, never a hex value.
+ * Every colour role is a var() of layer 1 (P-switch, #102): no hex values here. To change a
+ * colour, change _data/palette.json (docs/palette.md). The dark block only re-points the roles
+ * whose palette name differs by theme; the palette names themselves switch with the theme.
  *
  * style.css keeps its variable names (--bg, --title, --accent, …) as aliases of these roles,
  * so existing CSS and the Obsidian plugin keep working. New CSS reads --mp-* directly.
@@ -14,27 +14,65 @@
  * Names already taken outside this file: --mp-cols, --mp-cols-mobile, --mp-gap (plot group grid).
  */
 
-:root {
+:root,
+[data-theme] {
+  /* Also on [data-theme]: a sub-element with its own theme (the board's dom-picture wrapper)
+     recomputes every role from that theme's palette. */
+
   /* surfaces, lines and ink, from the page towards the ink */
-  --mp-surface: #ffffff;          /* page and panels            (--bg) */
-  --mp-surface-2: #f7f5f5;        /* quiet fill, hover          (--bg2) */
-  --mp-line: #e1e1e1;             /* 1 px borders               (--border) */
-  --mp-line-strong: #c4c4c4;      /* dividers, control edges    (--rule) */
-  --mp-muted: #8a8a8a;            /* secondary text, captions   (--secondary-text) */
-  --mp-soft: #5a5a5a;             /* hints, solutions, working  (--text-soft) */
-  --mp-text: #0d0d0d;             /* body text                  (--text) */
-  --mp-ink: #000000;              /* headings, selected fill    (--title) */
-  --mp-dot: #bfbfbf;              /* page dot pattern           (--bg-dot) */
+  --mp-surface: var(--grey-bg);           /* page and panels            (--bg) */
+  --mp-surface-2: var(--grey-bg2);        /* quiet fill, hover          (--bg2) */
+  --mp-surface-3: var(--grey-surface);    /* raised quiet fill, pressed */
+  --mp-line: var(--grey-border);          /* 1 px borders               (--border) */
+  --mp-line-strong: var(--grey-rule);     /* dividers, control edges    (--rule) */
+  --mp-muted: var(--grey-muted);          /* secondary text, captions   (--secondary-text) */
+  --mp-soft: var(--grey-soft);            /* hints, solutions, working  (--text-soft) */
+  --mp-text: var(--grey-text);            /* body text                  (--text) */
+  --mp-ink: var(--grey-title);            /* headings, selected fill    (--title) */
+  --mp-dot: var(--grey-rule);             /* page dot pattern           (--bg-dot) */
 
   /* the one red */
-  --mp-accent: #B01A00;           /* focus, selected tab, primary hover (--accent) */
-  --mp-focus: var(--mp-accent);   /* focus line (used from #97) */
+  --mp-accent: var(--red);                /* focus, selected tab, primary hover (--accent) */
+  --mp-accent-deep: var(--red-deep);      /* pressed, small accent text */
+  --mp-accent-tint: var(--red-tint);      /* accent fill */
+  --mp-accent-wash: var(--red-wash);      /* faint accent background */
+  --mp-on-accent: var(--grey-bg);        /* text on an accent fill: page colour, 7.0:1 light, 5.9:1 dark */
+  --mp-focus: var(--mp-accent);           /* focus line (used from #97) */
+
+  /* the counterpart: lake */
+  --mp-accent-2: var(--lake);
+  --mp-accent-2-deep: var(--lake-deep);
+  --mp-accent-2-tint: var(--lake-tint);
+  --mp-accent-2-wash: var(--lake-wash);
+
+  /* status: names, not new hues (docs/ui-guidelines.md). Error always comes with a mark. */
+  --mp-info: var(--status-info);
+  --mp-info-wash: var(--lake-wash);
+  --mp-success: var(--status-success);
+  --mp-success-wash: var(--pine-wash);
+  --mp-warning: var(--status-warning);
+  --mp-warning-wash: var(--sunrise-wash);
+  --mp-danger: var(--status-error);
+  --mp-danger-wash: var(--red-wash);
+
+  /* code: red, lake and grey only */
+  --mp-code-bg: var(--grey-bg2);
+  --mp-code-text: var(--grey-text);
+  --mp-code-inline: var(--red);
+  --mp-code-keyword: var(--red);
+  --mp-code-builtin: var(--red-deep);
+  --mp-code-string: var(--lake);
+  --mp-code-number: var(--lake-deep);
+  --mp-code-name: var(--grey-title);
+  --mp-code-comment: var(--grey-muted);
+  --mp-code-punct: var(--grey-soft);
+  --mp-code-line: var(--grey-surface);    /* highlighted line, line-number gutter */
 
   /* plot chrome (engines and board widgets) */
   --mp-plot-bg: var(--mp-surface);
-  --mp-plot-axis: #222222;
-  --mp-plot-grid: #c8c8c8;
-  --mp-plot-text: #444444;
+  --mp-plot-axis: var(--grey-text);
+  --mp-plot-grid: var(--grey-rule);
+  --mp-plot-text: var(--grey-soft);
   --mp-plot-halo: var(--mp-surface);
   --mp-plot-border: var(--mp-line);
 
@@ -54,23 +92,13 @@
 }
 
 [data-theme="dark"] {
-  --mp-surface: #121212;
-  --mp-surface-2: #1c1c1e;
-  --mp-line: #282828;
-  --mp-line-strong: #3c3c3c;
-  --mp-muted: #8e95a0;
-  --mp-soft: #909194;
-  --mp-text: #c9cbcf;
-  --mp-ink: #ebebeb;
-  --mp-dot: rgba(255, 255, 255, 0.05);
+  /* Roles whose palette name differs in dark mode; everything else follows the palette. */
+  --mp-dot: var(--grey-border);
 
-  --mp-accent: #ff523d;
-  --mp-focus: var(--mp-accent);
+  /* lake is 4.49:1 on the dark code background, so dark literals use the lighter deep lake */
+  --mp-code-string: var(--lake-deep);
+  --mp-code-number: var(--lake-deep);
 
-  --mp-plot-bg: var(--mp-surface);
-  --mp-plot-axis: #e2e8f0;
-  --mp-plot-grid: #333333;
-  --mp-plot-text: #c9cbcf;
-  --mp-plot-halo: var(--mp-surface);
-  --mp-plot-border: var(--mp-line);
+  --mp-plot-axis: var(--grey-title);
+  --mp-plot-text: var(--grey-text);
 }
