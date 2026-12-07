@@ -1,4 +1,5 @@
-/* This file was generated using `pygmentize -S lilypond -f html -a .highlight` */
+/* Generated with `pygmentize -S lilypond -f html -a .highlight`, then recoloured: every colour is a
+   --mp-code-* role (assets/css/matephis-tokens.css), so code is red, lake and grey in both themes. */
 pre {
   line-height: 125%;
 }
@@ -18,324 +19,324 @@ span.linenos {
 }
 
 td.linenos .special {
-  color: #000000;
-  background-color: #eeeeee;
+  color: var(--mp-code-text);
+  background-color: var(--mp-code-line);
   padding-left: 5px;
   padding-right: 5px;
 }
 
 /* Greyscale background for special line numbers */
 span.linenos.special {
-  color: #000000;
-  background-color: #eeeeee;
+  color: var(--mp-code-text);
+  background-color: var(--mp-code-line);
   padding-left: 5px;
   padding-right: 5px;
 }
 
 /* Greyscale background for special line numbers */
 .highlight .hll {
-  background-color: #dddddd
+  background-color: var(--mp-code-line)
 }
 
 /* Highlighted line: light grey */
 .highlight {
-  background: #ffffff;
+  background: var(--mp-surface);
 }
 
 /* Background: white */
 .highlight .-ChordModifier {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* ChordModifier: Medium Red-Brown */
 .highlight .c {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment: Light grey (Greyscale) */
 .highlight .k {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword: Vibrant Red-Brown (Primary Accent) */
 .highlight .ch {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.Hashbang: Light grey (Greyscale) */
 .highlight .cm {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.Multiline: Light grey (Greyscale) */
 .highlight .cp {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.Preproc: Light grey (Greyscale) */
 .highlight .cpf {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.PreprocFile: Light grey (Greyscale) */
 .highlight .c1 {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.Single: Light grey (Greyscale) */
 .highlight .cs {
-  color: #999999;
+  color: var(--mp-code-comment);
   font-style: italic
 }
 
 /* Comment.Special: Light grey (Greyscale) */
 .highlight .kc {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Constant: Vibrant Red-Brown */
 .highlight .kd {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Declaration: Vibrant Red-Brown */
 .highlight .kn {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Namespace: Vibrant Red-Brown */
 .highlight .kp {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Pseudo: Vibrant Red-Brown */
 .highlight .kr {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Reserved: Vibrant Red-Brown */
 .highlight .kt {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Keyword.Type: Vibrant Red-Brown */
 .highlight .m {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number: Medium Red-Brown */
 .highlight .s {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String: Deepest Red-Brown */
 .highlight .n-BackslashReference {
-  color: #444444
+  color: var(--mp-code-name)
 }
 
 /* Name.BackslashReference: Dark grey (Greyscale) */
 .highlight .n-Lvalue {
-  color: #444444
+  color: var(--mp-code-name)
 }
 
 /* Name.Lvalue: Dark grey (Greyscale) */
 .highlight .mb {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Bin: Medium Red-Brown */
 .highlight .mf {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Float: Medium Red-Brown */
 .highlight .mh {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Hex: Medium Red-Brown */
 .highlight .mi {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Integer: Medium Red-Brown */
 .highlight .mo {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Oct: Medium Red-Brown */
 .highlight .sa {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Affix: Deepest Red-Brown */
 .highlight .sb {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Backtick: Deepest Red-Brown */
 .highlight .sc {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Char: Deepest Red-Brown */
 .highlight .dl {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Delimiter: Deepest Red-Brown */
 .highlight .sd {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Doc: Deepest Red-Brown */
 .highlight .s2 {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Double: Deepest Red-Brown */
 .highlight .se {
-  color: #b8341b
+  color: var(--mp-code-keyword)
 }
 
 /* Literal.String.Escape: Vibrant Red-Brown */
 .highlight .sh {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Heredoc: Deepest Red-Brown */
 .highlight .si {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Interpol: Deepest Red-Brown */
 .highlight .sx {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Other: Deepest Red-Brown */
 .highlight .sr {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Regex: Deepest Red-Brown */
 .highlight .s1 {
-  color: #8b2715
+  color: var(--mp-code-string)
 }
 
 /* Literal.String.Single: Deepest Red-Brown */
 .highlight .nb-Articulation {
-  color: #666666
+  color: var(--mp-code-punct)
 }
 
 /* Name.Builtin.Articulation: Medium grey (Greyscale) */
 .highlight .nb-Clef {
-  color: #444444;
+  color: var(--mp-code-name);
   font-weight: bold
 }
 
 /* Name.Builtin.Clef: Dark grey, bold (Greyscale) */
 .highlight .nb-Context {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Name.Builtin.Context: Vibrant Red-Brown, bold */
 .highlight .nb-ContextProperty {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Name.Builtin.ContextProperty: Medium Red-Brown */
 .highlight .nb-Dynamic {
-  color: #666666
+  color: var(--mp-code-punct)
 }
 
 /* Name.Builtin.Dynamic: Medium grey (Greyscale) */
 .highlight .nb-Grob {
-  color: #444444;
+  color: var(--mp-code-name);
   font-weight: bold
 }
 
 /* Name.Builtin.Grob: Dark grey, bold (Greyscale) */
 .highlight .nb-GrobProperty {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Name.Builtin.GrobProperty: Medium Red-Brown */
 .highlight .nb-HeaderVariable {
-  color: #ad2f19;
+  color: var(--mp-code-number);
   font-weight: bold
 }
 
 /* Name.Builtin.HeaderVariable: Medium Red-Brown, bold */
 .highlight .nb-MarkupCommand {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Name.Builtin.MarkupCommand: Vibrant Red-Brown, bold */
 .highlight .nb-MusicCommand {
-  color: #444444;
+  color: var(--mp-code-name);
   font-weight: bold
 }
 
 /* Name.Builtin.MusicCommand: Dark grey, bold (Greyscale) */
 .highlight .nb-MusicFunction {
-  color: #444444;
+  color: var(--mp-code-name);
   font-weight: bold
 }
 
 /* Name.Builtin.MusicFunction: Dark grey, bold (Greyscale) */
 .highlight .nb-PaperVariable {
-  color: #ad2f19;
+  color: var(--mp-code-number);
   font-weight: bold
 }
 
 /* Name.Builtin.PaperVariable: Medium Red-Brown, bold */
 .highlight .nb-RepeatType {
-  color: #666666
+  color: var(--mp-code-punct)
 }
 
 /* Name.Builtin.RepeatType: Medium grey (Greyscale) */
 .highlight .nb-Scale {
-  color: #444444;
+  color: var(--mp-code-name);
   font-weight: bold
 }
 
 /* Name.Builtin.Scale: Dark grey, bold (Greyscale) */
 .highlight .nb-SchemeBuiltin {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Name.Builtin.SchemeBuiltin: Vibrant Red-Brown, bold */
 .highlight .nb-SchemeFunction {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Name.Builtin.SchemeFunction: Vibrant Red-Brown, bold */
 .highlight .nb-Translator {
-  color: #b8341b;
+  color: var(--mp-code-keyword);
   font-weight: bold
 }
 
 /* Name.Builtin.Translator: Vibrant Red-Brown, bold */
 .highlight .il {
-  color: #ad2f19
+  color: var(--mp-code-number)
 }
 
 /* Literal.Number.Integer.Long: Medium Red-Brown */
@@ -347,4 +348,21 @@ span.linenos.special {
   /* Render each tab character as 3 spaces wide */
   -moz-tab-size: 3;
   /* For older Firefox support */
+}
+
+/* Names, built-ins and punctuation (not in the lilypond style) */
+.highlight .nf,
+.highlight .na,
+.highlight .nl {
+  color: var(--mp-code-name)
+}
+
+.highlight .nb,
+.highlight .bp {
+  color: var(--mp-code-builtin)
+}
+
+.highlight .p,
+.highlight .o {
+  color: var(--mp-code-punct)
 }

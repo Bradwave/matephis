@@ -15,7 +15,8 @@ Colour comes in three layers. A palette change touches only layer 1.
 - **One source.** Edit `palette.json`, then run `npm run build:palette`. The test `tests/palette.test.js` and CI both fail if the generated files are out of date.
 - **CSS:** every colour is a custom property in `:root`. `[data-theme="dark"]` overrides only what changes. References stay references: `--status-success: var(--pine)`, so changing pine moves success too.
 - **JS:** `COLORS.light` / `COLORS.dark` (hex), `DATA` (data palettes), `paletteColor(name, theme)` and `cssVar(name)`. Canvas and SVG code that cannot read CSS (board ink, exports, widget pictures) uses this module.
-- **Status (L1, #101):** the files are loaded on every page and the board, but nothing reads them yet. The switch-over comes in later PRs: P-switch (#102) for the site, #104 for the board, #103 for the engine data colours.
+- **Status:** the site reads the palette since P-switch (#102). Every `--mp-*` role in `matephis-tokens.css` is a `var()` of this layer, the difficulty chips read `--diff-*`, and code highlighting reads `--mp-code-*`. Still to come: the board (#104) and the engine data colours (#103).
+- **Themes:** the light values sit on `:root, [data-theme="light"]` and the dark ones on `[data-theme="dark"]`. The roles are declared on `:root, [data-theme]`, so an element with its own `data-theme` (the board's picture wrapper) gets that theme's colours.
 
 ## Names
 
@@ -53,7 +54,9 @@ Colour comes in three layers. A palette change touches only layer 1.
   - The red ramp stays as it is, except the two lightest reds (TD, ED). They were lowered so white text reaches 4.5:1.
   - The hiking greys move to the slightly cool greys, with their own dark-mode steps. EE is darkened to 4.5:1.
   - ABO stays as it is.
-- **Code highlighting:** red, blue and grey only, in both themes (mapped in P-switch).
+- **Code highlighting:** red, lake and grey only, in both themes.
+  - Keywords are red; built-ins are deep red; strings are lake; numbers are deep lake. In dark mode both literals are deep lake, because lake is only 4.49:1 on the dark code background.
+  - Names are ink, comments muted, punctuation soft grey.
 - **Plots:** the default cycle is red and ink first, telling lines apart by style (solid, dashed, dotted), then lake, sunrise, pine and lavender. This matches how the notes already draw: about 70% of plot colours are red or black.
 - **Line styles have names:** `solid`, `dashed`, `dotted` and `dashdot`. The notes use 22 spellings of a dash today.
 - **Physics:** warm colours for force (red) and acceleration (sunrise), cool for velocity (lake) and momentum (deep lake). The energy colours are free.

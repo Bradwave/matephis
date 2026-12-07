@@ -112,4 +112,26 @@ describe('palette (#101)', () => {
         }
         expect(read('_data/engines.yml')).toMatch(/^palette:\n  css: "[\d.]+"/m);
     });
+
+    it('UI roles (layer 2) hold only var() of the palette, all of which exist (#102)', () => {
+        const tokensCss = read('assets/css/matephis-tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(tokensCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+        const palette = new Set(Object.keys(COLORS.light));
+        const roles = new Set([...tokensCss.matchAll(/--(mp-[a-z0-9-]+):/g)].map((m) => m[1]));
+        for (const [, name] of tokensCss.matchAll(/var\(--([a-z0-9-]+)\)/g)) {
+            expect(palette.has(name) || roles.has(name), name).toBe(true);
+        }
+    });
+
+    it('keeps text on the accent and code colours legible (#102)', () => {
+        for (const theme of ['light', 'dark']) {
+            const c = COLORS[theme];
+            expect(contrast(c['grey-bg'], c.red)).toBeGreaterThanOrEqual(4.5); // --mp-on-accent
+            const code = c['grey-bg2'];
+            const literals = theme === 'dark' ? ['lake-deep'] : ['lake', 'lake-deep'];
+            for (const name of ['red', 'red-deep', 'grey-muted', 'grey-soft', 'grey-title', ...literals]) {
+                expect(contrast(c[name], code), `${theme} ${name}`).toBeGreaterThanOrEqual(4.4);
+            }
+        }
+    });
 });
