@@ -6,7 +6,7 @@
  * interactive and nothing has to be cloned or re-rendered by the page.
  * Being self-contained, it works the same on the site and in Obsidian.
  */
-import { MatephisIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 
 let overlay = null;
 
@@ -24,7 +24,7 @@ function getOverlay() {
     closeBtn.className = 'matephis-lightbox-close';
     closeBtn.setAttribute('aria-label', 'Chiudi');
     closeBtn.title = 'Chiudi (Esc)';
-    closeBtn.innerHTML = MatephisIcons.close;
+    closeBtn.innerHTML = icon('close');
 
     const stage = document.createElement('div');
     stage.className = 'matephis-lightbox-stage';

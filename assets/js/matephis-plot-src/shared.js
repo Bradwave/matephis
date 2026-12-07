@@ -4,6 +4,7 @@
  * see tools/build/engines.mjs), so a page or the board loads and parses this code once.
  * matephis-plot.js must therefore load first, as Post.html and the board's engine loader do.
  * The build fails if physics or sets import a module that is not listed here.
+ * The icon registry (matephis-ui/icons.js, #105) is shared the same way, keyed by its path from here.
  */
 import * as config from './core/config.js';
 import * as coordinateSystem from './core/coordinate-system.js';
@@ -13,7 +14,7 @@ import * as notAfter from './parser/not-after.js';
 import * as gridRenderer from './renderers/grid-renderer.js';
 import * as mathjaxBridge from './renderers/mathjax-bridge.js';
 import * as svgFactory from './renderers/svg-factory.js';
-import * as icons from './ui/icons.js';
+import * as icons from '../matephis-ui/icons.js';
 import * as lightboxBridge from './ui/lightbox-bridge.js';
 import * as sliderManager from './ui/slider-manager.js';
 import * as warnings from './ui/warnings.js';
@@ -27,7 +28,7 @@ export const SHARED_MODULES = {
     'renderers/grid-renderer.js': gridRenderer,
     'renderers/mathjax-bridge.js': mathjaxBridge,
     'renderers/svg-factory.js': svgFactory,
-    'ui/icons.js': icons,
+    '../matephis-ui/icons.js': icons,
     'ui/lightbox-bridge.js': lightboxBridge,
     'ui/slider-manager.js': sliderManager,
     'ui/warnings.js': warnings,

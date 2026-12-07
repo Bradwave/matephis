@@ -62,7 +62,7 @@ export const ToolbarMixin = {
             add(createButton("add", "Zoom avanti", () => zoom(0.8)));
             add(createButton("remove", "Zoom indietro", () => zoom(1.25)));
             add(createButton("reset", "Ripristina vista", () => this.resetView()));
-            add(createButton("fullscreen", "Schermo intero", () => this.toggleLightbox()));
+            add(createButton("enlarge", "Schermo intero", () => this.toggleLightbox()));
         }
         if (cfg.download) {
             add(createButton("download", "Scarica SVG", () => this.downloadSVG()));

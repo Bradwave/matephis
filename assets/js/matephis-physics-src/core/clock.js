@@ -6,14 +6,11 @@
  *
  * Playback stops while the scene is off screen and when the page is hidden.
  */
-import { MatephisIcons } from '../../matephis-plot-src/ui/icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { paintRange } from '../../matephis-plot-src/ui/slider-manager.js';
 
 const SPEEDS = [0.25, 0.5, 1, 2];
 
-const chevron = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
-const CHEVRON_LEFT = chevron('M10 3.5 5.5 8l4.5 4.5');
-const CHEVRON_RIGHT = chevron('M6 3.5 10.5 8 6 12.5');
 const speedText = (s) => `${s}×`;
 
 export class Clock {
@@ -35,19 +32,19 @@ export class Clock {
 
         const el = this.el = document.createElement('div');
         el.className = 'matephis-slider-row matephis-physics-clock';
-        const button = (icon, label, onClick) => {
+        const button = (svg, label, onClick) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'matephis-plot-play-btn';
-            b.innerHTML = icon;
+            b.innerHTML = svg;
             b.setAttribute('aria-label', label);
             b.title = label;
             b.addEventListener('click', onClick);
             el.appendChild(b);
             return b;
         };
-        this.playBtn = button(MatephisIcons.play, 'Avvia', () => (this.playing ? this.pause() : this.play()));
-        button(MatephisIcons.replay, 'Ricomincia', () => { this.pause(); this.dir = 1; this.seek(0); });
+        this.playBtn = button(icon('play'), 'Avvia', () => (this.playing ? this.pause() : this.play()));
+        button(icon('replay'), 'Ricomincia', () => { this.pause(); this.dir = 1; this.seek(0); });
 
         this.readout = document.createElement('span');
         this.readout.className = 'matephis-slider-label-group matephis-physics-time';
@@ -67,23 +64,23 @@ export class Clock {
         speedEl.className = 'matephis-physics-speed';
         speedEl.setAttribute('role', 'group');
         speedEl.setAttribute('aria-label', 'Velocità di riproduzione');
-        const stepBtn = (icon, label, dir) => {
+        const stepBtn = (svg, label, dir) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'matephis-physics-speed-btn';
-            b.innerHTML = icon;
+            b.innerHTML = svg;
             b.setAttribute('aria-label', label);
             b.title = label;
             b.addEventListener('click', () => this.setSpeed(this.speeds[this.speeds.indexOf(this.speed) + dir]));
             return b;
         };
-        this.slowerBtn = stepBtn(CHEVRON_LEFT, 'Più lento', -1);
+        this.slowerBtn = stepBtn(icon('slower'), 'Più lento', -1);
         this.speedVal = document.createElement('output');
         this.speedVal.className = 'matephis-physics-speed-val';
         this.speedVal.setAttribute('aria-live', 'polite');
         // Room for the longest speed ("0.25×"), so the row never shifts
         this.speedVal.style.width = `${Math.max(...this.speeds.map(s => speedText(s).length))}ch`;
-        this.fasterBtn = stepBtn(CHEVRON_RIGHT, 'Più veloce', 1);
+        this.fasterBtn = stepBtn(icon('faster'), 'Più veloce', 1);
         speedEl.append(this.slowerBtn, this.speedVal, this.fasterBtn);
         el.appendChild(speedEl);
         this.setSpeed(this.speed);
@@ -137,7 +134,7 @@ export class Clock {
         if (this.playing || !(this.sim.clockEnd > 0)) return;
         if (this.sim.t >= this.sim.clockEnd - 1e-9 && !this.loop) this.sim.seek(0);
         this.playing = true;
-        this.playBtn.innerHTML = MatephisIcons.pause;
+        this.playBtn.innerHTML = icon('pause');
         this.playBtn.setAttribute('aria-label', 'Pausa');
         this.playBtn.title = 'Pausa';
         let last = null;
@@ -168,7 +165,7 @@ export class Clock {
         this.playing = false;
         if (this._frame) cancelAnimationFrame(this._frame);
         this._frame = null;
-        this.playBtn.innerHTML = MatephisIcons.play;
+        this.playBtn.innerHTML = icon('play');
         this.playBtn.setAttribute('aria-label', 'Avvia');
         this.playBtn.title = 'Avvia';
     }

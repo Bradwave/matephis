@@ -12,10 +12,10 @@ tokens:
 ui:
   css: "1.0"
 plot:
-  js: "2.27"
+  js: "2.28"
   css: "2.5"
 physics:
-  js: "1.22"
+  js: "1.23"
   css: "1.0"
 sets:
   js: "1.14"
@@ -30,5 +30,5 @@ draw:
   js: "1.1"
   css: "1.0"
 exam:
-  js: "1.1"
+  js: "1.2"
   css: "1.2"

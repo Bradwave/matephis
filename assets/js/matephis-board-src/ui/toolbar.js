@@ -24,15 +24,8 @@ import {
     PEN_STYLES,
     resolveInkColor,
 } from '../ink/palette.js';
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { clearFloating, placeFloating } from '../../matephis-ui/floating.js';
-
-const INSERT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M440-280h80v-160h160v-80H520v-160h-80v160H280v80h160v160ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Z"/></svg>';
-const SIDE_TAB_ICON = (edge) => (edge === 'left'
-    ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M19 12H9M13 8l-4 4 4 4"/></svg>'
-    : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4v16M5 12h10M11 8l4 4-4 4"/></svg>');
-const MINIMIZE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M3 21l7-7M20 10h-6V4M21 3l-7 7"/></svg>';
-const EXPAND_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
 
 /** Preview of a pen line style, shared by the pen tray and the toolbar's style button. */
 function lineStyleSvg(styleId) {
@@ -294,7 +287,7 @@ export class BoardToolbar {
 
         this.minimal = !!s.toolbarMinimal;
         root.classList.toggle('is-minimal', this.minimal);
-        this.minimalBtn.innerHTML = this.minimal ? EXPAND_ICON : MINIMIZE_ICON;
+        this.minimalBtn.innerHTML = this.minimal ? icon('bar-expand') : icon('bar-minimize');
         this.minimalBtn.title = this.minimal
             ? 'Mostra la barra completa'
             : 'Barra essenziale: solo penna, colori, gomma e annulla';
@@ -303,7 +296,7 @@ export class BoardToolbar {
 
         // Tab on the opposite edge: one tap brings the rail to that side.
         const other = this.side === 'right' ? 'left' : 'right';
-        this.sideTabEl.innerHTML = SIDE_TAB_ICON(other);
+        this.sideTabEl.innerHTML = icon(other === 'left' ? 'bar-dock-left' : 'bar-dock-right');
         this.sideTabEl.title = other === 'left' ? 'Porta qui la barra (sinistra)' : 'Porta qui la barra (destra)';
         this.sideTabEl.setAttribute('aria-label', this.sideTabEl.title);
 
@@ -401,10 +394,10 @@ export class BoardToolbar {
         this.pageNavEl = document.createElement('div');
         this.pageNavEl.className = 'board-page-nav';
         this.pageNavEl.innerHTML = `
-            <button type="button" class="board-page-btn board-page-prev" title="Pagina precedente (PageUp)" aria-label="Pagina precedente">${BoardIcons.chevronLeft}</button>
+            <button type="button" class="board-page-btn board-page-prev" title="Pagina precedente (PageUp)" aria-label="Pagina precedente">${icon('chevron-left')}</button>
             <span class="board-page-indicator" aria-live="polite">1/1</span>
-            <button type="button" class="board-page-btn board-page-next" title="Pagina successiva (PageDown)" aria-label="Pagina successiva">${BoardIcons.chevronRight}</button>
-            <button type="button" class="board-page-btn board-page-add" title="Nuova pagina" aria-label="Nuova pagina">${BoardIcons.add}</button>
+            <button type="button" class="board-page-btn board-page-next" title="Pagina successiva (PageDown)" aria-label="Pagina successiva">${icon('chevron-right')}</button>
+            <button type="button" class="board-page-btn board-page-add" title="Nuova pagina" aria-label="Nuova pagina">${icon('add')}</button>
         `;
         this.prevPageBtn = this.pageNavEl.querySelector('.board-page-prev');
         this.nextPageBtn = this.pageNavEl.querySelector('.board-page-next');
@@ -417,7 +410,7 @@ export class BoardToolbar {
         this.zoomBtn = document.createElement('button');
         this.zoomBtn.type = 'button';
         this.zoomBtn.className = 'board-dock-mono-btn board-zoom-btn';
-        this.zoomBtn.innerHTML = `<span class="board-zoom-lock-icon" aria-hidden="true">${BoardIcons.lock}</span><span class="board-zoom-pct">100%</span>`;
+        this.zoomBtn.innerHTML = `<span class="board-zoom-lock-icon" aria-hidden="true">${icon('lock')}</span><span class="board-zoom-pct">100%</span>`;
         this.zoomPctEl = this.zoomBtn.querySelector('.board-zoom-pct');
         this.zoomBtn.title = 'Zoom (100%) — apri controlli zoom';
         this.zoomBtn.setAttribute('aria-haspopup', 'true');
@@ -436,12 +429,12 @@ export class BoardToolbar {
             if (this.onToggleOverview) this.onToggleOverview();
         });
 
-        this.pinBtn = this._makeToolBtn('Fissa un riferimento (in alto o a sinistra)', BoardIcons.pinTop, () => {
+        this.pinBtn = this._makeToolBtn('Fissa un riferimento (in alto o a sinistra)', icon('pin-top'), () => {
             this._toggleTray('pin');
         });
         this.pinBtn.classList.add('board-pin-btn');
 
-        this.cloudBtn = this._makeToolBtn('Sessione cloud QR / R2 (in arrivo)', BoardIcons.cloud, () => {
+        this.cloudBtn = this._makeToolBtn('Sessione cloud QR / R2 (in arrivo)', icon('cloud'), () => {
             this.closeTrays();
             if (this.onToggleFuturePopover) this.onToggleFuturePopover('cloud');
         }, true);
@@ -463,44 +456,44 @@ export class BoardToolbar {
         this.railEl.setAttribute('aria-label', 'Strumenti');
 
         // System group: minimal toggle + options (top of the rail: least used)
-        this.optionsBtn = this._makeToolBtn('Opzioni lavagna', BoardIcons.tune, () => {
+        this.optionsBtn = this._makeToolBtn('Opzioni lavagna', icon('tune'), () => {
             this.closeTrays();
             if (this.onToggleFuturePopover) this.onToggleFuturePopover(null);
             if (this.onToggleOptions) this.onToggleOptions();
         });
-        this.minimalBtn = this._makeToolBtn('', MINIMIZE_ICON, () => this.setMinimal(!this.minimal));
+        this.minimalBtn = this._makeToolBtn('', icon('bar-minimize'), () => this.setMinimal(!this.minimal));
         this.minimalBtn.classList.add('board-minimal-btn');
         // Options stay in the compact bar too: settings must be reachable in every layout.
         const sysGroup = this._makeGroup('is-sys', this.minimalBtn, this.optionsBtn);
 
         // Drawing tools
-        this.penBtn = this._makeToolBtn('Penna (P) — stile, spessore e colori', BoardIcons.pen, () => {
+        this.penBtn = this._makeToolBtn('Penna (P) — stile, spessore e colori', icon('pen'), () => {
             this._activateToolWithTray('pen');
         });
-        this.highlighterBtn = this._makeToolBtn('Evidenziatore (H)', BoardIcons.highlighter, () => {
+        this.highlighterBtn = this._makeToolBtn('Evidenziatore (H)', icon('highlighter'), () => {
             this._activateToolWithTray('highlighter');
         });
-        this.eraserBtn = this._makeToolBtn('Gomma (E)', BoardIcons.eraser, () => {
+        this.eraserBtn = this._makeToolBtn('Gomma (E)', icon('eraser'), () => {
             this._activateToolWithTray('eraser');
         });
-        this.lassoBtn = this._makeToolBtn('Selezione lazo', BoardIcons.lasso, () => {
+        this.lassoBtn = this._makeToolBtn('Selezione lazo', icon('lasso'), () => {
             this._activateToolWithTray('lasso');
         });
-        this.panBtn = this._makeToolBtn('Sposta lavagna (M · Spazio)', BoardIcons.pan, () => {
+        this.panBtn = this._makeToolBtn('Sposta lavagna (M · Spazio)', icon('pan'), () => {
             this.state.tool = 'pan';
             this.openTray = null;
             this._closePopovers();
             this.render();
             if (this.onToolChange) this.onToolChange(this.state);
         });
-        this.laserBtn = this._makeToolBtn('Puntatore laser (L)', BoardIcons.laser, () => {
+        this.laserBtn = this._makeToolBtn('Puntatore laser (L)', icon('laser'), () => {
             this.state.tool = 'laser';
             this.openTray = null;
             this._closePopovers();
             this.render();
             if (this.onToolChange) this.onToolChange(this.state);
         });
-        this.insertBtn = this._makeToolBtn('Inserisci: forme, connettori, assi, diagrammi, esercizi', INSERT_ICON, () => {
+        this.insertBtn = this._makeToolBtn('Inserisci: forme, connettori, assi, diagrammi, esercizi', icon('insert'), () => {
             this._toggleTray('insert');
         });
         this.insertBtn.setAttribute('aria-haspopup', 'true');
@@ -547,10 +540,10 @@ export class BoardToolbar {
         colorsGroup.appendChild(this.lineStyleBtn);
 
         // History (bottom of the rail: closest to the hand)
-        this.undoBtn = this._makeToolBtn('Annulla (Ctrl+Z)', BoardIcons.undo, () => {
+        this.undoBtn = this._makeToolBtn('Annulla (Ctrl+Z)', icon('undo'), () => {
             if (this.onUndo) this.onUndo();
         });
-        this.redoBtn = this._makeToolBtn('Ripristina (Ctrl+Y)', BoardIcons.redo, () => {
+        this.redoBtn = this._makeToolBtn('Ripristina (Ctrl+Y)', icon('redo'), () => {
             if (this.onRedo) this.onRedo();
         });
         const historyGroup = this._makeGroup('is-history', this.undoBtn, this.redoBtn);
@@ -699,11 +692,11 @@ export class BoardToolbar {
         tray.className = 'board-tray board-insert-tray';
         tray.hidden = true;
         const items = [
-            { id: 'shapes', label: 'Forme', icon: BoardIcons.shapes, stub: false },
-            { id: 'connectors', label: 'Connettori', icon: BoardIcons.connector, stub: false },
-            { id: 'plot', label: 'Assi e grafici', icon: BoardIcons.axes, stub: false },
-            { id: 'diagrams', label: 'Diagrammi', icon: BoardIcons.diagram, stub: false },
-            { id: 'exercises', label: 'Esercizio', icon: BoardIcons.exercise, stub: false },
+            { id: 'shapes', label: 'Forme', icon: icon('shapes'), stub: false },
+            { id: 'connectors', label: 'Connettori', icon: icon('connector'), stub: false },
+            { id: 'plot', label: 'Assi e grafici', icon: icon('axes'), stub: false },
+            { id: 'diagrams', label: 'Diagrammi', icon: icon('diagram'), stub: false },
+            { id: 'exercises', label: 'Esercizio', icon: icon('exercise'), stub: false },
         ];
         const grid = document.createElement('div');
         grid.className = 'board-insert-grid';
@@ -745,8 +738,8 @@ export class BoardToolbar {
         const group = document.createElement('div');
         group.className = 'board-tray-group';
         for (const it of [
-            { label: 'In alto', title: 'Fissa in alto e scorri sotto', icon: BoardIcons.pinTop, fn: () => this.onPinTop && this.onPinTop() },
-            { label: 'A sinistra', title: 'Fissa a sinistra e scorri a destra', icon: BoardIcons.pinLeft, fn: () => this.onPinLeft && this.onPinLeft() },
+            { label: 'In alto', title: 'Fissa in alto e scorri sotto', icon: icon('pin-top'), fn: () => this.onPinTop && this.onPinTop() },
+            { label: 'A sinistra', title: 'Fissa a sinistra e scorri a destra', icon: icon('pin-left'), fn: () => this.onPinLeft && this.onPinLeft() },
         ]) {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -777,7 +770,7 @@ export class BoardToolbar {
         outBtn.className = 'board-tray-btn';
         outBtn.title = 'Zoom indietro';
         outBtn.setAttribute('aria-label', 'Zoom indietro');
-        outBtn.innerHTML = BoardIcons.remove;
+        outBtn.innerHTML = icon('remove');
         outBtn.addEventListener('click', () => {
             if (this.onZoomStep) this.onZoomStep(-1);
         });
@@ -797,7 +790,7 @@ export class BoardToolbar {
         inBtn.className = 'board-tray-btn';
         inBtn.title = 'Zoom avanti';
         inBtn.setAttribute('aria-label', 'Zoom avanti');
-        inBtn.innerHTML = BoardIcons.add;
+        inBtn.innerHTML = icon('add');
         inBtn.addEventListener('click', () => {
             if (this.onZoomStep) this.onZoomStep(1);
         });
@@ -824,7 +817,7 @@ export class BoardToolbar {
         const locked = Boolean((this.getSettings() || {}).zoomLock);
         if (locked === this._lastTrayLocked) return;
         this._lastTrayLocked = locked;
-        this.zoomLockBtn.innerHTML = `${locked ? BoardIcons.lock : BoardIcons.lockOpen}<span>Blocca</span>`;
+        this.zoomLockBtn.innerHTML = `${locked ? icon('lock') : icon('lock-open')}<span>Blocca</span>`;
         this.zoomLockBtn.title = locked
             ? 'Zoom bloccato: 2 dita spostano soltanto (clicca per sbloccare)'
             : 'Blocca lo zoom: 2 dita spostano soltanto senza zoomare';
@@ -1068,27 +1061,27 @@ export class BoardToolbar {
             {
                 id: 'line',
                 title: 'Linea',
-                svg: '<svg viewBox="0 0 20 20" class="board-shape-svg"><line x1="3" y1="17" x2="17" y2="3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+                svg: icon('shape-line', { className: 'board-shape-svg' }),
             },
             {
                 id: 'arrow',
                 title: 'Vettore / Freccia',
-                svg: '<svg viewBox="0 0 20 20" class="board-shape-svg"><line x1="3" y1="17" x2="16" y2="4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><polyline points="9,4 16,4 16,11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                svg: icon('shape-arrow', { className: 'board-shape-svg' }),
             },
             {
                 id: 'rect',
                 title: 'Rettangolo',
-                svg: '<svg viewBox="0 0 20 20" class="board-shape-svg"><rect x="3" y="4.5" width="14" height="11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+                svg: icon('shape-rect', { className: 'board-shape-svg' }),
             },
             {
                 id: 'ellipse',
                 title: 'Cerchio / Ellisse',
-                svg: '<svg viewBox="0 0 20 20" class="board-shape-svg"><circle cx="10" cy="10" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+                svg: icon('shape-ellipse', { className: 'board-shape-svg' }),
             },
             {
                 id: 'triangle',
                 title: 'Triangolo',
-                svg: '<svg viewBox="0 0 20 20" class="board-shape-svg"><polygon points="10,3.5 17,16.5 3,16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+                svg: icon('shape-triangle', { className: 'board-shape-svg' }),
             },
         ];
 
@@ -1128,8 +1121,8 @@ export class BoardToolbar {
                 <button type="button" class="board-tray-btn board-tray-text-btn" data-conn-series="num" title="Etichette con numeri">1 2 3</button>
             </div>
             <div class="board-stack-section">
-                <button type="button" class="board-tray-btn board-tray-text-btn board-tray-icon-text" data-conn-mode="new" title="Piazza il primo segnaposto di una nuova coppia">${BoardIcons.add}<span>Nuova</span></button>
-                <button type="button" class="board-tray-btn board-tray-text-btn board-tray-icon-text" data-conn-mode="link" title="Piazza il gemello di un segnaposto aperto">${BoardIcons.link}<span>Collega</span></button>
+                <button type="button" class="board-tray-btn board-tray-text-btn board-tray-icon-text" data-conn-mode="new" title="Piazza il primo segnaposto di una nuova coppia">${icon('add')}<span>Nuova</span></button>
+                <button type="button" class="board-tray-btn board-tray-text-btn board-tray-icon-text" data-conn-mode="link" title="Piazza il gemello di un segnaposto aperto">${icon('link')}<span>Collega</span></button>
             </div>
             <div class="board-conn-hint" data-conn-hint></div>
             <div class="board-conn-open" hidden>

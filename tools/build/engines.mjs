@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Builds the physics and sets bundles without their own copies of the plot engine's modules:
- * an import of any file in assets/js/matephis-plot-src becomes a read of
- * window.MatephisPlotModules (assets/js/matephis-plot-src/shared.js), which matephis-plot.js
- * fills. Same esbuild options as the other bundles otherwise.
+ * an import of any file in assets/js/matephis-plot-src (or of the icon registry,
+ * assets/js/matephis-ui/icons.js) becomes a read of window.MatephisPlotModules
+ * (assets/js/matephis-plot-src/shared.js), which matephis-plot.js fills. Same esbuild options
+ * as the other bundles otherwise.
  *
  *   node tools/build/engines.mjs physics|sets [--watch]
  */
@@ -14,6 +15,7 @@ import * as esbuild from 'esbuild';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLOT_SRC = resolve(ROOT, 'assets/js/matephis-plot-src') + sep;
+const UI_ICONS = resolve(ROOT, 'assets/js/matephis-ui/icons.js');
 const SHARED = [...readFileSync(join(PLOT_SRC, 'shared.js'), 'utf8').matchAll(/^\s*'([^']+\.js)':/gm)].map((m) => m[1]);
 
 const ENGINES = {
@@ -24,9 +26,9 @@ const ENGINES = {
 const sharedPlot = {
     name: 'shared-plot',
     setup(build) {
-        build.onResolve({ filter: /matephis-plot-src\// }, (args) => {
+        build.onResolve({ filter: /matephis-(plot-src\/|ui\/icons\.js$)/ }, (args) => {
             const abs = resolve(args.resolveDir, args.path);
-            if (!abs.startsWith(PLOT_SRC)) return undefined;
+            if (!abs.startsWith(PLOT_SRC) && abs !== UI_ICONS) return undefined;
             const key = relative(PLOT_SRC, abs).split(sep).join('/');
             if (!SHARED.includes(key)) {
                 return { errors: [{ text: `${key} is imported by ${relative(ROOT, args.importer)} but not listed in matephis-plot-src/shared.js` }] };

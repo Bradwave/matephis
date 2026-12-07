@@ -11,7 +11,7 @@
  */
 
 import { OVERLAY_PX_PER_MM } from './overlay.js';
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { hydrateEmbeddedEngines } from './exercise-picker.js';
 import { exerciseSteps, revealLevel, revealSteps } from './exercise-steps.js';
 import { sanitizeHtmlToFragment } from '../model/sanitize-html.js';
@@ -378,7 +378,7 @@ export class WidgetManager {
         gripEl.setAttribute('role', 'button');
         gripEl.setAttribute('aria-label', `Sposta o seleziona: ${WIDGET_KIND_LABELS[w.kind] || 'blocco'}`);
         gripEl.title = 'Trascina per spostare, tocca per le opzioni';
-        gripEl.innerHTML = `${BoardIcons.grip}<span class="board-widget-grip-label">${WIDGET_KIND_LABELS[w.kind] || 'Blocco'}</span>`;
+        gripEl.innerHTML = `${icon('grip')}<span class="board-widget-grip-label">${WIDGET_KIND_LABELS[w.kind] || 'Blocco'}</span>`;
         this._bindGrip(gripEl, w.id);
 
         const bodyEl = document.createElement('div');
@@ -750,11 +750,11 @@ export class WidgetManager {
         resizeEl.addEventListener('lostpointercapture', finish);
     }
 
-    _chromeButton(label, icon, { active = false, danger = false, title = '' } = {}) {
+    _chromeButton(label, iconSvg, { active = false, danger = false, title = '' } = {}) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `board-widget-chrome-btn${active ? ' active' : ''}${danger ? ' is-danger' : ''}`;
-        btn.innerHTML = `${icon || ''}${label ? `<span>${label}</span>` : ''}`;
+        btn.innerHTML = `${iconSvg || ''}${label ? `<span>${label}</span>` : ''}`;
         btn.title = title || label;
         if (!label) btn.setAttribute('aria-label', title);
         return btn;
@@ -780,7 +780,7 @@ export class WidgetManager {
         bar.className = 'board-widget-chrome-bar';
 
         if (this.onEditWidget && (w.kind === 'plot' || w.kind === 'physics' || w.kind === 'sets')) {
-            const editBtn = this._chromeButton('Modifica', BoardIcons.tune, {
+            const editBtn = this._chromeButton('Modifica', icon('tune'), {
                 title: w.kind === 'plot' ? 'Assi e funzioni' : 'Scegli un altro preset',
             });
             editBtn.addEventListener('click', () => this.onEditWidget(w));
@@ -789,7 +789,7 @@ export class WidgetManager {
 
         if (w.kind !== 'exercise') {
             const isInter = this.interactiveIds.has(w.id);
-            const interactBtn = this._chromeButton('Interagisci', BoardIcons.interact, {
+            const interactBtn = this._chromeButton('Interagisci', icon('interact'), {
                 active: isInter,
                 title: isInter
                     ? 'Il diagramma risponde al tocco: tocca di nuovo per tornare a scrivere sopra'
@@ -804,7 +804,7 @@ export class WidgetManager {
             bar.appendChild(interactBtn);
         }
 
-        const lockBtn = this._chromeButton('', w.lockedControls ? BoardIcons.lock : BoardIcons.lockOpen, {
+        const lockBtn = this._chromeButton('', w.lockedControls ? icon('lock') : icon('lock-open'), {
             active: Boolean(w.lockedControls),
             title: w.lockedControls ? 'Sblocca cursori e pulsanti' : 'Blocca cursori e pulsanti (per scriverci sopra)',
         });
@@ -824,7 +824,7 @@ export class WidgetManager {
         bar.appendChild(lockBtn);
 
         if (w.kind !== 'exercise') {
-            const jsonBtn = this._chromeButton('', BoardIcons.code, {
+            const jsonBtn = this._chromeButton('', icon('code'), {
                 active: this.jsonEditorOpen,
                 title: 'Configurazione JSON (avanzata)',
             });
@@ -839,7 +839,7 @@ export class WidgetManager {
         sep.className = 'board-widget-chrome-sep';
         bar.appendChild(sep);
 
-        const delBtn = this._chromeButton('', BoardIcons.delete, { danger: true, title: 'Elimina blocco' });
+        const delBtn = this._chromeButton('', icon('delete'), { danger: true, title: 'Elimina blocco' });
         delBtn.addEventListener('click', () => {
             const idx = this.scene.widgets.findIndex((item) => item.id === w.id);
             if (idx !== -1) {
@@ -854,7 +854,7 @@ export class WidgetManager {
         });
         bar.appendChild(delBtn);
 
-        const doneBtn = this._chromeButton('', BoardIcons.close, { title: 'Chiudi' });
+        const doneBtn = this._chromeButton('', icon('close'), { title: 'Chiudi' });
         doneBtn.addEventListener('click', () => this.clearSelection());
         bar.appendChild(doneBtn);
 

@@ -1,19 +1,17 @@
 /**
  * Toolbar buttons for Matephis Plot
  */
-import { MatephisIcons } from './icons.js';
-
-export { MatephisIcons };
+import { icon, hasIcon } from '../../matephis-ui/icons.js';
 
 /**
  * Creates a toolbar button.
- * @param {string} icon - icon name from MatephisIcons, or raw "<svg ...>" markup
+ * @param {string} iconName - icon registry name (matephis-ui/icons.js), or raw "<svg ...>" markup
  * @param {string} title - tooltip and accessible label
  * @param {(e: MouseEvent) => void} onClick
  * @param {object} [opts]
  * @param {boolean} [opts.toggle] - exposes aria-pressed for on/off buttons
  */
-export function createButton(icon, title, onClick, opts = {}) {
+export function createButton(iconName, title, onClick, opts = {}) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "matephis-plot-btn";
@@ -21,7 +19,7 @@ export function createButton(icon, title, onClick, opts = {}) {
     b.setAttribute("aria-label", title);
     if (opts.toggle) b.setAttribute("aria-pressed", "false");
 
-    const markup = MatephisIcons[icon] || (typeof icon === 'string' && icon.trim().startsWith('<svg') ? icon : null);
+    const markup = hasIcon(iconName) ? icon(iconName) : (typeof iconName === 'string' && iconName.trim().startsWith('<svg') ? iconName : null);
     if (markup) {
         b.innerHTML = markup;
         const svg = b.querySelector("svg");

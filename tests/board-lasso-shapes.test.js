@@ -422,13 +422,13 @@ describe('Track 2A — BoardToolbar Lasso & Shapes wiring (no leftover Track 2A 
         expect(toolbarSrc).not.toContain('Rettangolo (in arrivo)');
         expect(toolbarSrc).not.toContain('Cerchio / Ellisse (in arrivo)');
         expect(toolbarSrc).not.toContain('Triangolo (in arrivo)');
-        expect(toolbarSrc).toContain("{ id: 'shapes', label: 'Forme', icon: BoardIcons.shapes, stub: false }");
+        expect(toolbarSrc).toContain("{ id: 'shapes', label: 'Forme', icon: icon('shapes'), stub: false }");
 
         // Verify integrated Tracks 2B/2C insert items are live and Phase 4 cloud stub remains
-        expect(toolbarSrc).toContain("{ id: 'connectors', label: 'Connettori', icon: BoardIcons.connector, stub: false }");
-        expect(toolbarSrc).toContain("{ id: 'plot', label: 'Assi e grafici', icon: BoardIcons.axes, stub: false }");
-        expect(toolbarSrc).toContain("{ id: 'diagrams', label: 'Diagrammi', icon: BoardIcons.diagram, stub: false }");
-        expect(toolbarSrc).toContain("{ id: 'exercises', label: 'Esercizio', icon: BoardIcons.exercise, stub: false }");
+        expect(toolbarSrc).toContain("{ id: 'connectors', label: 'Connettori', icon: icon('connector'), stub: false }");
+        expect(toolbarSrc).toContain("{ id: 'plot', label: 'Assi e grafici', icon: icon('axes'), stub: false }");
+        expect(toolbarSrc).toContain("{ id: 'diagrams', label: 'Diagrammi', icon: icon('diagram'), stub: false }");
+        expect(toolbarSrc).toContain("{ id: 'exercises', label: 'Esercizio', icon: icon('exercise'), stub: false }");
         expect(toolbarSrc).toContain("Sessione cloud QR / R2 (in arrivo)");
     });
 });
