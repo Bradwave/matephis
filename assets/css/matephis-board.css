@@ -2698,7 +2698,9 @@ body.board-body {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    border-bottom: 1px solid var(--border);
+    /* The row line is drawn inside the row, not as a border: a button that hung 1 px below
+     * a scrolling row made it scroll by 1 px on focus and cut its focus line (#97) */
+    box-shadow: inset 0 -1px 0 var(--border);
     margin-bottom: 0.7em;
 }
 
@@ -2718,7 +2720,6 @@ body.board-body {
     flex: 0 0 auto;
     min-height: max(2.2em, calc(var(--bu) * 0.72));
     padding: 0 0.1em;
-    margin-bottom: -1px;
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -2738,6 +2739,15 @@ body.board-body {
 .board-seg-btn.active {
     color: var(--accent);
     border-bottom-color: var(--accent);
+}
+
+/* Scrolling and clipping boxes cut anything drawn outside them, so a control at their edge
+ * lost the outer half of its focus line. Inside these, the line stays inside the control (#97). */
+.board-seg-btn:focus-visible,
+.board-sheet-scroll :focus-visible,
+.board-opt-panels :focus-visible,
+.board-preview :focus-visible {
+    outline-offset: -2px;
 }
 
 .board-preset-grid {
@@ -2853,7 +2863,7 @@ body.board-body {
 
 /* Title row: the subject switch as two small text links */
 .board-seg-compact {
-    border-bottom: none;
+    box-shadow: none;
     margin-bottom: 0;
     gap: 0.9em;
     font-family: var(--font);

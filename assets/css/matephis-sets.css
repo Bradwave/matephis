@@ -399,6 +399,11 @@
   cursor: default;
 }
 
+/* The table clips its edges, so the row's focus line stays inside it (#97) */
+.matephis-sets-table tbody tr:focus-visible {
+  outline-offset: -2px;
+}
+
 .matephis-sets-table tbody tr.mps-lit,
 .matephis-sets-table tbody tr:focus-visible {
   background: rgba(176, 26, 0, 0.08);
