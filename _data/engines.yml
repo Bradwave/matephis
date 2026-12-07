@@ -5,6 +5,9 @@
 # Colour palette, layer 1 (generated from _data/palette.json; CSS only).
 palette:
   css: "1.0"
+# UI tokens, layer 2 (--mp-* roles; style.css variables alias them).
+tokens:
+  css: "1.0"
 plot:
   js: "2.27"
   css: "2.4"
