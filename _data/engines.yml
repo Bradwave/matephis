@@ -10,13 +10,13 @@ tokens:
   css: "1.1"
 plot:
   js: "2.27"
-  css: "2.4"
+  css: "2.5"
 physics:
   js: "1.22"
-  css: "0.9"
+  css: "1.0"
 sets:
   js: "1.14"
-  css: "0.8"
+  css: "0.9"
 circuit:
   js: "1.1"
   css: "1.1"
@@ -28,4 +28,4 @@ draw:
   css: "1.0"
 exam:
   js: "1.1"
-  css: "1.1"
+  css: "1.2"

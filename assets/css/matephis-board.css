@@ -591,14 +591,15 @@ body.board-body {
     display: block;
 }
 
-.board-quick-dot.active::after {
-    content: "";
-    position: absolute;
-    left: 22%;
-    right: 22%;
-    bottom: 8%;
-    height: max(2px, calc(var(--bu) * 0.06));
-    background: var(--title);
+/* The current colour: one 2 px ink frame on the button, where focus draws its line, so focus
+   turns the frame red instead of adding a second line (#97) */
+.board-quick-dot.active {
+    outline: 2px solid var(--mp-ink);
+    outline-offset: -1px;
+}
+
+.board-quick-dot.active:focus-visible {
+    outline-color: var(--mp-focus);
 }
 
 .board-size-dot {
@@ -781,26 +782,18 @@ body.board-body {
     border-color: var(--title);
 }
 
-/* Colours mark the current one with the same underline as the rail's colour dots,
+/* Colours mark the current one with the same ink frame as the rail's colour dots,
    not the filled background tools use. */
-.board-quick-item[data-color-id] {
-    position: relative;
-}
-
 .board-quick-item[data-color-id].active {
     background: transparent;
     border-color: transparent;
     color: var(--text);
+    outline: 2px solid var(--mp-ink);
+    outline-offset: -1px;
 }
 
-.board-quick-item[data-color-id].active::after {
-    content: "";
-    position: absolute;
-    left: 26%;
-    right: 26%;
-    bottom: 12%;
-    height: max(2px, calc(var(--bu) * 0.06));
-    background: var(--title);
+.board-quick-item[data-color-id].active:focus-visible {
+    outline-color: var(--mp-focus);
 }
 
 @media (hover: hover) {
@@ -1560,7 +1553,6 @@ body.board-body {
     color: var(--title);
     font-family: var(--font-plot);
     font-size: 1.2em;
-    outline: none;
 }
 
 .board-field-full {
@@ -1657,7 +1649,13 @@ body.board-body {
     font-family: var(--font);
     font-size: 1em;
     width: 100%;
-    outline: none;
+    outline: none; /* the box shows the focus line */
+}
+
+/* The search input has no border of its own: its box carries the focus line (#97) */
+.board-search-box:focus-within {
+    outline: 2px solid var(--mp-focus);
+    outline-offset: -1px;
 }
 
 .board-ex-preview {
@@ -2213,7 +2211,6 @@ body.board-body {
     font-size: 0.85em;
     line-height: 1.35;
     resize: vertical;
-    outline: none;
 }
 
 .board-widget-json-actions {
@@ -2656,7 +2653,6 @@ body.board-body {
     color: var(--title);
     font-family: var(--font-plot);
     font-size: 1.1em;
-    outline: none;
 }
 
 .board-keypad-grid {
