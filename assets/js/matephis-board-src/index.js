@@ -22,10 +22,12 @@ import { ExercisePicker } from './ui/exercise-picker.js';
 import { WidgetManager } from './ui/widgets.js';
 import { WidgetPictureCache } from './ui/widget-pictures.js';
 import { downloadPageSVG } from './export/svg-export.js';
+import { installTooltips } from '../matephis-ui/tooltip.js';
 
 async function initMatephisBoard() {
     const root = document.getElementById('matephis-board');
     if (!root) return;
+    installTooltips(root); // mp-tooltip for the board's title= attributes (#99)
 
     const canvasHost = root.querySelector('.board-stage');
     const storage = new BoardStorage();

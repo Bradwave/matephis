@@ -5,6 +5,7 @@
 
 import { icon } from '../../matephis-ui/icons.js';
 import { extractBoardDataFromSVG } from '../export/svg-export.js';
+import { createSlider } from '../../matephis-ui/slider.js';
 
 const OPTION_TOGGLES = [
     'showCropMarks',
@@ -81,37 +82,34 @@ export class OptionsMenu {
                 </div>
                 <label class="board-opt-row">
                     <span>Bordi pagina A4</span>
-                    <input type="checkbox" data-opt="showCropMarks" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="showCropMarks" />
                 </label>
                 <label class="board-opt-row">
                     <span>Tema scuro</span>
-                    <input type="checkbox" data-opt="darkTheme" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="darkTheme" />
                 </label>
             </div>
             <div class="board-options-list" role="tabpanel" data-tab-panel="touch" hidden>
                 <label class="board-opt-row">
                     <span>Solo stilo (1 dito sposta)</span>
-                    <input type="checkbox" data-opt="penOnly" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="penOnly" />
                 </label>
                 <label class="board-opt-row" title="Blocca lo zoom con le dita: due dita spostano soltanto la lavagna senza zoomare">
                     <span>Blocca zoom (2 dita solo pan)</span>
-                    <input type="checkbox" data-opt="zoomLock" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="zoomLock" />
                 </label>
                 <label class="board-opt-row">
                     <span>Palmo come gomma</span>
-                    <input type="checkbox" data-opt="palmErase" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="palmErase" />
                 </label>
-                <div class="board-opt-slider" data-opt-wrap="palmThreshold" hidden>
-                    <span>Soglia palmo: <strong data-opt-val="palmThreshold">42 px</strong></span>
-                    <input type="range" min="26" max="80" step="2" data-opt="palmThreshold" />
-                </div>
+                <div class="board-opt-slider" data-opt-wrap="palmThreshold" hidden></div>
                 <label class="board-opt-row">
                     <span>Menu rapido (tocco con due dita)</span>
-                    <input type="checkbox" data-opt="quickMenu" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="quickMenu" />
                 </label>
                 <label class="board-opt-row" title="Saltando da un connettore all'altro la vista scorre fino al gemello invece di cambiare di colpo">
                     <span>Scorri tra i connettori</span>
-                    <input type="checkbox" data-opt="connectorGlide" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="connectorGlide" />
                 </label>
             </div>
             <div class="board-options-list" role="tabpanel" data-tab-panel="ui" hidden>
@@ -138,11 +136,11 @@ export class OptionsMenu {
             <div class="board-options-list" role="tabpanel" data-tab-panel="perf" hidden>
                 <label class="board-opt-row">
                     <span>Modalità veloce (1× DPR)</span>
-                    <input type="checkbox" data-opt="lowDpr" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="lowDpr" />
                 </label>
                 <label class="board-opt-row" title="Durante pan e zoom sposta un'immagine della lavagna e la ridisegna nitida alla fine: fluido anche con molti tratti">
                     <span>Pan e zoom fluidi</span>
-                    <input type="checkbox" data-opt="fastPan" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="fastPan" />
                 </label>
                 <!-- EXPERIMENT: pixelated gesture; delete this row to remove it -->
                 <div class="board-opt-bg-row">
@@ -174,7 +172,7 @@ export class OptionsMenu {
                 </div>
                 <label class="board-opt-row">
                     <span>HUD prestazioni e input</span>
-                    <input type="checkbox" data-opt="showHud" />
+                    <input type="checkbox" class="mp-switch" role="switch" data-opt="showHud" />
                 </label>
             </div>
             <div class="board-options-actions" role="tabpanel" data-tab-panel="file" hidden>
@@ -293,14 +291,15 @@ export class OptionsMenu {
             });
         }
 
-        const slider = this.el.querySelector('[data-opt="palmThreshold"]');
-        const sliderVal = this.el.querySelector('[data-opt-val="palmThreshold"]');
-        slider.addEventListener('input', () => {
-            const v = Number(slider.value);
-            this.scene.settings.palmThreshold = v;
-            sliderVal.textContent = `${v} px`;
-            if (this.onSettingChange) this.onSettingChange('palmThreshold', v);
-        });
+        // mp-slider (#99): never past 26..80, always on the 2 px grid, typed in place
+        this.palmSlider = createSlider(
+            { label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: this.scene.settings.palmThreshold || 42, unit: 'px', name: 'palmThreshold' },
+            { touch: true, onInput: (v) => {
+                this.scene.settings.palmThreshold = v;
+                if (this.onSettingChange) this.onSettingChange('palmThreshold', v);
+            } },
+        );
+        this.el.querySelector('[data-opt-wrap="palmThreshold"]').append(this.palmSlider.el);
 
         this.el.querySelector('[data-action="export"]').addEventListener('click', () => {
             if (this.onExportJSON) this.onExportJSON();
@@ -454,9 +453,7 @@ export class OptionsMenu {
             const cb = this.el.querySelector(`[data-opt="${key}"]`);
             if (cb) cb.checked = Boolean(this.scene.settings[key]);
         }
-        const th = this.scene.settings.palmThreshold || 42;
-        this.el.querySelector('[data-opt="palmThreshold"]').value = String(th);
-        this.el.querySelector('[data-opt-val="palmThreshold"]').textContent = `${th} px`;
+        this.palmSlider.set(this.scene.settings.palmThreshold || 42);
         this._syncPalmSliderVisibility();
         this._syncSegments();
         this._syncPageBackground();

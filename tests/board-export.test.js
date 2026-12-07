@@ -577,7 +577,11 @@ describe('OptionsMenu export & SVG import wiring (options.js)', () => {
                 classList: {
                     toggle() {},
                     contains() { return false; },
+                    add() {},
+                    remove() {},
                 },
+                style: { setProperty() {} },
+                append(...c) { this.children.push(...c); },
                 set innerHTML(html) {
                     this._innerHTML = html;
                     this._nodes = [];

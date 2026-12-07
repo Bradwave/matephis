@@ -76,6 +76,8 @@ Every component follows one table:
 
 **Components are live** (#98). `assets/css/matephis-ui.css` holds `mp-btn`, `mp-btn--primary`, `mp-icon-btn`, `mp-toggle`, `mp-tabs`, `mp-seg`, `mp-stepper`, `mp-chip`, `mp-field`, `mp-popover` and `mp-sheet`, with today's look. The board's classes are aliases in the same rules, so the board keeps its markup; new code uses `mp-*`. Placement for popovers is `assets/js/matephis-ui/floating.js`. A page loads the file with `ui: true` in its front matter (the board always does).
 
+**Controls are live** (#99): `mp-switch`, `mp-checkbox`, `mp-swatch`, `mp-tooltip` and `mp-slider`. The board options and the exercise menu use them; the `/ui/` page shows each. The slider's numbers are in `assets/js/matephis-ui/slider-core.js` (unit-tested in `tests/ui-slider.test.js`), its markup and behaviour in `slider.js`, and `tooltip.js` takes over existing `title=` attributes, so markup needs no change. The engines move to `mp-slider` in PR 4.
+
 **Focus is live** (#97). The one `:focus-visible` rule is in `style.css` §3 and covers the site, the engines and the board. Where a control has no 1 px border of its own, its box carries the line: `.board-search-box:focus-within`; the site search field's 2 px border takes `outline-offset: -2px`. Three controls keep `outline: none`, each with a replacement: the board search input (its box carries the line), the plot slider (the bar thumb turns red) and a sets element (its own shape gets the red stroke). A selected swatch draws its ink frame with the same outline, so focus only recolours it. Inside a box that scrolls or clips (the board's segment rows, editor sheets, option panels and plot preview; the sets table), the line takes `outline-offset: -2px` and stays inside the control, because the box would cut off its outer half.
 
 **Specificity.** Base styles go in `:where()`, so state classes always win. This prevents, by construction, the board bugs where hover beat the active tool or blanked a primary button.
@@ -90,18 +92,18 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 | `mp-btn--primary` | the one main action of a panel (at most one per group) | – | `board-action-primary` |
 | `mp-icon-btn` | well-known tools; needs `aria-label` and a tooltip | anything users must read | `board-tool-btn`, engine icon buttons, `.exam-icon` |
 | `mp-toggle` | a tool or mode that stays on (`aria-pressed`): pen, grid, snap | saved settings | `board-tool-btn.active` |
-| `mp-switch` | a setting that applies at once: dark theme, pen only, HUD. Square track and knob (D4) | choices in a form submitted later | **new**; replaces the board options checkboxes |
-| `mp-checkbox` | picking several items in a list or a form | settings that apply at once | **new**; styled native input |
+| `mp-switch` | a setting that applies at once: dark theme, pen only, HUD. Square track and knob (D4) | choices in a form submitted later | **live**; the board options checkboxes |
+| `mp-checkbox` | picking several items in a list or a form | settings that apply at once | **live**; styled native input; the exercise menu's "Nascondi soluzione" |
 | `mp-seg` (+ `mp-seg-btn`) | 2–4 exclusive, short options, all visible | 5 or more options | `board-tab-row` / `board-tab-btn` (the grid of equal buttons, inverted ink) |
 | `mp-select` | 5 or more options, or long labels | 2–4 options | **new**: a custom listbox on `floating.js`; a hidden native `<select>` keeps `.value` and `change` |
-| `mp-slider` | continuous values, with the value shown (§4.1) | a few discrete values | the plot slider row |
+| `mp-slider` | continuous values, with the value shown (§4.1) | a few discrete values | **live** (`createSlider`); board palm threshold; the plot slider row in PR 4 |
 | `mp-stepper` | small exact steps (speed 1×, pen size) | free numbers | `board-stepper` |
 | `mp-field` | text and numbers | – | board field, search, `.exam-name` |
 | `mp-tabs` (+ `mp-tab`) | switching views inside one panel | actions | `board-seg-row` / `board-seg-btn` (the board's underline tabs), physics tabs |
 | `mp-chip` | tags that can be toggled or removed; set elements | actions | `board-chip`, sets chips, `.exam-chip` |
-| `mp-swatch` | choosing an ink or plot colour. Square; selected = one 2 px ink frame on the button; focus turns that frame red | UI state (colours never style controls) | `board-quick-dot`, `plot-editor.js` swatches, `board-fn-swatch` |
+| `mp-swatch` | choosing an ink or plot colour. Square; selected = one 2 px ink frame on the button; focus turns that frame red | UI state (colours never style controls) | **live**: `board-quick-dot` and the quick menu colours alias it; `plot-editor.js` swatches, `board-fn-swatch` later |
 | `mp-popover` / `mp-sheet` | anchored menus / larger editors | confirmations that block everything | `board-popover` / `-sheet` + `floating.js` |
-| `mp-tooltip` | naming icon buttons; shown after ~500 ms of hover, at once on keyboard focus, and after a ~500 ms long-press | long help (use an aid or a popover) | **new**; replaces `title=` |
+| `mp-tooltip` | naming icon buttons; shown after ~500 ms of hover, at once on keyboard focus, and after a ~500 ms long-press | long help (use an aid or a popover) | **live** (`installTooltips(root)`); takes over `title=` |
 | `mp-message` | info, success, warning and error boxes | – | the error box, `.matephis-message` |
 
 **Choosing a control:**

@@ -18,6 +18,10 @@
  *   mp-stepper                      − value +
  *   mp-field                        label above a text or number input
  *   mp-popover, mp-sheet            anchored menus, larger editors (placement: assets/js/matephis-ui/floating.js)
+ *   mp-switch, mp-checkbox          styled native checkboxes: a setting now / a pick in a form (#99)
+ *   mp-swatch (+ mp-swatch-fill)    a square of colour; the current one framed in ink
+ *   mp-tooltip                      names a control (assets/js/matephis-ui/tooltip.js)
+ *   mp-slider                       the "Righello" slider (assets/js/matephis-ui/slider.js)
  */
 
 /* --- mp-icon-btn, mp-toggle (board-tool-btn and its siblings) ------------------------ */
@@ -431,3 +435,429 @@
     font-weight: 600;
     box-shadow: inset 0 0 0 1px var(--mp-ink);
 }
+
+/* --- mp-switch (board options): square track and knob (D4); on = inverted ink (D2) ------ */
+/* A styled native checkbox: keyboard, label clicks and forms come for free. */
+
+.mp-switch,
+.board-opt-row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: calc(var(--mp-control) * 0.95);
+    height: calc(var(--mp-control) * 0.55);
+    margin: 0;
+    border: 1px solid var(--mp-muted);
+    border-radius: 0;
+    background: var(--mp-surface);
+    cursor: pointer;
+}
+
+.mp-switch::before,
+.board-opt-row input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--mp-control) * 0.075);
+    left: calc(var(--mp-control) * 0.075);
+    width: calc(var(--mp-control) * 0.35);
+    height: calc(var(--mp-control) * 0.35);
+    background: var(--mp-muted);
+}
+
+.mp-switch:checked,
+.board-opt-row input[type="checkbox"]:checked {
+    background: var(--mp-ink);
+    border-color: var(--mp-ink);
+}
+
+.mp-switch:checked::before,
+.board-opt-row input[type="checkbox"]:checked::before {
+    background: var(--mp-surface);
+    transform: translateX(calc(var(--mp-control) * 0.4));
+}
+
+/* --- mp-checkbox (exercise menu): square box; checked = inverted ink with a tick --------- */
+
+.mp-checkbox,
+.board-inline-check input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    width: calc(var(--mp-control) * 0.45);
+    height: calc(var(--mp-control) * 0.45);
+    margin: 0;
+    border: 1px solid var(--mp-muted);
+    border-radius: 0;
+    background: var(--mp-surface);
+    cursor: pointer;
+}
+
+.mp-checkbox:checked,
+.board-inline-check input[type="checkbox"]:checked {
+    background: var(--mp-ink);
+    border-color: var(--mp-ink);
+}
+
+.mp-checkbox:checked::after,
+.board-inline-check input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 32%;
+    top: 12%;
+    width: 28%;
+    height: 55%;
+    border: solid var(--mp-surface);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+.mp-switch:hover:not(:disabled):not(:checked),
+.mp-checkbox:hover:not(:disabled):not(:checked),
+.board-opt-row:hover input[type="checkbox"]:not(:checked),
+.board-inline-check:hover input[type="checkbox"]:not(:checked) {
+    border-color: var(--mp-ink);
+}
+}
+
+.mp-switch:disabled,
+.mp-checkbox:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* --- mp-swatch (board-quick-dot): a square of colour; the current one gets a 2 px ink
+   frame on the button, where focus draws its line, so focus turns it red (#97) ----------- */
+
+.mp-swatch-fill,
+.board-quick-dot-fill {
+    display: block;
+    border-radius: 0;
+    background: var(--swatch-color, var(--mp-ink));
+}
+
+.mp-swatch[aria-pressed="true"],
+.mp-swatch.active,
+.board-quick-dot.active,
+.board-quick-item[data-color-id].active {
+    outline: 2px solid var(--mp-ink);
+    outline-offset: -1px;
+}
+
+.mp-swatch[aria-pressed="true"]:focus-visible,
+.mp-swatch.active:focus-visible,
+.board-quick-dot.active:focus-visible,
+.board-quick-item[data-color-id].active:focus-visible {
+    outline-color: var(--mp-focus);
+}
+
+/* --- mp-tooltip (assets/js/matephis-ui/tooltip.js): names a control; inverted ink -------- */
+
+.mp-tooltip {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    max-width: min(28em, calc(100vw - 8px));
+    padding: 0.35em 0.6em;
+    background: var(--mp-ink);
+    color: var(--mp-surface);
+    font: 400 var(--mp-control-font)/1.3 var(--mp-font);
+    pointer-events: none;
+    white-space: normal;
+}
+
+.mp-tooltip[hidden] {
+    display: none;
+}
+
+/* --- mp-slider ("Righello", assets/js/matephis-ui/slider.js) ----------------------------
+   A bar thumb on a 2 px track over the native range input. The value and its field share
+   one fixed box (--mp-slider-nw), so typing never resizes the row. data-layout and
+   data-bounds come from one width measurement in slider.js. */
+
+.mp-slider {
+    --tw: calc(var(--mp-control) * 0.15);
+    --th: calc(var(--mp-control) * 0.45);
+    --trk: 2px;
+    display: grid;
+    align-items: center;
+    column-gap: calc(var(--mp-control) * 0.2);
+    color: var(--mp-text);
+}
+
+.mp-slider[data-touch] {
+    --tw: calc(var(--mp-control) * 0.2);
+    --th: calc(var(--mp-control) * 0.6);
+    --trk: calc(var(--mp-control) * 0.1);
+}
+
+.mp-slider[data-layout="row"] {
+    grid-template-columns: auto auto minmax(7rem, 1fr);
+    grid-template-areas: "label val track";
+}
+
+.mp-slider[data-layout="stacked"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "label label val" "min track max";
+}
+
+.mp-slider[data-bounds="under"] {
+    padding-bottom: calc(var(--mp-control) * 0.3);
+}
+
+.mp-slider[data-layout="stacked"][data-bounds="under"] {
+    grid-template-areas: "label label val" "track track track";
+}
+
+.mp-slider-label { grid-area: label; min-width: 0; }
+.mp-slider-val { grid-area: val; justify-self: end; }
+.mp-slider-min { grid-area: min; text-align: right; }
+.mp-slider-track { grid-area: track; }
+.mp-slider-max { grid-area: max; }
+
+.mp-slider-label.is-math {
+    font-family: var(--mp-font-plot);
+    color: var(--mp-ink);
+    white-space: nowrap;
+}
+
+.mp-slider-min,
+.mp-slider-max,
+.mp-slider-under {
+    font-family: var(--mp-font-plot);
+    font-size: 0.8em;
+    color: var(--mp-muted);
+    white-space: nowrap;
+}
+
+.mp-slider[data-bounds="under"] .mp-slider-min,
+.mp-slider[data-bounds="under"] .mp-slider-max,
+.mp-slider:not([data-bounds="under"]) .mp-slider-under {
+    display: none;
+}
+
+/* value: "= 1.20 unit"; the number is a button that becomes a field in place */
+.mp-slider-val {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-family: var(--mp-font-plot);
+    color: var(--mp-ink);
+    white-space: nowrap;
+}
+
+.mp-slider-eq { color: var(--mp-muted); }
+
+.mp-slider-unit {
+    color: var(--mp-soft);
+    font-size: 0.88em;
+}
+
+.mp-slider-unit.is-tight { margin-left: -0.3em; }   /* 30°, not 30 ° */
+
+.mp-slider-num {
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-block;
+    width: var(--mp-slider-nw);
+    height: calc(var(--mp-control) * 0.7);
+    margin: 0;
+    padding: 0 3px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: calc(var(--mp-control) * 0.7 - 2px);
+    color: inherit;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+button.mp-slider-num {
+    border-bottom: 1px dashed var(--mp-line-strong);
+    cursor: text;
+}
+
+@media (hover: hover) {
+button.mp-slider-num:hover {
+    border-bottom-color: var(--mp-ink);
+    background: var(--mp-surface-2);
+}
+}
+
+.mp-slider-val.is-open button.mp-slider-num {
+    background: var(--mp-surface-2);
+    border-bottom: 1px solid var(--mp-ink);
+}
+
+input.mp-slider-num {
+    background: var(--mp-surface);
+    border-color: var(--mp-ink);
+    color: var(--mp-ink);
+}
+
+input.mp-slider-num.is-out { color: var(--mp-danger); }
+
+/* "Nel valore": ‹ › (⌨ for touch) float under the value and take no space */
+.mp-slider-tools {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 6;
+    display: flex;
+    background: var(--mp-surface);
+    border: 1px solid var(--mp-line);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
+}
+
+[data-theme="dark"] .mp-slider-tools {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
+}
+
+.mp-slider-tools .mp-icon-btn {
+    width: calc(var(--mp-control) * 0.95);
+    height: calc(var(--mp-control) * 0.95);
+}
+
+.mp-slider-tools .mp-icon-btn + .mp-icon-btn { border-left: 1px solid var(--mp-line); }
+.mp-slider-val.is-editing .mp-slider-kb { display: none; }
+
+/* track: rail, fill from the origin, ticks; the range input lies on top, transparent */
+.mp-slider-track {
+    --p: 0.5;
+    --o: 0;
+    position: relative;
+    min-width: calc(var(--mp-control) * 2);
+    height: var(--mp-control);
+}
+
+.mp-slider-rail,
+.mp-slider-fill {
+    position: absolute;
+    top: 50%;
+    height: var(--trk);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.mp-slider-rail {
+    left: calc(var(--tw) / 2);
+    right: calc(var(--tw) / 2);
+    background: var(--mp-line-strong);
+}
+
+.mp-slider-fill {
+    left: calc(var(--tw) / 2 + (100% - var(--tw)) * min(var(--p), var(--o)));
+    width: calc((100% - var(--tw)) * (max(var(--p), var(--o)) - min(var(--p), var(--o))));
+    background: var(--mp-ink);
+}
+
+.mp-slider-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.mp-slider-ticks i {
+    position: absolute;
+    top: calc(50% + var(--trk) / 2 + 3px);
+    left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--t));
+    width: 1px;
+    height: 5px;
+    background: var(--mp-muted);
+}
+
+.mp-slider-ticks i.is-zero {
+    top: calc(50% - 7px);
+    height: 14px;
+    background: var(--mp-ink);
+    opacity: 0.55;
+}
+
+.mp-slider-under {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 3px);
+    display: flex;
+    justify-content: space-between;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.mp-slider-under b {
+    position: absolute;
+    left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--t));
+    transform: translateX(-50%);
+    font-weight: 400;
+}
+
+.mp-slider-bubble {
+    position: absolute;
+    bottom: calc(100% - 2px);
+    left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--p));
+    z-index: 3;
+    display: none;
+    padding: 0.4em 0.55em;
+    transform: translateX(-50%);
+    background: var(--mp-ink);
+    color: var(--mp-surface);
+    font: 400 0.88em/1 var(--mp-font-plot);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.mp-slider[data-touch] .mp-slider-track.is-drag .mp-slider-bubble { display: block; }
+
+.mp-slider-input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+/* the bar turns red on focus: it is the focus mark (#97) */
+.mp-slider-input:focus-visible { outline: none; }
+.mp-slider-input::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.mp-slider-input::-moz-range-track { background: transparent; }
+
+.mp-slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: var(--tw);
+    height: var(--th);
+    margin-top: calc((var(--mp-control) - var(--th)) / 2);
+    border: 0;
+    border-radius: 0;
+    background: var(--mp-ink);
+    box-shadow: 0 0 0 2px var(--mp-surface);
+    cursor: grab;
+}
+
+.mp-slider-input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--tw);
+    height: var(--th);
+    border: 0;
+    border-radius: 0;
+    background: var(--mp-ink);
+    box-shadow: 0 0 0 2px var(--mp-surface);
+    cursor: grab;
+}
+
+.mp-slider-input:active::-webkit-slider-thumb { cursor: grabbing; transform: scaleY(1.15); }
+.mp-slider-input:active::-moz-range-thumb { cursor: grabbing; transform: scaleY(1.15); }
+.mp-slider-input:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); }
+.mp-slider-input:focus-visible::-moz-range-thumb { background: var(--mp-focus); }

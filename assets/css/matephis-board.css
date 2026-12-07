@@ -535,21 +535,9 @@ body.board-body {
 .board-quick-dot-fill {
     width: calc(var(--bu) * 0.42);
     height: calc(var(--bu) * 0.42);
-    border-radius: 50%;
-    background: var(--swatch-color, var(--title));
-    display: block;
 }
 
-/* The current colour: one 2 px ink frame on the button, where focus draws its line, so focus
-   turns the frame red instead of adding a second line (#97) */
-.board-quick-dot.active {
-    outline: 2px solid var(--mp-ink);
-    outline-offset: -1px;
-}
-
-.board-quick-dot.active:focus-visible {
-    outline-color: var(--mp-focus);
-}
+/* Square fill and the current colour's 2 px ink frame: mp-swatch in matephis-ui.css (#99) */
 
 .board-size-dot {
     width: calc(var(--bu) * var(--d, 0.1));
@@ -731,18 +719,12 @@ body.board-body {
     border-color: var(--title);
 }
 
-/* Colours mark the current one with the same ink frame as the rail's colour dots,
-   not the filled background tools use. */
+/* Colours mark the current one with the same ink frame as the rail's colour dots
+   (mp-swatch, matephis-ui.css), not the filled background tools use. */
 .board-quick-item[data-color-id].active {
     background: transparent;
     border-color: transparent;
     color: var(--text);
-    outline: 2px solid var(--mp-ink);
-    outline-offset: -1px;
-}
-
-.board-quick-item[data-color-id].active:focus-visible {
-    outline-color: var(--mp-focus);
 }
 
 @media (hover: hover) {
@@ -902,12 +884,7 @@ body.board-body {
     min-height: max(2em, calc(var(--bu) * 0.8));
 }
 
-.board-opt-row input[type="checkbox"] {
-    width: 1.25em;
-    height: 1.25em;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
+/* The checkbox is drawn as mp-switch (matephis-ui.css, #99) */
 
 .board-opt-slider {
     display: flex;
@@ -921,11 +898,6 @@ body.board-body {
 
 .board-opt-slider[hidden] {
     display: none;
-}
-
-.board-opt-slider input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
 }
 
 .board-options-actions {
@@ -1518,12 +1490,7 @@ body.board-body {
     color: var(--text);
 }
 
-.board-inline-check input[type="checkbox"] {
-    width: 1.2em;
-    height: 1.2em;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
+/* The checkbox is drawn as mp-checkbox (matephis-ui.css, #99) */
 
 .board-action-full {
     grid-column: 1 / -1;

@@ -155,9 +155,20 @@ export class SliderManager {
     static initValues(defs, params, evalFn) {
         for (const key in defs) params[key] = 0;
         for (const key in defs) {
-            const v = defs[key].val !== undefined ? defs[key].val : defs[key].value;
-            const r = v === undefined ? 0 : evalFn(v, `param ${key}`);
-            params[key] = typeof r === 'number' && !isNaN(r) ? r * paramScale(defs[key]) : 0;
+            const d = defs[key];
+            const v = d.val !== undefined ? d.val : d.value;
+            let r = v === undefined ? 0 : evalFn(v, `param ${key}`);
+            if (typeof r !== 'number' || isNaN(r)) r = 0;
+            // A start value outside the slider's bounds goes to the nearer end, as the thumb
+            // shows it (#32). Same bounds as the slider (default -10..10); params defined before
+            // this one are known, so expression bounds work. Kept off the step grid on purpose:
+            // "val": "pi" stays π until the slider moves.
+            if (d.slider !== false) {
+                const num = (b, dflt) => { const x = b === undefined ? dflt : evalFn(b, `param ${key} bound`); return typeof x === 'number' ? x : NaN; };
+                const lo = num(d.min, -10), hi = num(d.max, 10);
+                if (lo <= hi) r = Math.min(hi, Math.max(lo, r));
+            }
+            params[key] = r * paramScale(d);
         }
     }
 
