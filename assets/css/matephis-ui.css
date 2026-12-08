@@ -528,8 +528,8 @@
     cursor: default;
 }
 
-/* --- mp-swatch (board-quick-dot): a square of colour; the current one gets a 2 px ink
-   frame on the button, where focus draws its line, so focus turns it red (#97) ----------- */
+/* --- mp-swatch (board-quick-dot): a square of colour; the current one gets a square 2 px
+   ink frame with an even gap, and focus turns that frame red (#97, #116) ------------------ */
 
 .mp-swatch-fill,
 .board-quick-dot-fill {
@@ -538,19 +538,30 @@
     background: var(--swatch-color, var(--mp-ink));
 }
 
-.mp-swatch[aria-pressed="true"],
-.mp-swatch.active,
-.board-quick-dot.active,
-.board-quick-item[data-color-id].active {
+/* The frame goes around the square of colour, not the button: buttons are taller than wide
+   in the bar and the pen tray, so a frame on the button was a rectangle (#116). On the fill
+   it is a square with the same gap on all four sides, whatever the button's shape and at
+   every interface size. Keyboard focus draws the same square in red, in place of the
+   button's own focus line, so there is never a second line. */
+.mp-swatch[aria-pressed="true"] .mp-swatch-fill,
+.mp-swatch.active .mp-swatch-fill,
+.board-quick-dot.active .board-quick-dot-fill,
+.board-quick-item[data-color-id].active .board-quick-dot-fill {
     outline: 2px solid var(--mp-ink);
-    outline-offset: -1px;
+    outline-offset: calc(var(--mp-control) * 0.1);
 }
 
-.mp-swatch[aria-pressed="true"]:focus-visible,
-.mp-swatch.active:focus-visible,
-.board-quick-dot.active:focus-visible,
-.board-quick-item[data-color-id].active:focus-visible {
-    outline-color: var(--mp-focus);
+.mp-swatch:focus-visible,
+.board-quick-dot:focus-visible,
+.board-quick-item[data-color-id]:focus-visible {
+    outline: none;
+}
+
+.mp-swatch:focus-visible .mp-swatch-fill,
+.board-quick-dot:focus-visible .board-quick-dot-fill,
+.board-quick-item[data-color-id]:focus-visible .board-quick-dot-fill {
+    outline: 2px solid var(--mp-focus);
+    outline-offset: calc(var(--mp-control) * 0.1);
 }
 
 /* --- mp-tooltip (assets/js/matephis-ui/tooltip.js): names a control; inverted ink -------- */
