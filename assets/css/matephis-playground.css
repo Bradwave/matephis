@@ -11,18 +11,11 @@
   font-size: var(--scale-sm);
 }
 
-.playground-bar select,
-.playground-bar button {
-  font: inherit;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  padding: 0.2rem 0.5rem;
-  cursor: pointer;
-}
-
-.playground-bar button:hover {
-  border-color: var(--accent);
+/* The dropdowns are mp-select and the copy button mp-btn (matephis-ui.css, #100) */
+.playground-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
 }
 
 .playground-status {
