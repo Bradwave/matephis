@@ -15,7 +15,7 @@ It renders today's controls with their real classes and CSS, in both themes (sit
 as the baseline for before/after captures (docs/ui-audit/tools/cdp.mjs). As the mp-*
 components land (#96–#100), each gets a section here in the PR of its first use.
 No engine or board script runs on this page; the one module at the end mounts the
-mp-slider demos and the mp-tooltip (#99).
+mp-slider demos, the mp-tooltip (#99) and the mp-select dropdowns (#100).
 {%- endcomment -%}
 
 {%- capture pen -%}<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Z"/></svg>{%- endcapture -%}
@@ -25,7 +25,7 @@ mp-slider demos and the mp-tooltip (#99).
 <link href="{{ site.baseurl }}/assets/css/matephis-sets.css?v={{ site.data.engines.sets.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.1" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.2" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.28" rel="stylesheet" />
 
 <style>
@@ -44,6 +44,7 @@ mp-slider demos and the mp-tooltip (#99).
   .uispec .board-root { position: static; inset: auto; width: auto; height: auto; overflow: visible; display: block; background: none; }
   .uispec .board-root.is-xl { --bu-n: 88; --bu-k: 1.05; }
   .uispec .board-popover { position: static; display: block; max-width: 340px; }
+  .uispec .uispec-inline { display: inline-flex; align-items: center; gap: .45em; font-size: .933rem; }
 </style>
 
 <div class="uispec">
@@ -121,13 +122,16 @@ mp-slider demos and the mp-tooltip (#99).
   <div class="cell"><input type="checkbox" class="mp-checkbox" checked aria-label="Scelto" /><div class="cap">mp-checkbox on</div></div>
 </div>
 
-<h2>One of many <small>→ mp-seg, mp-tabs, mp-select</small></h2>
+<h2>One of many <small>→ mp-seg, mp-tabs; mp-select</small></h2>
+<p class="why">Segments for 2–4 options; mp-select for 5 or more, or long labels. mp-select replaces the system popup: a square list that floats (D1), the chosen option in inverted ink (D2), the focus kept on the control (one red line). Keys: ↓ ↑ Home End PageUp PageDown, type a letter, Enter or Space to choose, Esc to close. A tap chooses, a finger scrolls the list, a tap outside closes it. Near the bottom edge the list opens upwards. The native select stays underneath for forms and for code that reads <code>.value</code>.</p>
 <div class="row">
   <div class="cell"><div class="board-root"><div class="board-seg-row"><button type="button" class="board-seg-btn active">±5</button><button type="button" class="board-seg-btn">±10</button></div></div><div class="cap">board segmented</div></div>
   <div class="cell"><div class="board-root"><div class="board-bg-seg" style="width:300px"><button type="button" class="board-bg-btn active">Vuoto</button><button type="button" class="board-bg-btn">Quadretti</button><button type="button" class="board-bg-btn">Puntini</button></div></div><div class="cap">board page background</div></div>
   <div class="cell"><div class="board-root"><div class="board-tab-row"><button type="button" class="board-tab-btn active">Funzioni</button><button type="button" class="board-tab-btn">Fisica</button></div></div><div class="cap">board tabs</div></div>
   <div class="cell"><div class="matephis-physics-tablist" role="tablist"><button type="button" class="matephis-physics-tab" role="tab" aria-selected="true">s(t)</button><button type="button" class="matephis-physics-tab" role="tab" aria-selected="false">v(t)</button></div><div class="cap">physics graph tabs</div></div>
-  <div class="cell"><div class="playground-bar"><label>Motore <select><option>physics</option><option>plot</option><option>sets</option></select></label></div><div class="cap">playground select (native)</div></div>
+  <div class="cell"><label class="uispec-inline">Motore <select class="mp-select"><option value="physics">physics</option><option value="sets">sets (insiemi)</option><option value="matephis" selected>matephis (grafici)</option></select></label><div class="cap">playground select</div></div>
+  <div class="cell"><select class="mp-select" aria-label="Esempio"><option value="">—</option><option>Parabola con parametro</option><option>Funzione a tratti</option><option>Asintoti obliqui</option><option disabled>Derivata come pendenza (presto)</option><option>Integrale come area</option><option>Seno e coseno</option><option>Esponenziale e logaritmo</option><option>Retta tangente in un punto</option></select><div class="cap">long labels, one disabled</div></div>
+  <div class="cell"><select class="mp-select" aria-label="Disattivato" disabled><option>physics</option></select><div class="cap">disabled</div></div>
 </div>
 
 <h2>Numbers <small>mp-slider; → mp-stepper, mp-field</small></h2>
@@ -203,6 +207,7 @@ mp-slider demos and the mp-tooltip (#99).
 <script type="module">
   import { createSlider } from '{{ site.baseurl }}/assets/js/matephis-ui/slider.js?v={{ site.data.engines.ui.js }}';
   import { installTooltips } from '{{ site.baseurl }}/assets/js/matephis-ui/tooltip.js?v={{ site.data.engines.ui.js }}';
+  import { upgradeSelects } from '{{ site.baseurl }}/assets/js/matephis-ui/select.js?v={{ site.data.engines.ui.js }}';
   const demos = {
     palm: [{ label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: 42, unit: 'px' }, { touch: true }],
     a: [{ label: 'a', min: -2, max: 2, step: 0.1, value: 1.2 }],
@@ -216,4 +221,5 @@ mp-slider demos and the mp-tooltip (#99).
     host.append(createSlider(spec, opts).el);
   }
   installTooltips(document.querySelector('.uispec'));
+  upgradeSelects(document.querySelector('.uispec'));
 </script>

@@ -22,6 +22,7 @@
  *   mp-swatch (+ mp-swatch-fill)    a square of colour; the current one framed in ink
  *   mp-tooltip                      names a control (assets/js/matephis-ui/tooltip.js)
  *   mp-slider                       the "Righello" slider (assets/js/matephis-ui/slider.js)
+ *   mp-select                       a dropdown in place of the system popup (assets/js/matephis-ui/select.js)
  */
 
 /* --- mp-icon-btn, mp-toggle (board-tool-btn and its siblings) ------------------------ */
@@ -872,3 +873,168 @@ input.mp-slider-num.is-out { color: var(--mp-danger); }
 .mp-slider-input:active::-moz-range-thumb { cursor: grabbing; transform: scaleY(1.15); }
 .mp-slider-input:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); }
 .mp-slider-input:focus-visible::-moz-range-thumb { background: var(--mp-focus); }
+
+/* --- mp-select (assets/js/matephis-ui/select.js, #100): the system popup cannot be styled, so
+   select.js draws the list; the native <select> stays hidden underneath as the value holder.
+   Closed it is an outlined control like a field; the open list floats (D1), square, and the
+   chosen option is inverted ink (D2). Focus stays on the button: one red line (#97). ------ */
+
+.mp-select-field {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+    max-width: 100%;
+}
+
+select.mp-select-native {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(50%);
+}
+
+.mp-select-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    max-width: 100%;
+    min-height: max(2.3em, calc(var(--mp-control) * 0.8));
+    padding: 0.3em 0.6em 0.3em 0.65em;
+    background: var(--mp-surface);
+    border: 1px solid var(--mp-line);
+    border-radius: 0;
+    color: var(--mp-text);
+    font-family: var(--mp-font);
+    font-size: 0.96em;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The chevron: a square-cornered stroke, turned over while the list is open */
+.mp-select-btn::after {
+    content: "";
+    flex: none;
+    width: 0.42em;
+    height: 0.42em;
+    margin: 0 0.1em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+}
+
+.mp-select-btn[aria-expanded="true"]::after {
+    transform: translateY(25%) rotate(225deg);
+}
+
+/* As wide as the longest option (all of them stacked, unseen), like the native select */
+.mp-select-value {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.mp-select-value > *,
+.mp-select-sizer > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mp-select-sizer {
+    display: grid;
+    visibility: hidden;
+}
+
+@media (hover: hover) {
+.mp-select-btn:hover:not(:disabled) {
+    border-color: var(--mp-ink);
+    color: var(--mp-ink);
+}
+}
+
+.mp-select-btn[aria-expanded="true"] {
+    border-color: var(--mp-ink);
+    color: var(--mp-ink);
+}
+
+.mp-select-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.mp-select-list {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: var(--mp-z-popover);
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--mp-surface);
+    border: 1px solid var(--mp-line);
+    /* the floating shadow (D1), as on mp-popover */
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
+    font-family: var(--mp-font);
+    font-size: 0.96em;
+    line-height: 1.25;
+}
+
+[data-theme="dark"] .mp-select-list {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
+}
+
+.mp-select-list[hidden] {
+    display: none;
+}
+
+.mp-select-option {
+    display: flex;
+    align-items: center;
+    min-height: max(2.3em, calc(var(--mp-control) * 0.8));
+    padding: 0.3em 0.9em 0.3em 0.65em;
+    color: var(--mp-text);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* A finger needs the full control height */
+@media (any-pointer: coarse) {
+.mp-select-option {
+    min-height: max(2.3em, var(--mp-control));
+}
+}
+
+/* The option the keys (or the mouse) are on; declared before the chosen one, which wins */
+.mp-select-option.is-active {
+    background: var(--mp-surface-2);
+    color: var(--mp-ink);
+}
+
+.mp-select-option[aria-selected="true"] {
+    background: var(--mp-ink);
+    color: var(--mp-surface);
+}
+
+.mp-select-option[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.mp-select-group {
+    padding: 0.6em 0.65em 0.2em;
+    color: var(--mp-muted);
+    font-size: 0.85em;
+}

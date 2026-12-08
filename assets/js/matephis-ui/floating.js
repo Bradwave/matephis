@@ -1,6 +1,6 @@
 /**
  * Anchored placement for trays and popovers (mp-popover, mp-sheet; shared UI, #98).
- * Bundled by the board today; the select dropdown (#100) uses it too.
+ * Bundled by the board; placeDropdown() places the mp-select list (#100).
  *
  * Every tray / popover opens next to the control that opened it (never at a
  * fixed screen position), is clamped inside the viewport and gets a max size
@@ -62,4 +62,36 @@ export function placeFloating(el, anchorEl, side = 'top', edgeEl = anchorEl) {
     const y = Math.max(MARGIN, edge.top - GAP - r.height);
     el.style.left = `${Math.round(x)}px`;
     el.style.top = `${Math.round(y)}px`;
+}
+
+/**
+ * A dropdown list under its control (mp-select, #100): left-aligned with it and at least as
+ * wide. It opens downwards, and flips above the control when the list does not fit below
+ * and there is more room above (a control near the bottom edge). It is clamped inside the
+ * viewport and gets a max height, so a long list scrolls. Returns 'below' or 'above'.
+ */
+const DROP_GAP = 4;
+export function placeDropdown(el, anchorEl) {
+    if (!el || el.hidden || !anchorEl) return null;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const a = anchorEl.getBoundingClientRect();
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.maxHeight = '';
+    el.style.minWidth = `${Math.round(a.width)}px`;
+    el.style.maxWidth = `${vw - MARGIN * 2}px`;
+    const r = el.getBoundingClientRect();
+    const below = vh - a.bottom - DROP_GAP - MARGIN;
+    const above = a.top - DROP_GAP - MARGIN;
+    const side = r.height <= below || below >= above ? 'below' : 'above';
+    const room = Math.max(0, side === 'below' ? below : above);
+    const h = Math.min(r.height, room);
+    el.style.maxHeight = `${Math.floor(room)}px`;
+    const x = clamp(a.left, MARGIN, Math.max(MARGIN, vw - r.width - MARGIN));
+    const y = side === 'below' ? a.bottom + DROP_GAP : a.top - DROP_GAP - h;
+    el.style.left = `${Math.round(x)}px`;
+    el.style.top = `${Math.round(y)}px`;
+    el.dataset.side = side;
+    return side;
 }
