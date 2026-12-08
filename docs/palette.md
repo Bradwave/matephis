@@ -65,10 +65,11 @@ Colour comes in three layers. A palette change touches only layer 1.
 - **Board pens are the site colours, with no extra saturation.**
   - Always visible: ink, red, lake, pine and sunrise.
   - In the tray: lavender, deep red and grey.
-  - Highlighters are decided in the board PR (#104).
+  - Pen ids are saved in boards, so an id always keeps its colour role (blue stays blue, even when the blue itself changes). The retired pens 6–8 (teal, ochre, magenta) still draw in old boards, as deep pine, deep sunrise and deep lavender. Deep red is a new id, 10.
+  - **Highlighters all come from the palette** (decided 2026-12-08). In light mode they use the `-soft` step; in dark mode they use the base colour, because `-soft` is darker there. Peach (sunrise) replaces yellow; the others are lake, pine and red.
+  - The board background, widget cards, the pinned strip and the SVG/PDF exports use the palette greys. The laser is the bright red in both themes.
 
 ## Not decided here
 
 - Momentum is deep lake. If velocity and momentum are hard to tell apart in dark mode, lavender is the alternative.
-- Highlighter colours (#104).
-- Removing the hard-coded `#121212` from the board is part of #104. That covers the canvas fill, exports, the pinned strip and widget pictures.
+- The plot editor's swatches on the board follow the plot engine's palette, so they change with P-data (#103).

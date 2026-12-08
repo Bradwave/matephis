@@ -248,44 +248,119 @@ export const DATA = {
     },
     "boardPens": [
         {
+            "id": 0,
             "name": "Inchiostro",
             "color": "grey-title",
             "quick": true
         },
         {
+            "id": 1,
             "name": "Rosso",
             "color": "red",
             "quick": true
         },
         {
+            "id": 2,
             "name": "Blu",
             "color": "lake",
             "quick": true
         },
         {
+            "id": 3,
             "name": "Verde",
             "color": "pine",
             "quick": true
         },
         {
+            "id": 4,
             "name": "Arancione",
             "color": "sunrise",
             "quick": true
         },
         {
+            "id": 5,
             "name": "Viola",
             "color": "lavender",
             "quick": false
         },
         {
+            "id": 10,
             "name": "Rosso scuro",
             "color": "red-deep",
             "quick": false
         },
         {
+            "id": 9,
             "name": "Grigio",
             "color": "grey-muted",
             "quick": false
+        }
+    ],
+    "boardPensLegacy": [
+        {
+            "id": 6,
+            "name": "Ottanio",
+            "color": "pine-deep"
+        },
+        {
+            "id": 7,
+            "name": "Ocra",
+            "color": "sunrise-deep"
+        },
+        {
+            "id": 8,
+            "name": "Magenta",
+            "color": "lavender-deep"
+        }
+    ],
+    "boardHighlighters": [
+        {
+            "id": "h0",
+            "name": "Pesca",
+            "light": [
+                "sunrise-soft",
+                0.44
+            ],
+            "dark": [
+                "sunrise",
+                0.28
+            ]
+        },
+        {
+            "id": "h1",
+            "name": "Azzurro",
+            "light": [
+                "lake-soft",
+                0.3
+            ],
+            "dark": [
+                "lake",
+                0.3
+            ]
+        },
+        {
+            "id": "h2",
+            "name": "Verde",
+            "light": [
+                "pine-soft",
+                0.44
+            ],
+            "dark": [
+                "pine",
+                0.28
+            ]
+        },
+        {
+            "id": "h3",
+            "name": "Rosa",
+            "light": [
+                "red-soft",
+                0.3
+            ],
+            "dark": [
+                "red",
+                0.28
+            ]
         }
     ]
 };

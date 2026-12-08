@@ -15,6 +15,10 @@ import {
     worldToScreen,
 } from './geometry.js';
 import { drawStroke, drawStrokeSmoothProgress } from './stroke.js';
+import { paletteHex, withAlpha } from './palette.js';
+
+/** The laser is the bright red in both themes, so it reads on any page. */
+const LASER_RED = paletteHex('red', 'dark');
 
 const LASER_LIFETIME_MS = 1250;
 
@@ -225,7 +229,7 @@ export function drawPageBackground(ctx, cam, viewBox, background = 'blank', them
  * dashed when unpaired), in screen space for camera `cam`.
  */
 function drawConnectorShapes(ctx, shapes, cam, width, height, theme) {
-    const bg = theme === 'dark' ? '#121212' : '#ffffff';
+    const bg = paletteHex('grey-bg', theme);
     ctx.save();
     ctx.font = '700 13px "Space Mono", monospace';
     ctx.textAlign = 'center';
@@ -272,7 +276,7 @@ export function renderPageToContext(
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.fillStyle = theme === 'dark' ? '#121212' : '#ffffff';
+    ctx.fillStyle = paletteHex('grey-bg', theme);
     ctx.fillRect(0, 0, width, height);
 
     const viewBox = {
@@ -458,7 +462,7 @@ export class InkSurface {
     }
 
     _getBgColor() {
-        return this.theme === 'dark' ? '#121212' : '#ffffff';
+        return paletteHex('grey-bg', this.theme);
     }
 
     _renderBackground(cam = this.scene.camera) {
@@ -949,13 +953,13 @@ export class InkSurface {
         const vhWorld = this.height / savedCam.scale;
         const tl = worldToScreen(savedCam.x, savedCam.y, overviewCam);
         const br = worldToScreen(savedCam.x + vwWorld, savedCam.y + vhWorld, overviewCam);
-        const accent = this.theme === 'dark' ? '#ff523d' : '#B01A00';
+        const accent = paletteHex('red', this.theme);
 
         ctx.save();
         ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-        ctx.fillStyle = this.theme === 'dark' ? 'rgba(255, 82, 61, 0.08)' : 'rgba(176, 26, 0, 0.06)';
+        ctx.fillStyle = withAlpha(accent, this.theme === 'dark' ? 0.08 : 0.06);
         ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
         ctx.restore();
     }
@@ -1056,10 +1060,10 @@ export class InkSurface {
         const y = Math.round(cy - h * 0.5);
 
         if (ind.snapped) {
-            ctx.fillStyle = isDark ? '#ffffff' : '#111111';
+            ctx.fillStyle = paletteHex('grey-title', this.theme);
             ctx.strokeStyle = ctx.fillStyle;
         } else {
-            ctx.fillStyle = isDark ? 'rgba(24, 24, 24, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+            ctx.fillStyle = withAlpha(paletteHex(isDark ? 'grey-bg2' : 'grey-bg', this.theme), isDark ? 0.92 : 0.94);
             ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.28)' : 'rgba(0, 0, 0, 0.24)';
         }
         ctx.lineWidth = 1;
@@ -1067,8 +1071,8 @@ export class InkSurface {
         ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
         ctx.fillStyle = ind.snapped
-            ? (isDark ? '#121212' : '#ffffff')
-            : (isDark ? '#f5f5f5' : '#111111');
+            ? paletteHex('grey-bg', this.theme)
+            : paletteHex('grey-title', this.theme);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, x + w * 0.5, y + h * 0.5 + 0.5);
@@ -1077,8 +1081,8 @@ export class InkSurface {
 
     _drawLassoOverlay(ctx, cam, state) {
         const isDark = this.theme === 'dark';
-        const accent = isDark ? '#ff523d' : '#B01A00';
-        const fillTint = isDark ? 'rgba(255, 82, 61, 0.09)' : 'rgba(176, 26, 0, 0.06)';
+        const accent = paletteHex('red', this.theme);
+        const fillTint = withAlpha(accent, isDark ? 0.09 : 0.06);
 
         if (state.marquee) {
             const m = state.marquee;
@@ -1175,7 +1179,7 @@ export class InkSurface {
             const s1 = worldToScreen(p1.x, p1.y, cam);
 
             // Outer glow
-            ctx.strokeStyle = `rgba(239, 68, 68, ${(alpha * 0.35).toFixed(3)})`;
+            ctx.strokeStyle = withAlpha(LASER_RED, (alpha * 0.35).toFixed(3));
             ctx.lineWidth = 10 * alpha + 2;
             ctx.beginPath();
             ctx.moveTo(s0.x, s0.y);
@@ -1183,7 +1187,7 @@ export class InkSurface {
             ctx.stroke();
 
             // Bright core
-            ctx.strokeStyle = `rgba(255, 82, 61, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = withAlpha(LASER_RED, alpha.toFixed(3));
             ctx.lineWidth = 3.5 * alpha + 1;
             ctx.beginPath();
             ctx.moveTo(s0.x, s0.y);
@@ -1200,7 +1204,7 @@ export class InkSurface {
         ctx.fillStyle = `rgba(255, 255, 255, ${headAlpha.toFixed(3)})`;
         ctx.fill();
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = `rgba(239, 68, 68, ${headAlpha.toFixed(3)})`;
+        ctx.strokeStyle = withAlpha(LASER_RED, headAlpha.toFixed(3));
         ctx.stroke();
 
         ctx.restore();

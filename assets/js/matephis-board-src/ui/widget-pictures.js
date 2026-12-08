@@ -13,6 +13,7 @@ import { cloneStyledWidgetSVG } from '../export/svg-export.js';
 import { renderDomPicture } from './dom-picture.js';
 import { exerciseSteps, revealLevel, revealSteps } from './exercise-steps.js';
 import { sanitizeHtmlToFragment } from '../model/sanitize-html.js';
+import { paletteHex } from '../ink/palette.js';
 
 const PICTURE_SCALE = 1.5;        // bitmap pixels per layout pixel (memory: ~3 MB per large widget)
 const MAX_SIDE_PX = 2400;
@@ -246,10 +247,10 @@ export class WidgetPictureCache {
     }
 
     _paintCard(ctx, w, h) {
-        const dark = this.getTheme() === 'dark';
-        ctx.fillStyle = dark ? '#121212' : '#ffffff';
+        const theme = this.getTheme();
+        ctx.fillStyle = paletteHex('grey-bg', theme);
         ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = dark ? '#3f3f46' : '#d4d4d8';
+        ctx.strokeStyle = paletteHex('grey-rule', theme);
         ctx.lineWidth = 1;
         ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
     }
@@ -333,8 +334,7 @@ export class WidgetPictureCache {
         const layoutH = Math.max(60, widget.h * OVERLAY_PX_PER_MM);
         const { canvas, ctx } = this._newCanvas(layoutW, layoutH);
         this._paintCard(ctx, layoutW, layoutH);
-        const dark = this.getTheme() === 'dark';
-        ctx.fillStyle = dark ? '#a1a1aa' : '#71717a';
+        ctx.fillStyle = paletteHex('grey-muted', this.getTheme());
         ctx.font = '11.5px "Space Mono", monospace';
         ctx.fillText([data.noteTitle || 'Esercizio', data.section, data.label].filter(Boolean).join(' · '), 10, 20);
         // A detached element still loads images (and runs their onerror): sanitise first.
@@ -342,7 +342,7 @@ export class WidgetPictureCache {
         const safe = data.html ? sanitizeHtmlToFragment(data.html) : null;
         if (safe) tmp.appendChild(safe);
         for (const sol of tmp.querySelectorAll('.solution-text, .hint-text, details')) sol.remove();
-        ctx.fillStyle = dark ? '#e4e4e7' : '#27272a';
+        ctx.fillStyle = paletteHex('grey-text', this.getTheme());
         ctx.font = '14.5px "Noto Sans", sans-serif';
         const lines = wrapLines(ctx, tmp.textContent || '', layoutW - 20);
         let y = 44;
