@@ -14,7 +14,7 @@
 
 import { MAX_SCALE, MIN_SCALE, clamp, median, screenToWorld } from '../ink/geometry.js';
 import { renderPageToContext, GESTURE_DIM, PIXEL_BLOCK_PX, snapReleaseDelay } from '../ink/surface.js';
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 
 // Pan/zoom in the strip moves a picture of it, like the board (setting `fastPan`).
 const STRIP_SNAP_MARGIN = 0.15;
@@ -59,21 +59,21 @@ export class PinnedStrip {
             <canvas class="board-pinned-canvas"></canvas>
             <div class="board-pinned-bar">
                 <button type="button" class="board-icon-btn board-pinned-prev" title="Mostra pagina precedente nel riferimento">
-                    ${BoardIcons.chevronLeft}
+                    ${icon('chevron-left')}
                 </button>
                 <span class="board-pinned-badge">Pag. 1</span>
                 <button type="button" class="board-icon-btn board-pinned-next" title="Mostra pagina successiva nel riferimento">
-                    ${BoardIcons.chevronRight}
+                    ${icon('chevron-right')}
                 </button>
                 <span class="board-pinned-sep"></span>
                 <button type="button" class="board-icon-btn board-pinned-jump" title="Vai a questa zona nella lavagna principale">
-                    ${BoardIcons.jump}
+                    ${icon('jump')}
                 </button>
                 <button type="button" class="board-icon-btn board-pinned-refresh" title="Aggiorna riferimento con vista attuale">
-                    ${BoardIcons.refresh}
+                    ${icon('refresh')}
                 </button>
                 <button type="button" class="board-icon-btn board-pinned-close" title="Chiudi riferimento">
-                    ${BoardIcons.close}
+                    ${icon('close')}
                 </button>
             </div>
             <div class="board-pinned-resizer" title="Trascina per ridimensionare">

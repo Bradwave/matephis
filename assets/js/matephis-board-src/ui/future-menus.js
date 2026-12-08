@@ -6,7 +6,7 @@
  * - Cloud Session & QR Sync (Phase 4 stub)
  */
 
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { exerciseSteps, revealSteps } from './exercise-steps.js';
 import { sanitizeHtmlToFragment } from '../model/sanitize-html.js';
 import {
@@ -258,12 +258,12 @@ export class FutureMenus {
             </div>
             <div class="board-popover-footer">
                 <button type="button" class="board-action-btn" data-plot-json-toggle title="Configurazione JSON (avanzata)">
-                    ${BoardIcons.code}<span>JSON</span>
+                    ${icon('code')}<span>JSON</span>
                 </button>
                 <span class="board-footer-spacer"></span>
                 <button type="button" class="board-action-btn" data-plot-cancel>Annulla</button>
                 <button type="button" class="board-action-btn board-action-primary" data-plot-submit>
-                    ${BoardIcons.axes}<span>Inserisci</span>
+                    ${icon('axes')}<span>Inserisci</span>
                 </button>
             </div>
         `;
@@ -316,7 +316,7 @@ export class FutureMenus {
             const dec = document.createElement('button');
             dec.type = 'button';
             dec.className = 'board-stepper-btn';
-            dec.innerHTML = BoardIcons.remove;
+            dec.innerHTML = icon('remove');
             dec.setAttribute('aria-label', `${label}: diminuisci`);
             dec.addEventListener('click', onDec);
             const val = document.createElement('span');
@@ -325,7 +325,7 @@ export class FutureMenus {
             const inc = document.createElement('button');
             inc.type = 'button';
             inc.className = 'board-stepper-btn';
-            inc.innerHTML = BoardIcons.add;
+            inc.innerHTML = icon('add');
             inc.setAttribute('aria-label', `${label}: aumenta`);
             inc.addEventListener('click', onInc);
             row.append(lab, dec, val, inc);
@@ -373,13 +373,13 @@ export class FutureMenus {
             const zOut = document.createElement('button');
             zOut.type = 'button';
             zOut.className = 'board-action-btn';
-            zOut.innerHTML = `${BoardIcons.remove}<span>Allarga</span>`;
+            zOut.innerHTML = `${icon('remove')}<span>Allarga</span>`;
             zOut.title = 'Finestra due volte più ampia';
             zOut.addEventListener('click', () => zoom(2));
             const zIn = document.createElement('button');
             zIn.type = 'button';
             zIn.className = 'board-action-btn';
-            zIn.innerHTML = `${BoardIcons.add}<span>Stringi</span>`;
+            zIn.innerHTML = `${icon('add')}<span>Stringi</span>`;
             zIn.title = 'Finestra due volte più stretta';
             zIn.addEventListener('click', () => zoom(0.5));
             zoomRow.append(zOut, zIn);
@@ -438,7 +438,7 @@ export class FutureMenus {
                 const rm = document.createElement('button');
                 rm.type = 'button';
                 rm.className = 'board-fn-remove';
-                rm.innerHTML = BoardIcons.close;
+                rm.innerHTML = icon('close');
                 rm.setAttribute('aria-label', 'Rimuovi funzione');
                 rm.addEventListener('click', () => {
                     st.fns.splice(idx, 1);
@@ -712,12 +712,12 @@ export class FutureMenus {
             <div class="board-popover-error" hidden></div>
             <div class="board-popover-footer">
                 <button type="button" class="board-action-btn" data-diag-json-toggle title="Configurazione JSON (avanzata)">
-                    ${BoardIcons.code}<span>JSON</span>
+                    ${icon('code')}<span>JSON</span>
                 </button>
                 <span class="board-footer-spacer"></span>
                 <button type="button" class="board-action-btn" data-diag-cancel>Annulla</button>
                 <button type="button" class="board-action-btn board-action-primary" data-diag-insert>
-                    ${BoardIcons.add}<span>Inserisci</span>
+                    ${icon('add')}<span>Inserisci</span>
                 </button>
             </div>
         `;
@@ -957,9 +957,9 @@ export class FutureMenus {
             </div>
             <div class="board-preview board-ex-preview" data-ex-preview>
                 <div class="board-ex-preview-head">
-                    <button type="button" class="board-stepper-btn" data-ex-prev aria-label="Esercizio precedente">${BoardIcons.chevronLeft}</button>
+                    <button type="button" class="board-stepper-btn" data-ex-prev aria-label="Esercizio precedente">${icon('chevron-left')}</button>
                     <div class="board-ex-preview-meta">Scegli un argomento</div>
-                    <button type="button" class="board-stepper-btn" data-ex-next aria-label="Esercizio successivo">${BoardIcons.chevronRight}</button>
+                    <button type="button" class="board-stepper-btn" data-ex-next aria-label="Esercizio successivo">${icon('chevron-right')}</button>
                 </div>
                 <div class="board-ex-preview-body"></div>
             </div>
@@ -971,7 +971,7 @@ export class FutureMenus {
                 <span class="board-footer-spacer"></span>
                 <button type="button" class="board-action-btn" data-ex-cancel>Annulla</button>
                 <button type="button" class="board-action-btn board-action-primary" data-ex-insert disabled>
-                    ${BoardIcons.add}<span>Inserisci</span>
+                    ${icon('add')}<span>Inserisci</span>
                 </button>
             </div>
         `;
@@ -1347,7 +1347,7 @@ export class FutureMenus {
                 <span class="board-cloud-status">Locale</span>
             </div>
             <div class="board-qr-box is-stub">
-                <div class="board-qr-icon">${BoardIcons.qr}</div>
+                <div class="board-qr-icon">${icon('qr')}</div>
                 <div class="board-qr-meta">
                     <strong>Associa da smartphone</strong>
                     <span>Scansiona il QR per autorizzare il salvataggio automatico su R2 (2h).</span>
@@ -1356,19 +1356,19 @@ export class FutureMenus {
             </div>
             <div class="board-options-actions">
                 <button type="button" class="board-action-btn board-action-primary is-stub">
-                    ${BoardIcons.cloud}<span>Avvia sessione</span>
+                    ${icon('cloud')}<span>Avvia sessione</span>
                 </button>
                 <button type="button" class="board-action-btn is-stub">
-                    ${BoardIcons.upload}<span>Carica passata</span>
+                    ${icon('upload')}<span>Carica passata</span>
                 </button>
                 <button type="button" class="board-action-btn is-stub">
-                    ${BoardIcons.jump}<span>Archivio PC</span>
+                    ${icon('jump')}<span>Archivio PC</span>
                 </button>
                 <button type="button" class="board-action-btn is-stub">
-                    ${BoardIcons.qr}<span>Condividi</span>
+                    ${icon('qr')}<span>Condividi</span>
                 </button>
                 <button type="button" class="board-action-btn is-danger is-stub board-action-full">
-                    ${BoardIcons.close}<span>Termina sessione</span>
+                    ${icon('close')}<span>Termina sessione</span>
                 </button>
             </div>
         `;

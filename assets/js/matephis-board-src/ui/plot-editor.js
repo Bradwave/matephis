@@ -3,7 +3,7 @@
  * function templates whose coefficients become sliders, and an on-screen math keypad.
  */
 
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 
 export const MAX_PLOT_FNS = 4;
 
@@ -276,7 +276,7 @@ export function buildFunctionEditor({ onChange, onSubmit, onCancel }) {
     const ok = document.createElement('button');
     ok.type = 'button';
     ok.className = 'board-action-btn board-action-primary';
-    ok.innerHTML = `${BoardIcons.add}<span>Conferma funzione</span>`;
+    ok.innerHTML = `${icon('add')}<span>Conferma funzione</span>`;
     ok.addEventListener('click', () => onSubmit(input.value));
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); ok.click(); }

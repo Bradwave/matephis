@@ -13,16 +13,9 @@
  */
 
 import { PEN_COLORS, resolveInkColor } from '../ink/palette.js';
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 
 const MARGIN = 8;
-
-const RAIL_ICON = (side) => {
-    // A bar on the target edge with an arrow pointing to it.
-    const bar = side === 'left' ? 'M4 4v16' : 'M20 4v16';
-    const arrow = side === 'left' ? 'M19 12H9M13 8l-4 4 4 4' : 'M5 12h10M11 8l4 4-4 4';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${bar}"/><path d="${arrow}"/></svg>`;
-};
 
 const STYLE_SVG = (id) => {
     const dash = id === 'dashed' ? 'stroke-dasharray="5 3.5"' : id === 'dotted' ? 'stroke-dasharray="0.5 4.5"' : '';
@@ -54,14 +47,14 @@ export class QuickMenu {
             this.colorBtns.push(btn);
             slots.push(btn);
         }
-        this.eraserBtn = this._makeBtn('Gomma', BoardIcons.eraser, () => {
+        this.eraserBtn = this._makeBtn('Gomma', icon('eraser'), () => {
             this.toolbar.selectTool('eraser');
             this.hide();
         });
-        this.undoBtn = this._makeBtn('Annulla', BoardIcons.undo, () => {
+        this.undoBtn = this._makeBtn('Annulla', icon('undo'), () => {
             if (this.onUndo) this.onUndo();
         });
-        this.sideBtn = this._makeBtn('Sposta qui la barra', RAIL_ICON('right'), () => {
+        this.sideBtn = this._makeBtn('Sposta qui la barra', icon('bar-move-right'), () => {
             this.toolbar.setSide(this.targetSide);
             this.hide();
         });
@@ -103,7 +96,7 @@ export class QuickMenu {
 
     open(x, y) {
         this.targetSide = x < window.innerWidth / 2 ? 'left' : 'right';
-        this.sideBtn.innerHTML = RAIL_ICON(this.targetSide);
+        this.sideBtn.innerHTML = icon(this.targetSide === 'left' ? 'bar-move-left' : 'bar-move-right');
         const label = this.targetSide === 'left' ? 'Sposta la barra a sinistra' : 'Sposta la barra a destra';
         this.sideBtn.title = label;
         this.sideBtn.setAttribute('aria-label', label);

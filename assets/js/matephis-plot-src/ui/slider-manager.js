@@ -16,7 +16,7 @@
  * a reserved width that only grows: if the text changed the track's width,
  * the thumb would move under the pointer and the value would flicker.
  */
-import { MatephisIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { typesetElements } from '../renderers/mathjax-bridge.js';
 
 /** An animation step is due this much before its time (frames arrive with a little jitter). */
@@ -326,7 +326,7 @@ export class SliderManager {
                 const playBtn = document.createElement("button");
                 playBtn.type = "button";
                 playBtn.className = "matephis-plot-play-btn";
-                playBtn.innerHTML = MatephisIcons.play;
+                playBtn.innerHTML = icon('play');
                 playBtn.setAttribute("aria-label", `Play ${key}`);
 
                 const anim = { playing: false, frame: null, dir: 1 };
@@ -334,7 +334,7 @@ export class SliderManager {
                     anim.playing = false;
                     if (anim.frame) cancelAnimationFrame(anim.frame);
                     anim.frame = null;
-                    playBtn.innerHTML = MatephisIcons.play;
+                    playBtn.innerHTML = icon('play');
                     playBtn.setAttribute("aria-label", `Play ${key}`);
                 };
                 anim.stop = stop;
@@ -343,7 +343,7 @@ export class SliderManager {
                 playBtn.addEventListener("click", () => {
                     if (anim.playing) { stop(); return; }
                     anim.playing = true;
-                    playBtn.innerHTML = MatephisIcons.pause;
+                    playBtn.innerHTML = icon('pause');
                     playBtn.setAttribute("aria-label", `Pause ${key}`);
 
                     const speed = p.speed !== undefined ? evalNum(p.speed, 'speed') : initStep;

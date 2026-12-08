@@ -61,7 +61,6 @@ ui/
   toolbar.js                  button factory
   slider-manager.js           parameter sliders + animation
   lightbox-bridge.js          fullscreen overlay (moves the live plot, no cloning)
-  icons.js, icons/*.svg       toolbar icons, inlined at build time
 ```
 
 Mixins are plain objects merged into `MatephisPlot.prototype`, so methods keep using `this`.
@@ -98,8 +97,10 @@ Pure modules (parser, samplers, coordinate system) have no DOM dependency and ar
 
 ## Adding an icon
 
-Drop a Material Symbols `.svg` (with `fill="currentColor"`) in `ui/icons/` and add one import
-line to `ui/icons.js`. esbuild's text loader inlines it into the bundle.
+Icons live in the shared registry, `assets/js/matephis-ui/icons/` (#105): drop the `.svg` there
+(drawn with `currentColor`), add its import line to `matephis-ui/icons.js` and use it by name,
+`icon('name')` or `createButton('name', …)`. esbuild's text loader inlines it into the bundle;
+physics and sets read the registry from this bundle (`shared.js`).
 
 ## Host API (Obsidian etc.)
 

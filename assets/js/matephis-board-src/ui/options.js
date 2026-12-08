@@ -3,7 +3,7 @@
  * 1x DPR fast mode, Perf/Input HUD, export/import .mboard.json / .svg / .pdf, clear board).
  */
 
-import { BoardIcons } from './icons.js';
+import { icon } from '../../matephis-ui/icons.js';
 import { extractBoardDataFromSVG } from '../export/svg-export.js';
 
 const OPTION_TOGGLES = [
@@ -179,26 +179,26 @@ export class OptionsMenu {
             </div>
             <div class="board-options-actions" role="tabpanel" data-tab-panel="file" hidden>
                 <button type="button" class="board-action-btn" data-action="export">
-                    ${BoardIcons.download}<span>Esporta JSON</span>
+                    ${icon('download')}<span>Esporta JSON</span>
                 </button>
                 <button type="button" class="board-action-btn" data-action="import" title="Importa .mboard.json o .svg">
-                    ${BoardIcons.upload}<span>Importa</span>
+                    ${icon('upload')}<span>Importa</span>
                 </button>
                 <button type="button" class="board-action-btn" data-action="export-svg" title="Esporta SVG con metadati modificabili">
-                    ${BoardIcons.download}<span>Esporta SVG</span>
+                    ${icon('download')}<span>Esporta SVG</span>
                 </button>
                 <button type="button" class="board-action-btn" data-action="export-pdf" title="Esporta PDF vettoriale">
-                    ${BoardIcons.download}<span>Esporta PDF</span>
+                    ${icon('download')}<span>Esporta PDF</span>
                 </button>
                 <button type="button" class="board-action-btn is-danger" data-action="clear">
-                    ${BoardIcons.delete}<span>Pulisci pagina</span>
+                    ${icon('delete')}<span>Pulisci pagina</span>
                 </button>
                 <button type="button" class="board-action-btn is-danger" data-action="delete-page">
-                    ${BoardIcons.close}<span>Elimina pagina</span>
+                    ${icon('close')}<span>Elimina pagina</span>
                 </button>
                 <div class="board-opt-reset-wrap">
                     <button type="button" class="board-action-btn is-danger is-reset-board" data-action="reset-board" title="Cancella tutte le pagine e ricomincia da una lavagna vuota (mantiene le opzioni)">
-                        ${BoardIcons.refresh}<span>Nuova lavagna</span>
+                        ${icon('refresh')}<span>Nuova lavagna</span>
                     </button>
                 </div>
             </div>
@@ -238,8 +238,8 @@ export class OptionsMenu {
         const sync = () => {
             const on = Boolean(current());
             btn.innerHTML = on
-                ? `${BoardIcons.fullscreenExit}<span>Esci da schermo intero</span>`
-                : `${BoardIcons.fullscreen}<span>Schermo intero</span>`;
+                ? `${icon('fullscreen-exit')}<span>Esci da schermo intero</span>`
+                : `${icon('fullscreen')}<span>Schermo intero</span>`;
             btn.classList.toggle('active', on);
             btn.setAttribute('aria-pressed', String(on));
         };
