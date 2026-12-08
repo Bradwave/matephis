@@ -965,7 +965,7 @@ export class FutureMenus {
             </div>
             <div class="board-popover-footer">
                 <label class="board-inline-check">
-                    <input type="checkbox" data-ex-hide-sol checked />
+                    <input type="checkbox" class="mp-checkbox" data-ex-hide-sol checked />
                     <span>Nascondi soluzione</span>
                 </label>
                 <span class="board-footer-spacer"></span>

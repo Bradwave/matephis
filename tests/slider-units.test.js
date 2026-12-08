@@ -63,3 +63,34 @@ describe('Valori degli slider', () => {
         }
     });
 });
+
+describe('Valore iniziale fuori intervallo (#32)', () => {
+    it('porta il valore iniziale dentro [min, max], come lo mostra il cursore', () => {
+        const { params } = initParams({
+            a: { min: 0, max: 5, val: 9 },
+            b: { min: -2, max: 2, val: -7 },
+            c: { val: 25 },                          // limiti predefiniti -10..10
+            d: { min: 0, max: 90, val: 120, unit: 'deg' },
+        });
+        expect(params.a).toBe(5);
+        expect(params.b).toBe(-2);
+        expect(params.c).toBe(10);
+        expect(params.d).toBeCloseTo(Math.PI / 2, 12);
+    });
+
+    it('i parametri successivi usano il valore già corretto', () => {
+        const { params } = initParams({ a: { min: 0, max: 5, val: 9 }, k: { min: 0, max: 100, val: '2a' } });
+        expect(params.k).toBe(10);
+    });
+
+    it('accetta limiti espressi con parametri precedenti', () => {
+        const { params } = initParams({ a: { min: 1, max: 4, val: 3 }, x: { min: 0, max: 'a', val: 7 } });
+        expect(params.x).toBe(3);
+    });
+
+    it('non tocca valori validi fuori griglia né parametri senza slider', () => {
+        const { params } = initParams({ t: { min: 0, max: 4, step: 0.1, val: 'pi' }, h: { slider: false, val: 50 } });
+        expect(params.t).toBeCloseTo(Math.PI, 15);
+        expect(params.h).toBe(50);
+    });
+});

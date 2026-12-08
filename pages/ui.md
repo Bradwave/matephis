@@ -14,7 +14,8 @@ Unlisted reference page for the UI guidelines (docs/ui-guidelines.md, #53).
 It renders today's controls with their real classes and CSS, in both themes (site toggle),
 as the baseline for before/after captures (docs/ui-audit/tools/cdp.mjs). As the mp-*
 components land (#96–#100), each gets a section here in the PR of its first use.
-Only stylesheets are loaded: no engine or board script runs on this page.
+No engine or board script runs on this page; the one module at the end mounts the
+mp-slider demos and the mp-tooltip (#99).
 {%- endcomment -%}
 
 {%- capture pen -%}<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor" aria-hidden="true"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Z"/></svg>{%- endcapture -%}
@@ -25,7 +26,7 @@ Only stylesheets are loaded: no engine or board script runs on this page.
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.1" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.27" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.28" rel="stylesheet" />
 
 <style>
   .uispec { font-family: var(--font); color: var(--text); }
@@ -101,16 +102,24 @@ Only stylesheets are loaded: no engine or board script runs on this page.
   <div class="cell"><button type="button" class="matephis-physics-button" aria-pressed="true">Forze</button><div class="cap">physics pressed</div></div>
 </div>
 
-<h2>On/off <small>→ mp-switch, mp-checkbox</small></h2>
-<p class="why">Native checkboxes and range today (browser look). Settings that apply at once become switches.</p>
-<div class="board-root"><div class="board-popover" role="group" aria-label="Opzioni (copia statica)">
-  <div class="board-popover-title">Opzioni lavagna</div>
-  <div class="board-options-list">
-    <label class="board-opt-row"><span>Tema scuro</span><input type="checkbox" /></label>
-    <label class="board-opt-row"><span>Palmo come gomma</span><input type="checkbox" checked /></label>
-    <div class="board-opt-slider"><span>Soglia palmo: <strong>42 px</strong></span><input type="range" min="26" max="80" step="2" value="42" /></div>
-  </div>
-</div></div>
+<h2>On/off <small>mp-switch, mp-checkbox</small></h2>
+<p class="why">A setting that applies at once is a switch: square track and knob, on = inverted ink (D2, D4). Items picked in a form are checkboxes. Both are the native input with <code>appearance: none</code>, so keyboard, labels and forms work as before.</p>
+<div class="row">
+  <div class="cell"><div class="board-root"><div class="board-popover" role="group" aria-label="Opzioni (copia statica)">
+    <div class="board-popover-title">Opzioni lavagna</div>
+    <div class="board-options-list">
+      <label class="board-opt-row"><span>Tema scuro</span><input type="checkbox" /></label>
+      <label class="board-opt-row"><span>Palmo come gomma</span><input type="checkbox" checked /></label>
+      <div class="board-opt-slider" data-demo-slider="palm"></div>
+    </div>
+    <div class="board-popover-footer"><label class="board-inline-check"><input type="checkbox" checked /><span>Nascondi soluzione</span></label></div>
+  </div></div><div class="cap">board options, exercise menu footer</div></div>
+  <div class="cell"><input type="checkbox" class="mp-switch" aria-label="Spento" /><div class="cap">mp-switch</div></div>
+  <div class="cell"><input type="checkbox" class="mp-switch" checked aria-label="Acceso" /><div class="cap">mp-switch on</div></div>
+  <div class="cell"><input type="checkbox" class="mp-switch" disabled aria-label="Disattivato" /><div class="cap">disabled</div></div>
+  <div class="cell"><input type="checkbox" class="mp-checkbox" aria-label="Non scelto" /><div class="cap">mp-checkbox</div></div>
+  <div class="cell"><input type="checkbox" class="mp-checkbox" checked aria-label="Scelto" /><div class="cap">mp-checkbox on</div></div>
+</div>
 
 <h2>One of many <small>→ mp-seg, mp-tabs, mp-select</small></h2>
 <div class="row">
@@ -121,8 +130,14 @@ Only stylesheets are loaded: no engine or board script runs on this page.
   <div class="cell"><div class="playground-bar"><label>Motore <select><option>physics</option><option>plot</option><option>sets</option></select></label></div><div class="cap">playground select (native)</div></div>
 </div>
 
-<h2>Numbers <small>→ mp-slider, mp-stepper, mp-field</small></h2>
-<p class="why">The plot slider row becomes the "Righello" slider (guidelines §4.1).</p>
+<h2>Numbers <small>mp-slider; → mp-stepper, mp-field</small></h2>
+<p class="why">The "Righello" slider (guidelines §4.1): a bar thumb, never past min or max, always the step's decimals. Click the value to type it in place (the box never resizes) with ‹ › under it; on touch, tap it for ‹ › ⌨. Short names sit on one row, long names stack. The engines adopt it in PR 4.</p>
+<div class="row" style="align-items:flex-start">
+  <div class="cell" style="width:340px;align-items:stretch"><div data-demo-slider="a"></div><div class="cap">short name, range crosses zero</div></div>
+  <div class="cell" style="width:420px;align-items:stretch"><div data-demo-slider="k"></div><div class="cap">step 0.05: ticks, two decimals</div></div>
+  <div class="cell" style="width:340px;align-items:stretch"><div data-demo-slider="ang"></div><div class="cap">long name: stacked</div></div>
+  <div class="cell" style="width:340px;align-items:stretch"><div class="board-root"><div data-demo-slider="touch"></div></div><div class="cap">touch: taller bar, bubble while dragging</div></div>
+</div>
 <div class="row">
   <div class="cell"><div class="matephis-plot-controls" style="width:280px;margin:0;grid-template-columns:[label] auto [val] auto [min] auto [track] minmax(4rem,1fr) [max] auto"><div class="matephis-slider-row"><span class="matephis-slider-label">a</span><span class="matephis-slider-val">= 1</span><span class="matephis-slider-min">0</span><input type="range" min="0" max="5" value="1" step="0.1" aria-label="a" /><span class="matephis-slider-max">5</span></div></div><div class="cap">engine slider row</div></div>
   <div class="cell"><div class="board-root"><div class="board-stepper"><button type="button" class="board-stepper-btn">−</button><span class="board-stepper-value">-5</span><button type="button" class="board-stepper-btn">+</button></div></div><div class="cap">board stepper</div></div>
@@ -147,8 +162,8 @@ Only stylesheets are loaded: no engine or board script runs on this page.
   {%- endfor %}
 </div>
 
-<h2>Colour swatches <small>→ mp-swatch</small></h2>
-<p class="why">The current colour has one 2 px ink frame; focus turns that frame red (no double borders). Target: square dots (D3).</p>
+<h2>Colour swatches <small>mp-swatch</small></h2>
+<p class="why">Square (D3). The current colour has one 2 px ink frame; focus turns that frame red (no double borders).</p>
 <div class="row">
   <div class="cell"><div class="board-root"><div class="board-quick-colors" style="display:flex">
     <button type="button" class="board-quick-dot active" aria-label="Inchiostro"><span class="board-quick-dot-fill"></span></button>
@@ -156,6 +171,13 @@ Only stylesheets are loaded: no engine or board script runs on this page.
     <button type="button" class="board-quick-dot" aria-label="Blu" style="--swatch-color:#1d4ed8"><span class="board-quick-dot-fill"></span></button>
     <button type="button" class="board-quick-dot" aria-label="Verde" style="--swatch-color:#15803d"><span class="board-quick-dot-fill"></span></button>
   </div></div><div class="cap">board quick colours</div></div>
+</div>
+
+<h2>Tooltips <small>mp-tooltip</small></h2>
+<p class="why">Names a control after ~500 ms of hover, at once on keyboard focus (Tab), and after a ~500 ms long-press. Existing <code>title=</code> attributes are taken over, so markup needs no change.</p>
+<div class="row">
+  <div class="cell"><div class="board-root"><button type="button" class="board-tool-btn" title="Penna (P)">{{ pen }}</button></div><div class="cap">from title=</div></div>
+  <div class="cell"><button type="button" class="mp-btn" data-tip="Inserisce il grafico nella lavagna">Inserisci</button><div class="cap">data-tip</div></div>
 </div>
 
 <h2>Messages <small>→ mp-message</small></h2>
@@ -171,6 +193,27 @@ Only stylesheets are loaded: no engine or board script runs on this page.
   <div class="cell"><div class="board-root is-xl"><button type="button" class="board-action-btn board-action-primary">Inserisci</button></div><div class="cap">primary</div></div>
   <div class="cell"><div class="board-root is-xl"><div class="board-seg-row"><button type="button" class="board-seg-btn active">Fine</button><button type="button" class="board-seg-btn">Medio</button></div></div><div class="cap">segmented</div></div>
   <div class="cell"><div class="board-root is-xl"><div class="board-stepper"><button type="button" class="board-stepper-btn">−</button><span class="board-stepper-value">1×</span><button type="button" class="board-stepper-btn">+</button></div></div><div class="cap">stepper</div></div>
+  <div class="cell"><div class="board-root is-xl"><label class="board-opt-row"><input type="checkbox" checked aria-label="Acceso" /></label></div><div class="cap">switch</div></div>
+  <div class="cell"><div class="board-root is-xl"><div class="board-quick-colors" style="display:flex"><button type="button" class="board-quick-dot active" aria-label="Inchiostro"><span class="board-quick-dot-fill"></span></button><button type="button" class="board-quick-dot" aria-label="Rosso" style="--swatch-color:#b01a00"><span class="board-quick-dot-fill"></span></button></div></div><div class="cap">swatches</div></div>
+  <div class="cell" style="width:420px;align-items:stretch"><div class="board-root is-xl"><div data-demo-slider="xl"></div></div><div class="cap">slider</div></div>
 </div>
 
 </div>
+
+<script type="module">
+  import { createSlider } from '{{ site.baseurl }}/assets/js/matephis-ui/slider.js?v={{ site.data.engines.ui.js }}';
+  import { installTooltips } from '{{ site.baseurl }}/assets/js/matephis-ui/tooltip.js?v={{ site.data.engines.ui.js }}';
+  const demos = {
+    palm: [{ label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: 42, unit: 'px' }, { touch: true }],
+    a: [{ label: 'a', min: -2, max: 2, step: 0.1, value: 1.2 }],
+    k: [{ label: 'k', min: 0, max: 1, step: 0.05, value: 0.3 }],
+    ang: [{ label: 'Inclinazione del piano', min: 0, max: 60, step: 5, value: 30, unit: '°' }],
+    touch: [{ label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: 44, unit: 'px' }, { touch: true }],
+    xl: [{ label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: 44, unit: 'px' }, { touch: true }],
+  };
+  for (const host of document.querySelectorAll('[data-demo-slider]')) {
+    const [spec, opts] = demos[host.dataset.demoSlider];
+    host.append(createSlider(spec, opts).el);
+  }
+  installTooltips(document.querySelector('.uispec'));
+</script>
