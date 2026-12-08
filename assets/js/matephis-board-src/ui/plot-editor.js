@@ -4,12 +4,18 @@
  */
 
 import { icon } from '../../matephis-ui/icons.js';
+import { createPalettes } from '../../matephis-plot-src/core/config.js';
 
 export const MAX_PLOT_FNS = 4;
 
-/** Plot colour ids (matephis-plot "summer" palette) and their light-theme swatches. */
+/**
+ * Plot colour ids (matephis-plot "summer" palette) and their light-theme swatches. The swatches
+ * come from the plot engine's own palette, so they always match what the plot draws; the
+ * engine's data colours move to the site palette in P-data (#103).
+ */
 export const PLOT_PALETTE_IDS = ['summer1', 'summer2', 'summer7', 'summer6', 'summer3', 'summer5'];
-export const PLOT_SWATCHES = ['#B01A00', '#2e4a9e', '#4ebf62', '#ff912a', '#257fbe', '#d1b854'];
+const PLOT_LIGHT = createPalettes(false);
+export const PLOT_SWATCHES = PLOT_PALETTE_IDS.map((id) => PLOT_LIGHT[id]);
 
 const TWO_PI = Math.round(2 * Math.PI * 1000) / 1000;
 

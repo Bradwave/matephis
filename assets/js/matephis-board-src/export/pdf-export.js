@@ -6,7 +6,7 @@
  */
 
 import { A4_W, A4_H, bboxIntersects, computeA4Footprint } from '../ink/geometry.js';
-import { resolveInkColor } from '../ink/palette.js';
+import { resolveInkColor, paletteHex } from '../ink/palette.js';
 import { traceStrokeCommands } from '../ink/stroke.js';
 import { parseColorWithAlpha, cloneStyledWidgetSVG } from './svg-export.js';
 
@@ -491,8 +491,8 @@ async function rasterizeWidgetElement(el, widget, dpi = 150, theme = 'light') {
     }
 
     if (!svgMarkup) {
-        const bg = theme === 'dark' ? '#1c1c1e' : '#ffffff';
-        const fg = theme === 'dark' ? '#e4e4e7' : '#18181b';
+        const bg = paletteHex(theme === 'dark' ? 'grey-bg2' : 'grey-bg', theme);
+        const fg = paletteHex('grey-text', theme);
         const cssW = Math.max(80, Math.round(widget.w * 4));
         const cssH = Math.max(60, Math.round(widget.h * 4));
         const serialized = new XMLSerializer().serializeToString(body);

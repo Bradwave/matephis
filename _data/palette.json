@@ -57,7 +57,7 @@
   },
 
   "data": {
-    "$about": "Data palettes for the engines and the board. Loaded but not used yet: P-data (#103) and PR 8 (#104) switch the engines over.",
+    "$about": "Data palettes for the engines and the board. The board reads boardPens, boardPensLegacy and boardHighlighters (#104); the engines switch over in P-data (#103). Board pen and highlighter ids are saved in boards: never reuse an id for another colour.",
     "names": {
       "$about": "Colour names notes may write, and what they mean. Legacy names map to the nearest palette colour.",
       "red": "red", "lake": "lake", "pine": "pine", "sunrise": "sunrise", "lavender": "lavender",
@@ -102,14 +102,25 @@
       "probe": "sunrise"
     },
     "boardPens": [
-      { "name": "Inchiostro", "color": "grey-title", "quick": true },
-      { "name": "Rosso",      "color": "red",        "quick": true },
-      { "name": "Blu",        "color": "lake",       "quick": true },
-      { "name": "Verde",      "color": "pine",       "quick": true },
-      { "name": "Arancione",  "color": "sunrise",    "quick": true },
-      { "name": "Viola",      "color": "lavender",   "quick": false },
-      { "name": "Rosso scuro","color": "red-deep",   "quick": false },
-      { "name": "Grigio",     "color": "grey-muted", "quick": false }
+      { "id": 0,  "name": "Inchiostro",  "color": "grey-title", "quick": true },
+      { "id": 1,  "name": "Rosso",       "color": "red",        "quick": true },
+      { "id": 2,  "name": "Blu",         "color": "lake",       "quick": true },
+      { "id": 3,  "name": "Verde",       "color": "pine",       "quick": true },
+      { "id": 4,  "name": "Arancione",   "color": "sunrise",    "quick": true },
+      { "id": 5,  "name": "Viola",       "color": "lavender",   "quick": false },
+      { "id": 10, "name": "Rosso scuro", "color": "red-deep",   "quick": false },
+      { "id": 9,  "name": "Grigio",      "color": "grey-muted", "quick": false }
+    ],
+    "boardPensLegacy": [
+      { "id": 6, "name": "Ottanio", "color": "pine-deep" },
+      { "id": 7, "name": "Ocra",    "color": "sunrise-deep" },
+      { "id": 8, "name": "Magenta", "color": "lavender-deep" }
+    ],
+    "boardHighlighters": [
+      { "id": "h0", "name": "Pesca",   "light": ["sunrise-soft", 0.44], "dark": ["sunrise", 0.28] },
+      { "id": "h1", "name": "Azzurro", "light": ["lake-soft", 0.30],    "dark": ["lake", 0.30] },
+      { "id": "h2", "name": "Verde",   "light": ["pine-soft", 0.44],    "dark": ["pine", 0.28] },
+      { "id": "h3", "name": "Rosa",    "light": ["red-soft", 0.30],     "dark": ["red", 0.28] }
     ]
   }
 }

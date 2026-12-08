@@ -4,7 +4,10 @@
  */
 
 import { A4_W, A4_H } from '../ink/geometry.js';
-import { resolveInkColor } from '../ink/palette.js';
+import { resolveInkColor, paletteHex } from '../ink/palette.js';
+
+const INK_LIGHT = paletteHex('grey-title', 'light');
+const PAPER_LIGHT = paletteHex('grey-bg', 'light');
 import { traceStrokeCommands } from '../ink/stroke.js';
 
 function fmt(n) {
@@ -38,7 +41,7 @@ function unescapeXml(str) {
  * Parse `#hex`, `rgb(...)`, or `rgba(...)` into `{ hex, r, g, b, alpha }`.
  */
 export function parseColorWithAlpha(colorStr) {
-    const str = String(colorStr || '#111111').trim();
+    const str = String(colorStr || INK_LIGHT).trim();
     if (str.startsWith('#')) {
         let hex = str.slice(1);
         if (hex.length === 3 || hex.length === 4) {
@@ -73,7 +76,7 @@ export function parseColorWithAlpha(colorStr) {
         };
     }
 
-    return { hex: '#111111', r: 17, g: 17, b: 17, alpha: 1 };
+    return parseColorWithAlpha(INK_LIGHT);
 }
 
 function isLightColor(r, g, b) {
@@ -83,7 +86,7 @@ function isLightColor(r, g, b) {
 
 function renderBackgroundSVG(bounds, background, theme, showCropMarks) {
     const isDark = theme === 'dark';
-    const bgColor = isDark ? '#121212' : '#ffffff';
+    const bgColor = paletteHex('grey-bg', theme);
     const vbW = bounds.maxX - bounds.minX;
     const vbH = bounds.maxY - bounds.minY;
     const defs = [];
@@ -92,7 +95,7 @@ function renderBackgroundSVG(bounds, background, theme, showCropMarks) {
     ];
 
     if (background === 'grid') {
-        const stroke = isDark ? '#ffffff' : '#000000';
+        const stroke = paletteHex('grey-title', theme);
         const op = isDark ? '0.08' : '0.075';
         defs.push(
             `<pattern id="board-bg-grid" width="5" height="5" patternUnits="userSpaceOnUse">`
@@ -103,7 +106,7 @@ function renderBackgroundSVG(bounds, background, theme, showCropMarks) {
             `<rect x="${fmt(bounds.minX)}" y="${fmt(bounds.minY)}" width="${fmt(vbW)}" height="${fmt(vbH)}" fill="url(#board-bg-grid)" />`
         );
     } else if (background === 'dots') {
-        const fill = isDark ? '#ffffff' : '#000000';
+        const fill = paletteHex('grey-title', theme);
         const op = isDark ? '0.22' : '0.20';
         defs.push(
             `<pattern id="board-bg-dots" x="-2.5" y="-2.5" width="5" height="5" patternUnits="userSpaceOnUse">`
@@ -114,7 +117,7 @@ function renderBackgroundSVG(bounds, background, theme, showCropMarks) {
             `<rect x="${fmt(bounds.minX)}" y="${fmt(bounds.minY)}" width="${fmt(vbW)}" height="${fmt(vbH)}" fill="url(#board-bg-dots)" />`
         );
     } else if (background === 'ruled') {
-        const stroke = isDark ? '#ffffff' : '#000000';
+        const stroke = paletteHex('grey-title', theme);
         const op = isDark ? '0.11' : '0.10';
         defs.push(
             `<pattern id="board-bg-ruled" x="0" y="-4" width="8" height="8" patternUnits="userSpaceOnUse">`
@@ -131,7 +134,7 @@ function renderBackgroundSVG(bounds, background, theme, showCropMarks) {
         const maxCol = Math.round(bounds.maxX / A4_W);
         const minRow = Math.round(bounds.minY / A4_H);
         const maxRow = Math.round(bounds.maxY / A4_H);
-        const borderColor = isDark ? '#ffffff' : '#000000';
+        const borderColor = paletteHex('grey-title', theme);
         const borderLines = [];
         for (let col = minCol; col <= maxCol; col++) {
             const x = col * A4_W;
@@ -354,10 +357,10 @@ function serializeNode(node) {
 
 function renderWidgetSVG(widget, options, theme) {
     const isDark = theme === 'dark';
-    const cardBg = isDark ? '#1c1c1e' : '#ffffff';
-    const cardBorder = isDark ? '#3a3a3c' : '#d4d4d8';
-    const textFill = isDark ? '#e4e4e7' : '#18181b';
-    const mutedFill = isDark ? '#a1a1aa' : '#71717a';
+    const cardBg = paletteHex(isDark ? 'grey-bg2' : 'grey-bg', theme);
+    const cardBorder = paletteHex('grey-rule', theme);
+    const textFill = paletteHex('grey-text', theme);
+    const mutedFill = paletteHex('grey-muted', theme);
 
     const el = findWidgetElement(widget, options);
     if (el) {
@@ -419,8 +422,8 @@ function renderWidgetSVG(widget, options, theme) {
 
 function renderConnectorSVG(connector, theme) {
     const color = parseColorWithAlpha(resolveInkColor(connector.color, theme));
-    const ringStroke = theme === 'dark' ? '#121212' : '#ffffff';
-    const textFill = isLightColor(color.r, color.g, color.b) ? '#111111' : '#ffffff';
+    const ringStroke = paletteHex('grey-bg', theme);
+    const textFill = isLightColor(color.r, color.g, color.b) ? INK_LIGHT : PAPER_LIGHT;
     const label = String(connector.label || '');
     return `<g class="board-connector-badge" data-connector-id="${escapeXml(connector.id)}" data-pair-id="${escapeXml(connector.pairId || '')}">`
         + `<circle cx="${fmt(connector.x)}" cy="${fmt(connector.y)}" r="4" fill="${color.hex}" stroke="${ringStroke}" stroke-width="0.6" />`

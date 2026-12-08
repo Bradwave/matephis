@@ -143,9 +143,10 @@ describe('stroke delta codec & semantic palette', () => {
     });
 
     it('resolves high-contrast semantic colors in light and dark themes', () => {
-        expect(resolveInkColor(0, 'light')).toBe('#111111');
-        expect(resolveInkColor(0, 'dark')).toBe('#f0f0f0');
+        // Pens come from the site palette (#104): ink and the brand red
+        expect(resolveInkColor(0, 'light')).toBe('#05080A');
+        expect(resolveInkColor(0, 'dark')).toBe('#EBEFF3');
         expect(resolveInkColor(1, 'light')).toBe('#B01A00');
-        expect(resolveInkColor(1, 'dark')).toBe('#ff523d');
+        expect(resolveInkColor(1, 'dark')).toBe('#FF523D');
     });
 });

@@ -20,6 +20,8 @@ import {
     generatePDFBytes,
 } from '../assets/js/matephis-board-src/export/pdf-export.js';
 import { OptionsMenu } from '../assets/js/matephis-board-src/ui/options.js';
+import { COLORS } from '../assets/js/matephis-palette-src/palette.js';
+import { HIGHLIGHTER_COLORS } from '../assets/js/matephis-board-src/ink/palette.js';
 
 function latin1Decode(bytes) {
     let out = '';
@@ -80,10 +82,10 @@ describe('SVG vector export & metadata round-trip (svg-export.js)', () => {
         expect(svgLight).toContain('width="297mm"');
         expect(svgLight).toContain('height="210mm"');
         expect(svgLight).toContain('viewBox="0 0 297 210"');
-        expect(svgLight).toContain('fill="#ffffff"');
+        expect(svgLight).toContain(`fill="${COLORS.light['grey-bg']}"`);
 
         const svgDark = exportPageToSVG(scene, { theme: 'dark' });
-        expect(svgDark).toContain('fill="#121212"');
+        expect(svgDark).toContain(`fill="${COLORS.dark['grey-bg']}"`);
     });
 
     it('renders background patterns, highlighters with opacity, pen styles, connectors, and widgets', () => {
@@ -140,13 +142,15 @@ describe('SVG vector export & metadata round-trip (svg-export.js)', () => {
         const parsedHl = parseColorWithAlpha('rgba(253, 224, 71, 0.48)');
         expect(parsedHl.hex).toBe('#fde047');
         expect(parsedHl.alpha).toBeCloseTo(0.48, 2);
+        const h0 = parseColorWithAlpha(HIGHLIGHTER_COLORS[0].light); // h0: sunrise-soft (#104)
+        expect(h0.hex).toBe(COLORS.light['sunrise-soft'].toLowerCase());
 
         const svg = exportPageToSVG(scene, { theme: 'light' });
         expect(svg).toContain('viewBox="0 0 594 210"');
         expect(svg).toContain('id="board-bg-grid"');
         expect(svg).toContain('id="board-highlighters"');
-        expect(svg).toContain('stroke="#fde047"');
-        expect(svg).toContain('stroke-opacity="0.48"');
+        expect(svg).toContain(`stroke="${h0.hex}"`);
+        expect(svg).toContain('stroke-opacity="0.44"');
         expect(svg).toContain('stroke="#B01A00"'.toLowerCase());
         expect(svg).toContain('stroke-linecap="round"');
         expect(svg).toContain('stroke-linejoin="round"');
@@ -367,7 +371,7 @@ describe('SVG vector export & metadata round-trip (svg-export.js)', () => {
                 ['w_root_ns', { outerHTML: '<div xmlns="http://www.w3.org/1999/xhtml"><p>OK</p></div>', querySelector: () => null }],
             ]),
         });
-        expect(svgOut).toContain('<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;font-family:\'Noto Sans\',sans-serif;color:#18181b;background:#ffffff;"><div><svg xmlns="http://www.w3.org/2000/svg"></svg></div></div>');
+        expect(svgOut).toContain(`<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;font-family:'Noto Sans',sans-serif;color:${COLORS.light['grey-text']};background:${COLORS.light['grey-bg']};"><div><svg xmlns="http://www.w3.org/2000/svg"></svg></div></div>`);
         expect(svgOut).toContain('<foreignObject x="120" y="10" width="100" height="60"><div xmlns="http://www.w3.org/1999/xhtml"><p>OK</p></div></foreignObject>');
     });
 
@@ -452,7 +456,7 @@ describe('Pure-JS vector PDF export (pdf-export.js)', () => {
         expect(text).toContain(' c\n');
         expect(text).toContain('\nS\n');
         expect(text).toContain('/ExtGState');
-        expect(text).toContain('/CA 0.44 /ca 0.44');
+        expect(text).toContain('/CA 0.3 /ca 0.3'); // h1 light: lake-soft at 0.30 (#104)
         expect(text).toContain('0 d');
         expect(text).toContain('(A) Tj');
 

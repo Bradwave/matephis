@@ -15,6 +15,7 @@
 import { MAX_SCALE, MIN_SCALE, clamp, median, screenToWorld } from '../ink/geometry.js';
 import { renderPageToContext, GESTURE_DIM, PIXEL_BLOCK_PX, snapReleaseDelay } from '../ink/surface.js';
 import { icon } from '../../matephis-ui/icons.js';
+import { paletteHex } from '../ink/palette.js';
 
 // Pan/zoom in the strip moves a picture of it, like the board (setting `fastPan`).
 const STRIP_SNAP_MARGIN = 0.15;
@@ -684,7 +685,7 @@ export class PinnedStrip {
         const dpr = this.canvas.width / Math.max(1, snap.w);
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = this.surface.theme === 'dark' ? '#121212' : '#ffffff';
+        ctx.fillStyle = paletteHex('grey-bg', this.surface.theme);
         ctx.fillRect(0, 0, snap.w, snap.h);
         if (this.scene.settings.gestureEffect === 'pixel') {
             const block = PIXEL_BLOCK_PX;

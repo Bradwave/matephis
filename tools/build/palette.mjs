@@ -58,9 +58,12 @@ export function tokens(palette) {
     }
     // Every colour name in the data palettes must resolve too.
     const names = [...entries(data.names).map(([, v]) => v), ...data.plotCycle.map((c) => c.color),
-        ...data.boardPens.map((p) => p.color)];
+        ...data.boardPens.map((p) => p.color), ...(data.boardPensLegacy || []).map((p) => p.color),
+        ...(data.boardHighlighters || []).flatMap((h) => [h.light[0], h.dark[0]])];
     for (const n of names) if (!known.has(refName(n))) throw new Error(`palette: unknown colour ${n}`);
     for (const c of data.plotCycle) if (!(c.style in data.lineStyles)) throw new Error(`palette: unknown line style ${c.style}`);
+    const penIds = [...data.boardPens, ...(data.boardPensLegacy || [])].map((p) => p.id);
+    if (new Set(penIds).size !== penIds.length) throw new Error('palette: duplicate board pen id');
     return out;
 }
 
