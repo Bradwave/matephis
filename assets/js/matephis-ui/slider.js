@@ -12,8 +12,19 @@
  * is final (drag released, a key, ‹ › released, Enter or a click outside the field).
  * touch: true gives the taller bar, thicker track and the value bubble; by default it
  * follows a coarse pointer. The board passes touch: true.
+ *
+ * For the engines' slider panels (plot, physics, sets: slider-manager.js, #123):
+ *   spec.decimals          digits the value shows (the plot's "round"); the grid stays the step's
+ *   spec.minText/maxText   the bounds as written ("2π", "0°")
+ *   opts.short             a one-row name with "=" (default: three characters or fewer)
+ *   opts.ariaLabel         the name for screen readers when the label holds TeX
+ *   opts.lead              an element before the label (the play button)
+ *   opts.layout: 'manual'  no own measurement: the panel sets data-layout on every slider
+ *   opts.dynamic           bounds that move (setBounds): widths keep a spare character and only grow
+ *   s.show(v)              shows a value set from code as it is, off the grid (animation, π)
+ *   s.setBounds(min, max, { minText, maxText })
  */
-import { snap, format, clean, maxChars, boxCh, origin, tickCount, isShort, layout, preview, stepOf } from './slider-core.js';
+import { snap, clamp, format, clean, maxChars, boxCh, origin, tickCount, isShort, layout, preview, stepOf } from './slider-core.js';
 
 const SVG = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
@@ -33,42 +44,72 @@ const el = (tag, cls, attrs = {}) => {
 
 export function createSlider(spec0, opts = {}) {
     const spec = { min: +spec0.min, max: +spec0.max, step: spec0.step === 'any' ? 'any' : +spec0.step || 1 };
+    if (typeof spec0.decimals === 'number') spec.decimals = spec0.decimals;
     const label = String(spec0.label ?? '');
+    const name = String(opts.ariaLabel ?? label);
     const unit = spec0.unit ? String(spec0.unit) : '';
-    const short = isShort(label);
+    const short = opts.short ?? isShort(label);
     const id = 'mp-slider-' + (++uid);
     let value = snap(spec0.value ?? spec.min, spec);
 
-    const root = el('div', 'mp-slider', { 'data-layout': 'stacked', 'data-bounds': 'under' });
+    const manual = opts.layout === 'manual';
+    const root = el('div', 'mp-slider', { 'data-layout': manual ? 'row' : 'stacked', 'data-bounds': manual ? 'ends' : 'under' });
     const lab = el('span', 'mp-slider-label' + (short ? ' is-math' : ''), { id: id + '-label' });
     lab.textContent = label;
 
     const val = el('span', 'mp-slider-val');
-    const num = el('button', 'mp-slider-num', { type: 'button', 'aria-label': `Scrivi il valore di ${label}`, 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-tip': 'Clic per scrivere · tocca per regolare' });
-    root.style.setProperty('--mp-slider-nw', `calc(${boxCh(spec)}ch + 8px)`);
+    const num = el('button', 'mp-slider-num', { type: 'button', 'aria-label': `Scrivi il valore di ${name}`, 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-tip': 'Clic per scrivere · tocca per regolare' });
     if (short) { const eq = el('span', 'mp-slider-eq'); eq.textContent = '='; val.append(eq); }
     val.append(num);
     if (unit) { const u = el('span', 'mp-slider-unit' + (unit === '°' ? ' is-tight' : '')); u.textContent = unit; val.append(u); }
 
-    const minEl = el('span', 'mp-slider-min'); minEl.textContent = format(spec.min, spec);
-    const maxEl = el('span', 'mp-slider-max'); maxEl.textContent = format(spec.max, spec);
+    const minEl = el('span', 'mp-slider-min');
+    const maxEl = el('span', 'mp-slider-max');
 
     const track = el('div', 'mp-slider-track');
-    const o = origin(spec);
-    track.style.setProperty('--o', o);
     track.innerHTML = '<div class="mp-slider-rail"></div><div class="mp-slider-fill"></div>';
     const ticks = el('div', 'mp-slider-ticks', { 'aria-hidden': 'true' });
-    const n = tickCount(spec);
-    for (let i = 0; n && i <= n; i++) { const t = el('i'); t.style.setProperty('--t', i / n); ticks.append(t); }
-    if (o > 0) { const z = el('i', 'is-zero'); z.style.setProperty('--t', o); ticks.append(z); }
-    const input = el('input', 'mp-slider-input', { type: 'range', id, min: spec.min, max: spec.max, step: spec.step, 'aria-labelledby': id + '-label' });
+    const input = el('input', 'mp-slider-input', { type: 'range', id, step: spec.step });
+    if (opts.ariaLabel != null) input.setAttribute('aria-label', name);
+    else input.setAttribute('aria-labelledby', id + '-label');
     if (spec0.name) input.name = spec0.name;
     const bubble = el('output', 'mp-slider-bubble', { for: id, 'aria-hidden': 'true' });
     const under = el('div', 'mp-slider-under', { 'aria-hidden': 'true' });
-    under.innerHTML = `<span>${minEl.textContent}</span><span>${maxEl.textContent}</span>`;
-    if (o > 0) { const z = el('b'); z.style.setProperty('--t', o); z.textContent = '0'; under.append(z); }
     track.append(ticks, input, bubble, under);
+    if (opts.lead) { opts.lead.classList.add('mp-slider-lead'); root.append(opts.lead); }
     root.append(lab, val, minEl, track, maxEl);
+
+    // --- bounds: texts, ticks, zero mark; widths that only grow when they move ----------
+    // A width that shrank and grew back while another slider moves would shift every track
+    // of the panel under the pointer, so dynamic bounds keep a spare character.
+    // The spare character is added once, at the first measurement: later bounds only grow the widths
+    let spare = opts.dynamic ? 1 : 0;
+    let nw = 0;
+    const reserve = (e, chars) => { if (chars > (parseFloat(e.style.width) || 0)) e.style.width = `${chars}ch`; };
+    function drawBounds(minText, maxText) {
+        input.min = spec.min; input.max = spec.max;
+        minEl.textContent = minText ?? format(spec.min, spec);
+        maxEl.textContent = maxText ?? format(spec.max, spec);
+        const o = origin(spec);
+        track.style.setProperty('--o', o);
+        ticks.textContent = '';
+        const n = tickCount(spec);
+        for (let i = 0; n && i <= n; i++) { const t = el('i'); t.style.setProperty('--t', i / n); ticks.append(t); }
+        if (o > 0) { const z = el('i', 'is-zero'); z.style.setProperty('--t', o); ticks.append(z); }
+        under.innerHTML = '';
+        const lo = el('span'), hi = el('span');
+        lo.textContent = minEl.textContent; hi.textContent = maxEl.textContent;
+        under.append(lo, hi);
+        if (o > 0) { const z = el('b'); z.style.setProperty('--t', o); z.textContent = '0'; under.append(z); }
+        const w = boxCh(spec) + spare;
+        if (w > nw) { nw = w; root.style.setProperty('--mp-slider-nw', `calc(${nw}ch + 8px)`); }
+        if (opts.dynamic) {
+            reserve(minEl, [...minEl.textContent].length + spare);
+            reserve(maxEl, [...maxEl.textContent].length + spare);
+        }
+        spare = 0;
+    }
+    drawBounds(spec0.minText, spec0.maxText);
 
     // --- one way in: set() -------------------------------------------------------------
     let editing = null, typing = false;
@@ -79,12 +120,12 @@ export function createSlider(spec0, opts = {}) {
         const text = format(value, spec);
         num.textContent = text;
         if (editing && !typing) editing.value = clean(text, spec);
-        bubble.textContent = (short ? label + ' = ' : '') + text + unitText;
+        bubble.textContent = (short ? name + ' = ' : '') + text + unitText;
         input.value = value;
         input.setAttribute('aria-valuetext', text + unitText);
     }
-    function set(v, { emit = true, commit = false } = {}) {
-        const next = snap(v, spec);
+    function set(v, { emit = true, commit = false, exact = false } = {}) {
+        const next = exact ? clamp(v, spec) : snap(v, spec);
         const changed = next !== value;
         value = next;
         paint();
@@ -133,7 +174,7 @@ export function createSlider(spec0, opts = {}) {
         if (editing) return;
         const v0 = value;
         const f = el('input', 'mp-slider-num is-field', { inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false',
-            'aria-label': `Valore di ${label} (da ${format(spec.min, spec)} a ${format(spec.max, spec)})` });
+            'aria-label': `Valore di ${name} (da ${format(spec.min, spec)} a ${format(spec.max, spec)})` });
         f.maxLength = maxChars(spec);
         const show = () => {
             const r = preview(f.value, spec);
@@ -172,7 +213,7 @@ export function createSlider(spec0, opts = {}) {
     // --- "Nel valore": tap the value → ‹ › (and ⌨ for touch) under it --------------------
     // Decided per tap, not per device: mouse, pen or keyboard → the value is a field at once;
     // touch → only ‹ › ⌨, so the on-screen keyboard opens only on request.
-    const tools = el('div', 'mp-slider-tools', { role: 'group', 'aria-label': `Passi di ${label}` });
+    const tools = el('div', 'mp-slider-tools', { role: 'group', 'aria-label': `Passi di ${name}` });
     const kb = el('button', 'mp-icon-btn mp-slider-kb', { type: 'button', 'aria-label': 'Scrivi il valore', 'data-tip': 'Scrivi il valore' });
     kb.innerHTML = ICON.keyboard;
     kb.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -214,7 +255,7 @@ export function createSlider(spec0, opts = {}) {
         root.dataset.layout = l.stacked ? 'stacked' : 'row';
         root.dataset.bounds = l.bounds;
     }
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(relayout) : null;
+    const ro = !manual && typeof ResizeObserver === 'function' ? new ResizeObserver(relayout) : null;
     if (ro) ro.observe(root);
 
     paint();
@@ -223,6 +264,14 @@ export function createSlider(spec0, opts = {}) {
         input,
         get value() { return value; },
         set: (v, emit = false) => set(v, { emit, commit: emit }),
+        show: (v) => set(v, { emit: false, exact: true }),
+        setBounds(min, max, texts = {}) {
+            spec.min = +min; spec.max = +max;
+            drawBounds(texts.minText, texts.maxText);
+            if (editing) editing.maxLength = maxChars(spec);
+            return set(value, { emit: false, exact: true });
+        },
+        label: lab,
         relayout,
         destroy() {
             close(); ro && ro.disconnect();

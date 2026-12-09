@@ -7,16 +7,22 @@
  *
  * Labels may contain TeX ("label": "$\\theta_0$"), typeset once by MathJax.
  *
+ * Each slider is the shared mp-slider (matephis-ui/slider.js, #123): the value can be
+ * typed in place or stepped with ‹ ›, and the native range input stays for keyboard and
+ * screen readers. Values from code (setValue, animation, a start value such as π) are
+ * shown as they are, off the step grid.
+ *
  * Layout: the sliders share one grid, so labels, values and tracks line up.
  * "sliderLayout": "inline" keeps each slider on one line, "stacked" puts the
  * label and value above the track, and "auto" (default) stacks every slider
  * when a label would leave the tracks too little room.
  *
  * Every column whose text changes while dragging (value, dynamic bounds) has
- * a reserved width that only grows: if the text changed the track's width,
- * the thumb would move under the pointer and the value would flicker.
+ * a reserved width that only grows (mp-slider's "dynamic"): if the text changed
+ * the track's width, the thumb would move under the pointer and the value would flicker.
  */
 import { icon } from '../../matephis-ui/icons.js';
+import { createSlider } from '../../matephis-ui/slider.js';
 import { typesetElements } from '../renderers/mathjax-bridge.js';
 
 /** An animation step is due this much before its time (frames arrive with a little jitter). */
@@ -84,21 +90,16 @@ function plainText(s) {
     return String(s).replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-zA-Z]+\s*/g, '').replace(/[{}^_]/g, '').trim();
 }
 
-/** Slider fill (min to thumb) as a CSS variable read by the track's gradient. */
+/** Length of a label as read: a TeX command ("\\theta") counts as one character, "$", braces, "^" and "_" as none. */
+export function texLength(s) {
+    return [...String(s).replace(/\\[a-zA-Z]+\s*/g, '·').replace(/[$\{\}^_\s]/g, '')].length;
+}
+
+/** Range fill (min to thumb) as a CSS variable read by the track's gradient: the physics clock's time slider. */
 export function paintRange(input) {
     const lo = parseFloat(input.min), hi = parseFloat(input.max), v = parseFloat(input.value);
     const f = hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0;
     input.style.setProperty('--fill', `${(f * 100).toFixed(3)}%`);
-}
-
-/**
- * Fixed width in ch that only ever grows (see the header comment). A fixed
- * width, not min-width: bold glyphs can be a fraction of a pixel wider than
- * 1ch, and even that would nudge the track.
- */
-function reserveCh(el, chars) {
-    const now = parseFloat(el.style.width) || 0;
-    if (chars > now) el.style.width = `${chars}ch`;
 }
 
 /**
@@ -179,6 +180,7 @@ export class SliderManager {
         this.paramUIs = {};
         this.sliderUpdaters = [];
         this.animations = new Set();
+        this.sliderEls = [];
         this._layoutWidth = -1;
     }
 
@@ -218,23 +220,7 @@ export class SliderManager {
 
         for (const key of keys) {
             const p = config.params[key];
-            const row = document.createElement("div");
-            row.className = "matephis-slider-row";
-
             const labelText = p.label !== undefined ? String(p.label) : key;
-            const label = document.createElement("span");
-            label.className = "matephis-slider-label";
-            label.textContent = labelText;
-            if (labelText.includes('$')) texLabels.push(label);
-
-            const valBox = document.createElement("span");
-            valBox.className = "matephis-slider-val";
-            const eq = document.createElement("span");
-            eq.className = "matephis-slider-eq";
-            eq.textContent = "=";
-            const valSpan = document.createElement("span");
-            valSpan.className = "matephis-slider-num";
-            valBox.append(eq, valSpan);
 
             let initMin = evalNum(p.min !== undefined ? p.min : -10, `slider ${key} min`);
             let initMax = evalNum(p.max !== undefined ? p.max : 10, `slider ${key} max`);
@@ -251,102 +237,77 @@ export class SliderManager {
             const round = (v) => parseFloat(v.toFixed(Math.max(decimals, 6)));
             // Slider, labels and animation work in slider units; params store v * scale
             const scale = paramScale(p);
-            const suffix = unitSuffix(p);
-            const show = (v) => formatValue(v, decimals, suffix);
+            const show = (v) => formatValue(v, decimals, unitSuffix(p));
             const boundSuffix = p.unit === 'deg' ? '°' : '';
             // Expression bounds ("A*5") change while other sliders move: fixed decimals keep their length
             const boundText = (src, v) => (typeof src === 'string' && isNaN(Number(src)) && !/pi/i.test(src)
                 ? formatValue(v, decimals)
                 : prettyBound(src, parseFloat(v.toFixed(decimals)))) + boundSuffix;
 
-            const minLabel = document.createElement("span");
-            minLabel.className = "matephis-slider-min";
-            minLabel.textContent = boundText(p.min, initMin);
+            let playBtn = null;
+            if (animatedKey(key)) {
+                playBtn = document.createElement("button");
+                playBtn.type = "button";
+                playBtn.className = "mp-icon-btn mp-toggle matephis-plot-play-btn";
+            }
 
-            const input = document.createElement("input");
-            input.type = "range";
-            input.min = initMin;
-            input.max = initMax;
-            input.step = initStep;
-            input.setAttribute("aria-label", plainText(labelText) || key);
+            // The shared mp-slider (#99): value, field, step buttons and ticks; the panel
+            // lines its parts up with the other sliders (layout 'manual')
+            const slider = createSlider({
+                label: labelText,
+                min: initMin, max: initMax, step: initStep, decimals,
+                unit: p.unit === 'deg' ? '°' : p.unit,
+                minText: boundText(p.min, initMin), maxText: boundText(p.max, initMax),
+            }, {
+                short: texLength(labelText) <= 3,
+                ariaLabel: plainText(labelText) || key,
+                lead: playBtn,
+                layout: 'manual',
+                dynamic: typeof p.min === 'string' || typeof p.max === 'string',
+                onInput: (v) => {
+                    params[key] = v * scale;
+                    this.updateAllBounds();
+                    this.plot.requestDraw();
+                },
+            });
+            slider.el.classList.add('matephis-slider');
+            const input = slider.input;
+            if (labelText.includes('$')) texLabels.push(slider.label);
 
-            const maxLabel = document.createElement("span");
-            maxLabel.className = "matephis-slider-max";
-            maxLabel.textContent = boundText(p.max, initMax);
-
-            // Expression bounds may gain a digit later: start with one character spare
-            let spare = typeof p.min === 'string' || typeof p.max === 'string' ? 1 : 0;
-            const reserve = () => {
-                const lo = parseFloat(input.min), hi = parseFloat(input.max);
-                reserveCh(valSpan, valueWidth(lo, hi, decimals, suffix) + spare);
-                reserveCh(minLabel, minLabel.textContent.length + (typeof p.min === 'string' ? spare : 0));
-                reserveCh(maxLabel, maxLabel.textContent.length + (typeof p.max === 'string' ? spare : 0));
-                spare = 0;
-            };
-
-            /** Shows v (slider units) on the slider, the value text and the fill. */
-            const sync = (v) => {
-                input.value = v;
-                const text = show(v);
-                valSpan.textContent = text;
-                input.setAttribute("aria-valuetext", text);
-                paintRange(input);
-            };
+            /** Shows v (slider units) as it is: off the grid for a start value such as π or an animation step. */
+            const sync = (v) => slider.show(v);
             sync(Number(params[key]) / scale);
-            reserve();
 
             const updateBounds = () => {
-                let changed = false;
-                if (typeof p.min === 'string') {
-                    const eMin = evalNum(p.min, `slider ${key} min`);
-                    if (!isNaN(eMin) && parseFloat(input.min) !== eMin) {
-                        input.min = eMin;
-                        minLabel.textContent = boundText(p.min, eMin);
-                        if (params[key] / scale < eMin) params[key] = eMin * scale;
-                        changed = true;
-                    }
-                }
-                if (typeof p.max === 'string') {
-                    const eMax = evalNum(p.max, `slider ${key} max`);
-                    if (!isNaN(eMax) && parseFloat(input.max) !== eMax) {
-                        input.max = eMax;
-                        maxLabel.textContent = boundText(p.max, eMax);
-                        if (params[key] / scale > eMax) params[key] = eMax * scale;
-                        changed = true;
-                    }
-                }
-                if (changed) {
-                    reserve();
-                    sync(params[key] / scale);
-                }
+                let lo = parseFloat(input.min), hi = parseFloat(input.max);
+                const eMin = typeof p.min === 'string' ? evalNum(p.min, `slider ${key} min`) : NaN;
+                const eMax = typeof p.max === 'string' ? evalNum(p.max, `slider ${key} max`) : NaN;
+                const changed = (!isNaN(eMin) && eMin !== lo) || (!isNaN(eMax) && eMax !== hi);
+                if (!changed) return;
+                if (!isNaN(eMin)) lo = eMin;
+                if (!isNaN(eMax)) hi = eMax;
+                slider.setBounds(lo, hi, { minText: boundText(p.min, lo), maxText: boundText(p.max, hi) });
+                if (params[key] / scale < lo) params[key] = lo * scale;
+                if (params[key] / scale > hi) params[key] = hi * scale;
+                sync(params[key] / scale);
             };
             this.sliderUpdaters.push(updateBounds);
 
-            input.addEventListener("input", () => {
-                const v = snapToStep(parseFloat(input.value), parseFloat(input.min), parseFloat(input.max), parseFloat(input.step));
-                params[key] = v * scale;
-                const text = show(v);
-                valSpan.textContent = text;
-                input.setAttribute("aria-valuetext", text);
-                paintRange(input);
-                this.updateAllBounds();
-                this.plot.requestDraw();
-            });
-
-            if (animatedKey(key)) {
-                const playBtn = document.createElement("button");
-                playBtn.type = "button";
-                playBtn.className = "matephis-plot-play-btn";
-                playBtn.innerHTML = icon('play');
-                playBtn.setAttribute("aria-label", `Play ${key}`);
+            if (playBtn) {
+                const name = plainText(labelText) || key;
+                const setPlaying = (on) => {
+                    playBtn.innerHTML = icon(on ? 'pause' : 'play');
+                    playBtn.setAttribute("aria-label", `${on ? 'Pause' : 'Play'} ${name}`);
+                    playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+                };
+                setPlaying(false);
 
                 const anim = { playing: false, frame: null, dir: 1 };
                 const stop = () => {
                     anim.playing = false;
                     if (anim.frame) cancelAnimationFrame(anim.frame);
                     anim.frame = null;
-                    playBtn.innerHTML = icon('play');
-                    playBtn.setAttribute("aria-label", `Play ${key}`);
+                    setPlaying(false);
                 };
                 anim.stop = stop;
                 this.animations.add(anim);
@@ -354,8 +315,7 @@ export class SliderManager {
                 playBtn.addEventListener("click", () => {
                     if (anim.playing) { stop(); return; }
                     anim.playing = true;
-                    playBtn.innerHTML = icon('pause');
-                    playBtn.setAttribute("aria-label", `Pause ${key}`);
+                    setPlaying(true);
 
                     const speed = p.speed !== undefined ? evalNum(p.speed, 'speed') : initStep;
                     const interval = 1000 / (p.fps || 60);
@@ -404,13 +364,11 @@ export class SliderManager {
                     };
                     anim.frame = requestAnimationFrame(loop);
                 });
-                row.appendChild(playBtn);
             }
 
-            row.append(label, valBox, minLabel, input, maxLabel);
-            this.controls.appendChild(row);
-
-            this.paramUIs[key] = { input, valSpan, label, updateBounds, decimals, scale, show, sync };
+            this.controls.appendChild(slider.el);
+            this.sliderEls.push(slider);
+            this.paramUIs[key] = { input, label: slider.label, slider, updateBounds, decimals, scale, show, sync };
         }
 
         this.plot.wrapper.appendChild(this.controls);
@@ -483,6 +441,7 @@ export class SliderManager {
     }
 
     destroy() {
+        this.sliderEls.forEach(sl => sl.destroy());
         this.animations.forEach(a => a.stop());
         this.animations.clear();
         if (this._visibility) { this._visibility.disconnect(); this._visibility = null; }

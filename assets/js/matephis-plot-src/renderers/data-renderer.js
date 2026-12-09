@@ -5,6 +5,7 @@
  * position. Line-like items register their screen polylines in `plotData`
  * for snapping/selection; draggable things register in `handles`.
  */
+import { chromeColors } from '../core/theme.js';
 import { SVG_NS } from './svg-factory.js';
 import { sampleCurve, polylinesToPath } from './curve-sampler.js';
 import { sampleImplicit } from './implicit-sampler.js';
@@ -918,17 +919,17 @@ export const DataMixin = {
         const left = pos.endsWith('left') ? padL + 10 : this.width - padR - 10 - w;
         const top = pos.startsWith('bottom') ? this.height - padB - 10 - totalH : padT + 10;
 
-        const isDark = this._isDark();
+        const chrome = chromeColors(this);
         const rect = document.createElementNS(SVG_NS, "rect");
         rect.setAttribute("x", left); rect.setAttribute("y", top);
         rect.setAttribute("width", w); rect.setAttribute("height", totalH);
-        rect.setAttribute("fill", isDark ? "#181818" : "white");
+        rect.setAttribute("fill", chrome.bg);
         rect.setAttribute("fill-opacity", "0.9");
-        rect.setAttribute("stroke", isDark ? "#333" : "#eee");
+        rect.setAttribute("stroke", chrome.border);
         rect.setAttribute("class", "matephis-plot-legend-bg");
         this.legendGroup.appendChild(rect);
 
-        const textColor = this._adaptColorForTheme("#333");
+        const textColor = chrome.axis;
         let y = top + 10;
         items.forEach((item, i) => {
             const h = rowHeights[i];

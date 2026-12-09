@@ -90,13 +90,13 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 |---|---|---|---|
 | `mp-btn` | an action with a verb | navigation (use a link) | `board-action-btn`, site `.btn`, engine buttons |
 | `mp-btn--primary` | the one main action of a panel (at most one per group) | – | `board-action-primary` |
-| `mp-icon-btn` | well-known tools; needs `aria-label` and a tooltip | anything users must read | `board-tool-btn`, engine icon buttons, `.exam-icon` |
-| `mp-toggle` | a tool or mode that stays on (`aria-pressed`): pen, grid, snap | saved settings | `board-tool-btn.active` |
+| `mp-icon-btn` | well-known tools; needs `aria-label` and a tooltip | anything users must read | `board-tool-btn`; **live** in the plot toolbar and play buttons (#123); other engine icon buttons, `.exam-icon` |
+| `mp-toggle` | a tool or mode that stays on (`aria-pressed`): pen, grid, snap | saved settings | `board-tool-btn.active`; the plot's snap, point, slope, tangent and play (#123) |
 | `mp-switch` | a setting that applies at once: dark theme, pen only, HUD. Square track and knob (D4) | choices in a form submitted later | **live**; the board options checkboxes |
 | `mp-checkbox` | picking several items in a list or a form | settings that apply at once | **live**; styled native input; the exercise menu's "Nascondi soluzione" |
 | `mp-seg` (+ `mp-seg-btn`) | 2–4 exclusive, short options, all visible | 5 or more options | `board-tab-row` / `board-tab-btn` (the grid of equal buttons, inverted ink) |
 | `mp-select` | 5 or more options, or long labels | 2–4 options | **live** (#100): `select.js` upgrades `<select class="mp-select">` into a `role="combobox"` button and a listbox placed by `placeDropdown()` (`floating.js`: below, flips above near the bottom edge). Keys ↓ ↑ Home End PageUp PageDown, type-ahead, Enter/Space/Tab choose, Esc closes; tap chooses, a finger scrolls, a tap outside closes; nothing hover-only. The hidden native `<select>` keeps `.value`, `change` and form submission; setting `.value` from code or changing the options updates it. Used by the playground and `/ui/`; no engine or board code has a `<select>` |
-| `mp-slider` | continuous values, with the value shown (§4.1) | a few discrete values | **live** (`createSlider`); board palm threshold; the plot slider row in PR 4 |
+| `mp-slider` | continuous values, with the value shown (§4.1) | a few discrete values | **live** (`createSlider`); board palm threshold; the plot, physics and sets slider panels (`slider-manager.js`, #123) |
 | `mp-stepper` | small exact steps (speed 1×, pen size) | free numbers | `board-stepper` |
 | `mp-field` | text and numbers | – | board field, search, `.exam-name` |
 | `mp-tabs` (+ `mp-tab`) | switching views inside one panel | actions | `board-seg-row` / `board-seg-btn` (the board's underline tabs), physics tabs |

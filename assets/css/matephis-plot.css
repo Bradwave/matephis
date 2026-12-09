@@ -1,4 +1,7 @@
-/* Matephis Plot Styling */
+/* Matephis Plot Styling
+ * Colours are --mp-* tokens (matephis-tokens.css); controls are the shared mp-* components
+ * (matephis-ui.css): mp-icon-btn / mp-toggle in the toolbar, mp-slider in the slider panel
+ * (#123). The SVG's own colours come from core/theme.js, which reads the same tokens. */
 
 /* ==========================================================================
    Container & layout
@@ -16,10 +19,18 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
+  /* One control: 32 px for a mouse, 40 px for touch, times the scale (the board sets it) */
+  --mp-control: calc(32px * var(--mp-scale, 1));
+}
+
+@media (any-pointer: coarse) {
+  .matephis-plot-container {
+    --mp-control: calc(40px * var(--mp-scale, 1));
+  }
 }
 
 .matephis-plot-container.bordered {
-  border: 1px solid var(--border-color, var(--border, #e1e1e1));
+  border: 1px solid var(--border-color, var(--mp-plot-border));
 }
 
 .matephis-plot-container.align-center {
@@ -43,8 +54,8 @@
 .matephis-plot + div.language-matephis + p:has(> em:only-child) {
   text-align: left;
   font-size: 0.85rem;
-  color: #888;
-  font-family: var(--font);
+  color: var(--mp-muted);
+  font-family: var(--mp-font);
   font-style: normal;
   margin-top: calc(-1 * var(--space-sm, 1rem));
   margin-bottom: var(--space-lg);
@@ -73,7 +84,7 @@
   max-width: 100%;
   height: auto;
   background: transparent;
-  font-family: var(--font-plot, monospace);
+  font-family: var(--mp-font-plot);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -117,7 +128,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 2px var(--accent, #B01A00);
+  box-shadow: inset 0 0 0 2px var(--mp-accent);
   pointer-events: none;
 }
 
@@ -128,9 +139,9 @@
   top: 50%;
   transform: translate(-50%, -50%);
   padding: 6px 12px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  font-family: var(--font, sans-serif);
+  background: color-mix(in srgb, var(--mp-ink) 85%, transparent);
+  color: var(--mp-surface);
+  font-family: var(--mp-font);
   font-size: 0.85rem;
   pointer-events: none;
   opacity: 0;
@@ -143,7 +154,7 @@
 }
 
 .matephis-plot-text {
-  font-family: var(--font-plot, 'Space Mono', monospace) !important;
+  font-family: var(--mp-font-plot) !important;
 }
 
 /* Optional "caption" option */
@@ -151,7 +162,7 @@
   width: 100%;
   margin-top: 6px;
   font-size: 0.85rem;
-  color: #888;
+  color: var(--mp-muted);
   text-align: center;
 }
 
@@ -160,7 +171,7 @@
    ========================================================================== */
 
 .matephis-plot-error {
-  color: #b00020;
+  color: var(--mp-danger);
   border: 1px solid currentColor;
   padding: 5px 8px;
   font-size: 0.85rem;
@@ -168,9 +179,9 @@
 
 .matephis-plot-warnings {
   width: 100%;
-  border-top: 1px solid #ffcc00;
-  background: #fffbe6;
-  color: #5c4b00;
+  border-top: 1px solid var(--mp-warning);
+  background: var(--mp-warning-wash);
+  color: var(--mp-text);
   padding: 10px;
   font-size: 0.85em;
 }
@@ -187,7 +198,7 @@
 .matephis-derivative-plot {
   width: 100%;
   margin: 15px auto 0 auto;
-  border-top: 1px dashed #eee;
+  border-top: 1px dashed var(--mp-line);
   padding-top: 15px;
   display: flex;
   flex-direction: column;
@@ -205,34 +216,38 @@
 }
 
 .matephis-derivative-title {
-  font-family: var(--font-plot, sans-serif);
+  font-family: var(--mp-font-plot);
   font-size: 0.9rem;
   font-weight: bold;
-  color: #666;
+  color: var(--mp-soft);
   margin-bottom: 10px;
   text-align: center;
 }
 
 /* ==========================================================================
    Sliders
-   One grid for the whole panel: every row is a subgrid, so labels, values
-   and tracks line up across sliders. Columns:
+   Every slider is an mp-slider (matephis-ui.css). One grid for the whole panel: every
+   slider is a subgrid, so labels, values and tracks line up across sliders. Columns:
    [play] [label] [value] [min] [track] [max]
    ========================================================================== */
 
 .matephis-plot-controls {
+  --pc-gap: 10px;
   width: 100%;
   max-width: 600px;
-  padding: 12px 16px;
-  background: var(--plot-bg, #fff);
-  border-top: 1px solid var(--border, #e1e1e1);
+  padding: 10px 16px;
+  background: var(--mp-plot-bg);
+  border-top: 1px solid var(--mp-line);
   display: grid;
   grid-template-columns:
     [label] fit-content(14em) [val] auto [min] auto [track] minmax(4rem, 1fr) [max] auto;
-  column-gap: 10px;
-  row-gap: 6px;
+  column-gap: var(--pc-gap);
+  row-gap: 0;
   margin-top: 10px;
   box-sizing: border-box;
+  font-family: var(--mp-font-plot);
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .matephis-plot-controls.has-play {
@@ -240,130 +255,86 @@
     [play] auto [label] fit-content(14em) [val] auto [min] auto [track] minmax(4rem, 1fr) [max] auto;
 }
 
-/* Base row: also used as a plain flex row by the physics clock */
-.matephis-slider-row {
-  --slider-track: #d4d4d4;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-plot, monospace);
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.matephis-plot-controls > .matephis-slider-row {
-  display: grid;
+/* [data-layout] outranks mp-slider's own template: the panel places the parts */
+.matephis-plot-controls > .mp-slider[data-layout] {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  align-items: center;
+  grid-template-areas: none;
+  column-gap: var(--pc-gap);
+  padding-bottom: 0;
 }
 
-.matephis-plot-controls .matephis-plot-play-btn { grid-column: play; }
-.matephis-plot-controls .matephis-slider-label { grid-column: label; }
-.matephis-plot-controls .matephis-slider-val { grid-column: val; }
-.matephis-plot-controls .matephis-slider-min { grid-column: min; }
-.matephis-plot-controls input[type=range] { grid-column: track; }
-.matephis-plot-controls .matephis-slider-max { grid-column: max; }
-
-.matephis-slider-label {
-  font-weight: bold;
-  color: var(--text, #0d0d0d);
-  overflow-wrap: anywhere;
-}
+.matephis-plot-controls .mp-slider > * { grid-area: auto; grid-row: 1; }
+.matephis-plot-controls .mp-slider-lead { grid-column: play; }
+.matephis-plot-controls .mp-slider-label { grid-column: label; color: var(--mp-text); overflow-wrap: anywhere; }
+.matephis-plot-controls .mp-slider-val { grid-column: val; justify-self: end; }   /* numbers line up with or without "=" */
+.matephis-plot-controls .mp-slider-min { grid-column: min; justify-self: end; text-align: right; }
+.matephis-plot-controls .mp-slider-track { grid-column: track; min-width: 4rem; }
+.matephis-plot-controls .mp-slider-max { grid-column: max; justify-self: start; }
 
 /* TeX labels: no extra MathJax margins inside the grid cell */
-.matephis-slider-label mjx-container {
+.matephis-plot-controls .mp-slider-label mjx-container {
   margin: 0 !important;
 }
 
-.matephis-slider-val {
-  display: flex;
-  align-items: baseline;
-  white-space: nowrap;
-}
-
-.matephis-slider-eq {
-  color: var(--secondary-text, #8a8a8a);
-  margin-right: 0.6ch;
-}
-
-.matephis-slider-num {
-  /* Width (in ch) is set from the slider range, so the text never resizes the track */
-  display: inline-block;
-  text-align: left;
-  color: var(--accent, #B01A00);
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-}
-
-.matephis-slider-min,
-.matephis-slider-max {
-  display: inline-block;
-  font-size: 0.8em;
-  color: var(--secondary-text, #8a8a8a);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.matephis-slider-min {
-  /* Hugs the track */
-  justify-self: end;
-  text-align: right;
-}
-
-.matephis-slider-max {
-  justify-self: start;
-  text-align: left;
-}
-
-/* Physics clock readout ("t = 1.23 s") */
-.matephis-slider-label-group {
-  flex: none;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  margin: 0 4px;
+/* Play / pause: an mp-icon-btn, a little smaller than a toolbar button */
+.matephis-plot-controls .mp-slider-lead {
+  width: calc(var(--mp-control) * 0.85);
+  height: calc(var(--mp-control) * 0.85);
 }
 
 /* --- Stacked: label and value above, bounds and track below ------------- */
 
 .matephis-plot-controls.stacked {
   grid-template-columns: [min] auto [track] minmax(4rem, 1fr) [max] auto;
-  row-gap: 10px;
+  row-gap: 4px;
 }
 
 .matephis-plot-controls.stacked.has-play {
   grid-template-columns: [play] auto [min] auto [track] minmax(4rem, 1fr) [max] auto;
 }
 
-.matephis-plot-controls.stacked > .matephis-slider-row {
-  grid-template-rows: auto auto;
-  row-gap: 0;
-}
-
-.matephis-plot-controls.stacked .matephis-plot-play-btn { grid-row: 1 / span 2; }
-.matephis-plot-controls.stacked .matephis-slider-label { grid-row: 1; grid-column: min / max; }
-.matephis-plot-controls.stacked .matephis-slider-val { grid-row: 1; grid-column: max; justify-content: flex-end; }
-.matephis-plot-controls.stacked .matephis-slider-min,
-.matephis-plot-controls.stacked input[type=range],
-.matephis-plot-controls.stacked .matephis-slider-max { grid-row: 2; }
+.matephis-plot-controls.stacked .mp-slider-lead { grid-row: 1 / span 2; align-self: center; }
+.matephis-plot-controls.stacked .mp-slider-label { grid-row: 1; grid-column: min / max; align-self: end; }
+.matephis-plot-controls.stacked .mp-slider-val { grid-row: 1; grid-column: max; justify-self: end; }
+.matephis-plot-controls.stacked .mp-slider-min,
+.matephis-plot-controls.stacked .mp-slider-track,
+.matephis-plot-controls.stacked .mp-slider-max { grid-row: 2; }
 
 /* --- Bordered: one table, rows split by lines ---------------------------- */
 
 .matephis-plot-controls.slider-bordered {
-  border: 1px solid var(--border, #e1e1e1);
+  border: 1px solid var(--mp-line);
   padding: 0;
   row-gap: 0;
 }
 
-.matephis-plot-controls.slider-bordered > .matephis-slider-row {
-  padding: 6px 12px;
+.matephis-plot-controls.slider-bordered > .mp-slider {
+  padding: 4px 12px;
 }
 
-.matephis-plot-controls.slider-bordered > .matephis-slider-row + .matephis-slider-row {
-  border-top: 1px solid var(--border, #e1e1e1);
+.matephis-plot-controls.slider-bordered > .mp-slider + .mp-slider {
+  border-top: 1px solid var(--mp-line);
 }
 
-/* --- Track and thumb: a thin line and an upright bar --------------------- */
+/* --- The physics clock ("t = 1.23 s"): a plain range row until PR 5 (#123) ---- */
+
+.matephis-slider-row {
+  --slider-track: var(--mp-line-strong);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mp-font-plot);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.matephis-slider-label-group {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  margin: 0 4px;
+}
 
 .matephis-slider-row input[type=range] {
   --fill: 0%;
@@ -387,7 +358,7 @@
   height: 2px;
   border-radius: 0;
   background: linear-gradient(to right,
-      var(--accent, #B01A00) 0 var(--fill),
+      var(--mp-accent) 0 var(--fill),
       var(--slider-track) var(--fill) 100%);
 }
 
@@ -395,7 +366,7 @@
   height: 2px;
   border-radius: 0;
   background: linear-gradient(to right,
-      var(--accent, #B01A00) 0 var(--fill),
+      var(--mp-accent) 0 var(--fill),
       var(--slider-track) var(--fill) 100%);
 }
 
@@ -407,7 +378,7 @@
   background: var(--mp-ink);
   border: none;
   border-radius: 0;
-  box-shadow: 0 0 0 2px var(--plot-bg, #fff);
+  box-shadow: 0 0 0 2px var(--mp-plot-bg);
   cursor: grab;
 }
 
@@ -417,26 +388,16 @@
   background: var(--mp-ink);
   border: none;
   border-radius: 0;
-  box-shadow: 0 0 0 2px var(--plot-bg, #fff);
+  box-shadow: 0 0 0 2px var(--mp-plot-bg);
   cursor: grab;
 }
 
-.matephis-slider-row input[type=range]:active::-webkit-slider-thumb {
-  cursor: grabbing;
-}
-
-.matephis-slider-row input[type=range]:active::-moz-range-thumb {
-  cursor: grabbing;
-}
+.matephis-slider-row input[type=range]:active::-webkit-slider-thumb { cursor: grabbing; }
+.matephis-slider-row input[type=range]:active::-moz-range-thumb { cursor: grabbing; }
 
 /* Focus: the bar itself turns red, with no ring (#97) */
-.matephis-slider-row input[type=range]:focus-visible::-webkit-slider-thumb {
-  background: var(--mp-focus);
-}
-
-.matephis-slider-row input[type=range]:focus-visible::-moz-range-thumb {
-  background: var(--mp-focus);
-}
+.matephis-slider-row input[type=range]:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); }
+.matephis-slider-row input[type=range]:focus-visible::-moz-range-thumb { background: var(--mp-focus); }
 
 @media (pointer: coarse) {
   .matephis-slider-row input[type=range] {
@@ -455,8 +416,7 @@
   }
 }
 
-/* Play / pause */
-.matephis-plot-play-btn {
+.matephis-physics-clock .matephis-plot-play-btn {
   background: none;
   border: none;
   cursor: pointer;
@@ -466,21 +426,21 @@
   justify-content: center;
   opacity: 0.7;
   min-width: 24px;
-  color: #1f1f1f;
+  color: var(--mp-text);
 }
 
-.matephis-plot-play-btn:hover {
+.matephis-physics-clock .matephis-plot-play-btn:hover {
   opacity: 1;
 }
 
-.matephis-plot-play-btn svg {
+.matephis-physics-clock .matephis-plot-play-btn svg {
   width: 20px;
   height: 20px;
   pointer-events: none;
 }
 
 /* ==========================================================================
-   Toolbar
+   Toolbar: one strip of mp-icon-btn (on/off ones are mp-toggle, ink when on)
    ========================================================================== */
 
 .matephis-plot-toolbar {
@@ -488,74 +448,22 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px auto 0;
+  border: 1px solid var(--mp-line);
+  background: var(--mp-plot-bg);
 }
 
 .matephis-plot-btn {
-  background: #f0f0f0;
-  color: #1f1f1f;
-  border: none;
-  border-radius: 0;
-  width: 32px;
-  height: 32px;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  line-height: normal !important;
-  cursor: pointer;
-  user-select: none;
-  box-sizing: border-box !important;
   touch-action: manipulation;
 }
 
-@media (pointer: coarse) {
-  .matephis-plot-btn {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-.matephis-plot-btn:not(.active):hover {
-  background: #e0e0e0;
-}
-
-.matephis-plot-btn:active {
-  background: #d0d0d0;
-}
-
-.matephis-plot-btn.active {
-  background: var(--accent, #B01A00);
-  color: #fff;
-}
-
-.matephis-plot-btn svg {
-  display: block !important;
-  width: 20px !important;
-  height: 20px !important;
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  background: none !important;
-  box-shadow: none !important;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.matephis-plot-btn:hover svg,
-.matephis-plot-btn.active svg {
-  opacity: 1;
-}
-
 .matephis-plot-separator {
+  align-self: stretch;
   width: 1px;
-  height: 24px;
-  background: #ddd;
-  margin: 4px;
+  margin: calc(var(--mp-control) * 0.2) 2px;
+  background: var(--mp-line);
 }
 
 .matephis-hidden {
@@ -595,10 +503,10 @@
 }
 
 .matephis-plot-cell-label {
-  font-family: var(--font-plot, monospace);
+  font-family: var(--mp-font-plot);
   font-weight: bold;
   font-size: 0.9rem;
-  color: var(--accent, #B01A00);
+  color: var(--mp-accent);
   margin-bottom: 2px;
 }
 
@@ -610,7 +518,7 @@
 .matephis-plot-group-caption {
   grid-column: 1 / -1;
   font-size: 0.85rem;
-  color: #888;
+  color: var(--mp-muted);
   text-align: center;
 }
 
@@ -625,7 +533,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--mp-surface) 88%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overscroll-behavior: contain;
@@ -649,8 +557,8 @@ html.matephis-lightbox-open {
 }
 
 .matephis-plot-container.matephis-in-lightbox {
-  background: var(--plot-bg, var(--bg, #fff));
-  border: 1px solid var(--border, #e1e1e1);
+  background: var(--mp-plot-bg);
+  border: 1px solid var(--mp-plot-border);
   padding-bottom: 8px;
 }
 
@@ -674,7 +582,7 @@ html.matephis-lightbox-open {
   justify-content: center;
   background: none;
   border: none;
-  color: #333;
+  color: var(--mp-text);
   cursor: pointer;
   z-index: 1;
 }
@@ -685,91 +593,44 @@ html.matephis-lightbox-open {
 }
 
 .matephis-lightbox-close:hover {
-  color: var(--accent, #B01A00);
+  color: var(--mp-accent);
 }
 
 /* ==========================================================================
-   Dark mode
+   Dark mode: the tokens switch by themselves. These keep an SVG drawn in the other
+   theme right until its next draw (core/theme.js colours it on every draw).
    ========================================================================== */
 
 [data-theme="dark"] .matephis-plot-container {
-  background: var(--plot-bg, var(--bg));
-  border-color: var(--plot-border, var(--border));
+  background: var(--mp-plot-bg);
+  border-color: var(--mp-plot-border);
 }
 
 [data-theme="dark"] .matephis-plot-bg {
-  fill: var(--plot-bg, var(--bg)) !important;
+  fill: var(--mp-plot-bg) !important;
 }
 
 [data-theme="dark"] .matephis-plot-axis {
-  stroke: var(--plot-axis, #e2e8f0) !important;
+  stroke: var(--mp-plot-axis) !important;
 }
 
 [data-theme="dark"] .matephis-plot-arrow {
-  fill: var(--plot-axis, #e2e8f0) !important;
-  stroke: var(--plot-axis, #e2e8f0) !important;
+  fill: var(--mp-plot-axis) !important;
+  stroke: var(--mp-plot-axis) !important;
 }
 
 [data-theme="dark"] .matephis-plot-grid line {
-  stroke: var(--plot-grid, #333333) !important;
+  stroke: var(--mp-plot-grid) !important;
 }
 
 /* Only numbers and axis labels are recoloured: data labels keep their series color */
 [data-theme="dark"] .matephis-plot-numbers text,
 [data-theme="dark"] .matephis-plot-axes text {
-  fill: var(--plot-text, #c9cbcf) !important;
+  fill: var(--mp-plot-text) !important;
 }
 
 [data-theme="dark"] .matephis-plot-text {
-  stroke: var(--plot-text-halo, var(--bg)) !important;
-}
-
-[data-theme="dark"] .matephis-plot-controls {
-  background: var(--plot-bg, var(--bg));
-  border-top-color: var(--border, #282828);
-}
-
-[data-theme="dark"] .matephis-plot-btn {
-  background: #252525;
-  color: #e0e0e0;
-}
-
-[data-theme="dark"] .matephis-plot-btn:hover {
-  background: #383838;
-}
-
-[data-theme="dark"] .matephis-plot-btn.active {
-  background: var(--accent, #B01A00);
-  color: #fff;
-}
-
-[data-theme="dark"] .matephis-plot-play-btn {
-  color: #e0e0e0;
-}
-
-[data-theme="dark"] .matephis-slider-row {
-  --slider-track: #3a3a3a;
-}
-
-[data-theme="dark"] .matephis-derivative-title {
-  color: #aaaaaa;
-}
-
-[data-theme="dark"] .matephis-derivative-plot {
-  border-top-color: #333333;
-}
-
-[data-theme="dark"] .matephis-plot-warnings {
-  background: #2a2510;
-  color: #f0e2a8;
-}
-
-[data-theme="dark"] .matephis-lightbox {
-  background: rgba(10, 10, 12, 0.88);
-}
-
-[data-theme="dark"] .matephis-lightbox-close {
-  color: var(--title, #ebebeb);
+  stroke: var(--mp-plot-halo) !important;
 }
 
 /* ==========================================================================

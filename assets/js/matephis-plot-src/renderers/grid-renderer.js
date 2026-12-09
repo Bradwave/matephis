@@ -1,6 +1,7 @@
 /**
  * Grid, Axes, Tick Numbers and Axis Labels (mixed into MatephisPlot)
  */
+import { chromeColors } from '../core/theme.js';
 import { SVG_NS } from './svg-factory.js';
 
 const MAX_LINES = 2000;
@@ -105,9 +106,9 @@ export const GridMixin = {
         const right = W - padR, bottom = H - padB;
         const cfg = this.config;
 
-        const isDark = this._isDark();
-        const gridColor = isDark ? "#404040" : "#808080";
-        const axisColor = isDark ? "#e2e8f0" : "#333";
+        const chrome = chromeColors(this);
+        const gridColor = chrome.grid;
+        const axisColor = chrome.axis;
         this._axisColor = axisColor;
 
         this.gridGroup.setAttribute("opacity", cfg.gridOpacity !== undefined ? cfg.gridOpacity : 0.8);
@@ -188,7 +189,7 @@ export const GridMixin = {
         if (!cfg.boxPlot && !isXLog && !isYLog && cfg.polar !== true &&
             xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0 &&
             (cfg.showXNumbers !== false || cfg.showYNumbers !== false)) {
-            this._text(mapX(0) - 5, mapY(0) + 15, "0", "end", "auto", "#666", "normal", "normal", this.numbersGroup, numberSize);
+            this._text(mapX(0) - 5, mapY(0) + 15, "0", "end", "auto", chromeColors(this).text, "normal", "normal", this.numbersGroup, numberSize);
         }
 
         this._drawAxes(cs, x0, y0, axisColor);
@@ -243,7 +244,7 @@ export const GridMixin = {
         }
 
         const fs = sticky ? baseFs * 0.85 : baseFs;
-        const col = sticky ? "#999" : "#666";
+        const col = sticky ? chromeColors(this).muted : chromeColors(this).text;
         xVals.forEach(x => {
             let px = mapX(x);
             let align = "middle";
@@ -281,7 +282,7 @@ export const GridMixin = {
         }
 
         const fs = sticky ? baseFs * 0.85 : baseFs;
-        const col = sticky ? "#999" : "#666";
+        const col = sticky ? chromeColors(this).muted : chromeColors(this).text;
         yVals.forEach(y => {
             let py = mapY(y);
             let baseline = "middle";
@@ -316,7 +317,7 @@ export const GridMixin = {
             if (cfg.showXNumbers !== false) {
                 const px = mapX(r);
                 if (px >= padL && px <= right && cy >= padT && cy <= bottom) {
-                    this._text(px, cy + 12, formatTick(r, false, rStep), "middle", "hanging", "#666", "normal", "normal", this.numbersGroup, numberSize);
+                    this._text(px, cy + 12, formatTick(r, false, rStep), "middle", "hanging", chromeColors(this).text, "normal", "normal", this.numbersGroup, numberSize);
                 }
             }
         });
@@ -344,7 +345,7 @@ export const GridMixin = {
 
             const label = isDeg ? `${Math.round(k * 360 / steps)}°` : `${k === 0 ? "0" : formatPi(rad)} rad`;
             if (px >= padL && px <= right && py >= padT && py <= bottom) {
-                this._text(px, py, label, align, baseline, "#666", "normal", "normal", this.numbersGroup, numberSize);
+                this._text(px, py, label, align, baseline, chromeColors(this).text, "normal", "normal", this.numbersGroup, numberSize);
             }
         }
     },

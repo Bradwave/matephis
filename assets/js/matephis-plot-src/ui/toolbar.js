@@ -1,5 +1,6 @@
 /**
- * Toolbar buttons for Matephis Plot
+ * Toolbar buttons for Matephis Plot: the shared mp-icon-btn, and mp-toggle for on/off
+ * buttons (selected = ink, D2). matephis-plot-btn stays as the engines' and board's hook.
  */
 import { icon, hasIcon } from '../../matephis-ui/icons.js';
 
@@ -14,7 +15,7 @@ import { icon, hasIcon } from '../../matephis-ui/icons.js';
 export function createButton(iconName, title, onClick, opts = {}) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "matephis-plot-btn";
+    b.className = opts.toggle ? "mp-icon-btn mp-toggle matephis-plot-btn" : "mp-icon-btn matephis-plot-btn";
     b.title = title;
     b.setAttribute("aria-label", title);
     if (opts.toggle) b.setAttribute("aria-pressed", "false");

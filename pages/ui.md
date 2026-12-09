@@ -26,7 +26,7 @@ mp-slider demos, the mp-tooltip (#99) and the mp-select dropdowns (#100).
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.2" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.28" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.29" rel="stylesheet" />
 
 <style>
   .uispec { font-family: var(--font); color: var(--text); }

@@ -14,6 +14,7 @@
  *   interaction/pointer.js      mouse, touch, wheel, keyboard
  *   ui/plot-toolbar.js          toolbar
  */
+import { chromeColors, resetChrome } from './theme.js';
 import { createPalettes, validateConfig, parseAspectRatio, cssLength, adaptColorForTheme } from './config.js';
 import { CoordinateSystem } from './coordinate-system.js';
 import { ExpressionCompiler, substituteLabel } from '../parser/expression-parser.js';
@@ -96,6 +97,7 @@ export class MatephisPlot {
         this._applyLayout();
         this.palettes = createPalettes(this._isDark());
         this._listen(window, 'matephis-theme-change', () => {
+            resetChrome(this);
             this.palettes = createPalettes(this._isDark());
             this.draw();
         });
@@ -559,7 +561,7 @@ export class MatephisPlot {
         t.textContent = str;
         if (outline) {
             t.style.paintOrder = "stroke";
-            t.style.stroke = dark ? "#181818" : "#fff";
+            t.style.stroke = chromeColors(this).halo;
             t.style.strokeWidth = "2.5px";
         }
         parent.appendChild(t);
@@ -568,7 +570,7 @@ export class MatephisPlot {
 
     _renderMathJax(text, x, y, baseSize, color, anchor, baseline, parent) {
         // "labelHalo": true outlines formulas like plain labels (off by default in plots)
-        const halo = this.config.labelHalo === true ? { color: this._isDark() ? "#181818" : "#fff" } : null;
+        const halo = this.config.labelHalo === true ? { color: chromeColors(this).halo } : null;
         return renderMathJaxLabel(text, x, y, baseSize, color, anchor, baseline, parent,
             () => this._text(x, y, text, anchor, baseline, color, "normal", "normal", parent, baseSize), { halo, owner: this });
     }
@@ -669,7 +671,7 @@ export class MatephisPlot {
         clone.removeAttribute('class');
         clone.setAttribute('font-family', getComputedStyle(this.svg).fontFamily || 'monospace');
         const bg = clone.querySelector('.matephis-plot-bg');
-        if (bg) bg.setAttribute('fill', this._isDark() ? '#181818' : '#fff');
+        if (bg) bg.setAttribute('fill', chromeColors(this).bg);
         return new XMLSerializer().serializeToString(clone);
     }
 
