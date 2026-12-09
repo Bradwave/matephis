@@ -935,7 +935,7 @@ select.mp-select-native {
     transform: translateY(25%) rotate(225deg);
 }
 
-/* As wide as the longest option (all of them stacked, unseen), like the native select */
+/* As wide as the longest option (all of them stacked, unseen, drawn by CSS), like the native select */
 .mp-select-value {
     display: grid;
     min-width: 0;
@@ -954,6 +954,11 @@ select.mp-select-native {
 .mp-select-sizer {
     display: grid;
     visibility: hidden;
+}
+
+/* The labels come from data-label, so the button's text (and a copy of it) is the value only */
+.mp-select-sizer > *::before {
+    content: attr(data-label);
 }
 
 @media (hover: hover) {

@@ -118,8 +118,9 @@ export function upgradeSelect(sel) {
             if (off) it.setAttribute('aria-disabled', 'true');
             list.append(it);
             items.push(it); labels.push(text); disabled.push(off);
+            // drawn by CSS from data-label, so the button's text stays the chosen value only
             const s = document.createElement('span');
-            s.textContent = text;
+            s.dataset.label = text;
             sizer.append(s);
         });
         const n = name();
