@@ -223,10 +223,22 @@
         return ' (riga ' + before.length + ', colonna ' + (before[before.length - 1].length + 1) + ')';
     }
 
+    /** The example whose JSON is exactly this text, or '' once it was edited by hand. */
+    function matchingExample(text) {
+        var examples = EXAMPLES[engineSel.value], t = text.trim();
+        var names = Object.keys(examples);
+        for (var i = 0; i < names.length; i++) {
+            if (pretty(examples[names[i]]) === t) return names[i];
+        }
+        return '';
+    }
+
     function render() {
         var text = source.value;
         var engine = engineSel.value;
         store('matephis-playground-' + engine, text);
+        // Esempio shows the example on screen, and "—" when the JSON is not one (#121)
+        exampleSel.value = matchingExample(text);
         var cfg;
         try {
             cfg = JSON.parse(text);
@@ -296,7 +308,6 @@
     });
     exampleSel.addEventListener('change', function () {
         loadExample(exampleSel.value);
-        exampleSel.value = '';
     });
     source.addEventListener('input', scheduleRender);
     source.addEventListener('keydown', function (e) {

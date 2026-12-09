@@ -28,4 +28,4 @@ ui: true
   import { upgradeSelects } from '{{ site.baseurl }}/assets/js/matephis-ui/select.js?v={{ site.data.engines.ui.js }}';
   upgradeSelects(document.getElementById('playground'));
 </script>
-<script src="{{ site.baseurl }}/assets/js/matephis-playground.js?v=0.11"></script>
+<script src="{{ site.baseurl }}/assets/js/matephis-playground.js?v=0.12"></script>
