@@ -101,4 +101,14 @@ describe('mp-slider: il cursore durante il trascinamento (#123)', () => {
         s.destroy();
         expect(html().contains('mp-grabbing')).toBe(false);
     });
+
+    it('il tasto destro non lascia mp-grabbing attivo e show() imposta step="any" per valori fuori griglia', () => {
+        const { s, track } = make();
+        track.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 2, pointerId: 9, target: s.input });
+        expect(html().contains('mp-grabbing')).toBe(false);
+        s.show(Math.PI);
+        expect(s.input.step).toBe('any');
+        s.set(3);
+        expect(s.input.step).toBe(1);
+    });
 });

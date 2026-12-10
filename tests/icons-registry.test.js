@@ -44,13 +44,18 @@ describe('icon registry', () => {
         for (const name of used) expect(files, name).toContain(name);
     });
 
-    it('layouts name only registered icons', () => {
-        const html = [...walk(path.join(ROOT, '_layouts')), ...walk(path.join(ROOT, '_includes'))].filter((f) => f.endsWith('.html'));
+    it('layouts and pages name only registered icons, and icon() sets aria-hidden by default', async () => {
+        const html = [
+            ...walk(path.join(ROOT, '_layouts')),
+            ...walk(path.join(ROOT, '_includes')),
+            ...walk(path.join(ROOT, 'pages')),
+        ].filter((f) => f.endsWith('.html') || f.endsWith('.md'));
         let n = 0;
         for (const f of html) {
             for (const m of fs.readFileSync(f, 'utf8').matchAll(/\{%\s*icon\s+([\w-]+)/g)) { n++; expect(files, `${m[1]} in ${f}`).toContain(m[1]); }
         }
         expect(n).toBeGreaterThan(10);
+        expect(fs.readFileSync(path.join(ROOT, 'pages/ui.md'), 'utf8')).not.toMatch(/<svg\b/);
     });
 
     it('engine UI does not embed icon SVG markup', () => {

@@ -69,6 +69,7 @@ export function upgradeSelect(sel) {
     face.className = 'mp-select-value';
     const shown = document.createElement('span');
     shown.className = 'mp-select-shown';
+    shown.id = id + '-shown';
     const sizer = document.createElement('span');
     sizer.className = 'mp-select-sizer';
     sizer.setAttribute('aria-hidden', 'true');
@@ -124,23 +125,30 @@ export function upgradeSelect(sel) {
             sizer.append(s);
         });
         const n = name();
-        if (n) button.setAttribute('aria-label', n); else button.removeAttribute('aria-label');
+        if (n) {
+            button.setAttribute('aria-label', n);
+            button.setAttribute('aria-describedby', shown.id);
+        } else {
+            button.removeAttribute('aria-label');
+            button.removeAttribute('aria-describedby');
+        }
     }
 
     function paint() {
         const i = getIndex();
-        shown.textContent = i >= 0 ? labels[i] ?? sel.options[i].text : '';
+        const opt = i >= 0 ? sel.options[i] : null;
+        shown.textContent = opt ? (opt.label || opt.text || '') : (i >= 0 ? (labels[i] ?? '') : '');
         items.forEach((it, k) => {
             it.setAttribute('aria-selected', String(k === i));
             it.classList.toggle('is-active', isOpen && k === active);
         });
         button.disabled = sel.disabled;
-        if (isOpen && active >= 0) button.setAttribute('aria-activedescendant', items[active].id);
+        if (isOpen && active >= 0 && items[active]) button.setAttribute('aria-activedescendant', items[active].id);
         else button.removeAttribute('aria-activedescendant');
     }
 
     function setActive(i, scroll = true) {
-        if (i < 0) return;
+        if (i < 0 || i >= items.length || disabled[i]) return;
         active = i;
         paint();
         if (scroll) {
@@ -175,6 +183,7 @@ export function upgradeSelect(sel) {
     function close(focus = true) {
         if (!isOpen) return;
         isOpen = false;
+        active = -1;
         list.hidden = true;
         button.setAttribute('aria-expanded', 'false');
         wrap.classList.remove('is-open');
@@ -206,7 +215,8 @@ export function upgradeSelect(sel) {
         const now = Date.now();
         typed = (now - typedAt < TYPE_MS ? typed : '') + ch;
         typedAt = now;
-        return typeAhead(labels, disabled, active, typed);
+        const from = isOpen ? active : getIndex();
+        return typeAhead(labels, disabled, from, typed);
     }
 
     // --- keyboard (the focus never leaves the button) ---
@@ -219,7 +229,8 @@ export function upgradeSelect(sel) {
             if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 e.preventDefault();
                 const j = typeKey(k);
-                open(j);
+                if (j >= 0) open(j);
+                else typed = '';
             }
             return;
         }
@@ -281,9 +292,34 @@ export function upgradeSelect(sel) {
             set(v) { native[prop].set.call(this, v); paint(); },
         });
     }
-    const refresh = () => { build(); paint(); if (isOpen) { if (!items.length) close(false); else { place(); setActive(Math.min(active, items.length - 1)); } } };
+    const nearestEnabled = (idx) => {
+        if (!items.length) return -1;
+        const clamped = Math.max(0, Math.min(idx < 0 ? 0 : idx, items.length - 1));
+        if (!disabled[clamped]) return clamped;
+        const down = move(disabled, clamped, 1);
+        if (down >= 0 && !disabled[down]) return down;
+        const up = move(disabled, clamped, -1);
+        if (up >= 0 && !disabled[up]) return up;
+        return edge(disabled);
+    };
+    const refresh = () => {
+        build();
+        if (isOpen) {
+            if (!items.length) {
+                active = -1;
+                close(false);
+                return;
+            }
+            active = nearestEnabled(active);
+            paint();
+            place();
+            if (active >= 0) setActive(active);
+            return;
+        }
+        paint();
+    };
     const mo = new MutationObserver(refresh);
-    mo.observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'label', 'selected', 'aria-label'] });
+    mo.observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'label', 'selected', 'aria-label', 'aria-labelledby'] });
     const onChange = () => paint();
     sel.addEventListener('change', onChange);
     const form = sel.form;

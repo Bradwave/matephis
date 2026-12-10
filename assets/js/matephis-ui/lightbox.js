@@ -17,6 +17,7 @@ function overlay(closeIcon) {
         root.className = 'matephis-lightbox';
         root.setAttribute('role', 'dialog');
         root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-label', 'Visualizzazione ingrandita');
         root.hidden = true;
 
         const closeBtn = document.createElement('button');
@@ -35,6 +36,8 @@ function overlay(closeIcon) {
 
         root.append(closeBtn, stage, caption);
         document.body.appendChild(root);
+    } else if (!root.getAttribute('aria-label') && !root.getAttribute('aria-labelledby')) {
+        root.setAttribute('aria-label', 'Visualizzazione ingrandita');
     }
     return {
         root,
@@ -43,6 +46,8 @@ function overlay(closeIcon) {
         caption: root.querySelector('.matephis-lightbox-caption'),
     };
 }
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Shows `node` in the lightbox, closing whatever it showed before.
@@ -63,8 +68,43 @@ export function openLightbox(node, opts = {}) {
     ov.root.hidden = false;
     document.documentElement.classList.add('matephis-lightbox-open');
 
+    // Keep Tab and screen readers inside the dialog without clobbering elements already inert
+    // (for example .container when opened on top of the oral exam overlay).
+    const madeInert = [];
+    if (document.body && ov.root.parentNode === document.body) {
+        for (const sib of [...document.body.children]) {
+            if (sib === ov.root || sib.classList?.contains('mp-tooltip') || sib.inert) continue;
+            sib.inert = true;
+            madeInert.push(sib);
+        }
+    }
+
     let open = true;
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    const onKey = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            close();
+            return;
+        }
+        if (e.key === 'Tab' && typeof ov.root.querySelectorAll === 'function') {
+            const list = [...ov.root.querySelectorAll(FOCUSABLE)].filter((el) => !el.hidden && el.offsetParent !== null);
+            if (!list.length) {
+                e.preventDefault();
+                ov.closeBtn.focus();
+                return;
+            }
+            const first = list[0], last = list[list.length - 1];
+            const cur = document.activeElement;
+            if (e.shiftKey && (cur === first || !ov.root.contains(cur))) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && (cur === last || !ov.root.contains(cur))) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    };
     const onBackdrop = (e) => { if (e.target === ov.root || e.target === ov.stage) close(); };
     const onCloseBtn = (e) => { e.stopPropagation(); close(); };
 
@@ -80,6 +120,7 @@ export function openLightbox(node, opts = {}) {
         ov.caption.textContent = '';
         ov.root.hidden = true;
         document.documentElement.classList.remove('matephis-lightbox-open');
+        madeInert.forEach((sib) => { sib.inert = false; });
         if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
     }
 

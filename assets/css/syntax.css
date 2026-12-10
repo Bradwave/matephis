@@ -38,9 +38,9 @@ span.linenos.special {
   background-color: var(--mp-code-line)
 }
 
-/* Highlighted line: light grey */
+/* Code block background: matches pre (--mp-code-bg) in both themes */
 .highlight {
-  background: var(--mp-surface);
+  background: var(--mp-code-bg);
 }
 
 /* Background: white */

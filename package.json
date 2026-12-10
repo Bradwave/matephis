@@ -4,8 +4,9 @@
   "private": true,
   "description": "Matephis - Matematica e Fisica con grafici interattivi",
   "scripts": {
-    "build": "npm run build:palette && npm run build:plot && npm run build:physics && npm run build:sets && npm run build:board && npm run build:bench",
+    "build": "npm run build:palette && npm run build:select && npm run build:plot && npm run build:physics && npm run build:sets && npm run build:board && npm run build:bench",
     "build:palette": "node tools/build/palette.mjs",
+    "build:select": "esbuild assets/js/matephis-ui/select.js --bundle --target=es2019 --format=esm --minify --sourcemap --outfile=assets/js/matephis-select.js",
     "build:plot": "esbuild assets/js/matephis-plot-src/index.js --bundle --target=es2019 --loader:.svg=text --format=iife --global-name=MatephisPlotBundle --footer:js=\"if(typeof module==='object'&&module.exports){module.exports=MatephisPlotBundle.default;}\" --minify --sourcemap --outfile=assets/js/matephis-plot.js",
     "build:physics": "node tools/build/engines.mjs physics",
     "build:sets": "node tools/build/engines.mjs sets",

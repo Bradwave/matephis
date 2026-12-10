@@ -449,11 +449,7 @@ body.board-body {
 }
 
 .board-footprint-btn.is-warning:not(.active) {
-    color: #b45309;
-}
-
-[data-theme="dark"] .board-footprint-btn.is-warning:not(.active) {
-    color: #fbbf24;
+    color: var(--mp-warning);
 }
 
 .board-footprint-btn.is-warning::before {
@@ -595,7 +591,7 @@ body.board-body {
 
 .board-pen-section {
     display: grid;
-    grid-template-columns: repeat(5, var(--bu));
+    grid-template-columns: repeat(4, var(--bu));
     gap: 2px;
 }
 
@@ -972,9 +968,9 @@ body.board-body {
 
 @media (hover: hover) {
 .board-action-btn.is-danger:hover:not(:disabled) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 }
 
@@ -1009,9 +1005,9 @@ body.board-body {
 }
 
 .board-action-btn.is-reset-board.is-confirming {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 
 /* --- Approach A: Interactive Vector Pinned Reference Strip ------------------------
@@ -1226,9 +1222,9 @@ body.board-body {
 
 @media (hover: hover) {
 .board-hud-stress:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 }
 
@@ -1625,9 +1621,9 @@ body.board-body {
 
 @media (hover: hover) {
 .board-connector-del:hover {
-    background: #b01a00;
-    border-color: #b01a00;
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 }
 
@@ -1689,9 +1685,9 @@ body.board-body {
 
 @media (hover: hover) {
 .board-connector-chip-btn.is-danger:hover {
-    background: #b01a00;
-    border-color: #b01a00;
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 }
 
@@ -1733,6 +1729,9 @@ body.board-body {
 }
 
 .board-widget.is-controls-locked .matephis-slider,
+.board-widget.is-controls-locked .mp-slider,
+.board-widget.is-controls-locked .mp-stepper,
+.board-widget.is-controls-locked .mp-tabs,
 .board-widget.is-controls-locked .matephis-controls,
 .board-widget.is-controls-locked .matephis-plot-controls,
 .board-widget.is-controls-locked .matephis-plot-play-btn,
@@ -1753,35 +1752,6 @@ body.board-body {
     max-width: 100%;
     width: 100%;
     margin: 0;
-}
-
-/* Dark-mode overrides for MatephisCircuit inside board widgets */
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-wire,
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-comp {
-    stroke: var(--plot-axis, #e2e8f0);
-}
-
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-comp-fill {
-    fill: var(--bg, #121212);
-    stroke: var(--plot-axis, #e2e8f0);
-}
-
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-label {
-    fill: var(--plot-text, #c9cbcf);
-}
-
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-caption {
-    color: var(--secondary-text, #8e95a0);
-}
-
-@media (hover: hover) {
-[data-theme="dark"] .board-widget .matephis-circuit-container .matephis-circuit-switch:hover {
-    stroke: var(--accent, #ff523d);
-}
-}
-
-[data-theme="dark"] .board-widget .matephis-circuit-container circle[fill="#333"] {
-    fill: var(--plot-axis, #e2e8f0);
 }
 
 /* Widget card frame, grip tab & width handle.
@@ -1961,9 +1931,9 @@ body.board-body {
 
 @media (hover: hover) {
 .board-widget-chrome-btn.is-danger:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
 }
 }
 

@@ -315,7 +315,7 @@ export class Graphs {
             // too: they are redrawn on their own (plot.updateFills), so their range is not in it
             const extraCounts = (it.extra || []).map(ex => (ex ? (d.progressive === true ? ex.ts.filter(tt => tt <= t + 1e-9).length : ex.ts.length) : -1));
             const liveFills = this._liveFills(it, live);
-            const key = JSON.stringify([it.version || 0, n, extraCounts, fills.map((f, k) => (liveFills.has(k) ? 'live' : f)), [...liveFills], colors]);
+            const key = JSON.stringify([this.scene._isDark(), it.version || 0, n, extraCounts, fills.map((f, k) => (liveFills.has(k) ? 'live' : f)), [...liveFills], colors]);
             const cursor = [];
             if (d.cursor !== false && live) {
                 if (it.overTime) cursor.push({ x: t, color: 'black', width: 1, dash: '5,4', opacity: 0.6 });
@@ -357,9 +357,9 @@ export class Graphs {
                 data.push(item);
             });
             if (it.legendEl) {
-                // Same colours as the curves, as the plot resolves them (palette names, theme)
+                // Same colours as the curves, resolved through the scene's updated theme palette
                 [...it.legendEl.children].forEach((item, k) => {
-                    const c = it.plot._getColor(k, colors[k] || COLORS[k % COLORS.length]);
+                    const c = this.scene._color(colors[k] || COLORS[k % COLORS.length]);
                     if (item.dataset.color !== c) { item.dataset.color = c; item.firstChild.style.background = c; }
                 });
             }

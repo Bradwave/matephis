@@ -206,6 +206,17 @@ export function hasIcon(name) {
  */
 export function icon(name, opts = {}) {
     if (!hasIcon(name)) throw new Error(`Unknown icon "${name}"`);
-    const svg = ICONS[name];
-    return opts.className ? svg.replace(/^<svg\b/, `<svg class="${opts.className}"`) : svg;
+    let svg = ICONS[name];
+    if (opts.className) {
+        svg = svg.replace(/^<svg\b[^>]*>/, (tag) =>
+            /\sclass="[^"]*"/.test(tag)
+                ? tag.replace(/(\sclass=)"[^"]*"/, `$1"${opts.className}"`)
+                : tag.replace(/^<svg\b/, `<svg class="${opts.className}"`),
+        );
+    }
+    const openTag = svg.match(/^<svg\b[^>]*>/)?.[0] || '';
+    if (!/\saria-(?:hidden|label|labelledby)=/.test(openTag)) {
+        svg = svg.replace(/^<svg\b/, '<svg aria-hidden="true"');
+    }
+    return svg;
 }

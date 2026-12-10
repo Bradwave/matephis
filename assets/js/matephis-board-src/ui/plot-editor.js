@@ -4,18 +4,18 @@
  */
 
 import { icon } from '../../matephis-ui/icons.js';
-import { createPalettes } from '../../matephis-plot-src/core/config.js';
+import { cssVar } from '../../matephis-palette-src/palette.js';
 
 export const MAX_PLOT_FNS = 4;
 
 /**
- * Plot colours, as palette names (_data/palette.json, #103), and their light-theme swatches.
- * The swatches come from the plot engine's own palettes, so they always match what the plot
- * draws. Boards saved before #103 keep their "summerN" ids: the plot engine still reads them.
+ * Plot colours, as palette names (_data/palette.json, #103), and their live CSS-variable swatches.
+ * Reading the palette tokens directly ensures the first swatch ("red") never collides with the
+ * plot engine's "red" palette array and always follows the active light/dark theme.
+ * Boards saved before #103 keep their "summerN" ids: the plot engine still reads them.
  */
 export const PLOT_PALETTE_IDS = ['red', 'lake', 'pine', 'sunrise', 'lavender', 'grey-title'];
-const PLOT_LIGHT = createPalettes(false);
-export const PLOT_SWATCHES = PLOT_PALETTE_IDS.map((id) => PLOT_LIGHT[id]);
+export const PLOT_SWATCHES = PLOT_PALETTE_IDS.map((id) => cssVar(id));
 
 const TWO_PI = Math.round(2 * Math.PI * 1000) / 1000;
 

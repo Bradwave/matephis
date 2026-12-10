@@ -68,7 +68,10 @@ class MatephisCircuit {
                 container.setAttribute('data-processed', 'true');
             } catch (e) {
                 console.error("Circuit Error", e);
-                container.innerHTML = `<div style="color:red; border:1px solid red; padding:5px;">Error: ${e.message}</div>`;
+                const err = document.createElement('div');
+                err.className = 'matephis-circuit-error';
+                err.textContent = `✕ Error: ${e.message}`;
+                container.replaceChildren(err);
             }
         });
 
@@ -91,11 +94,14 @@ class MatephisCircuit {
                 target.setAttribute('data-processed', 'true');
             } catch (e) {
                 console.error("Code Block Circuit Error", e);
+                const err = document.createElement('div');
+                err.className = 'matephis-circuit-error';
+                err.textContent = `✕ Error: ${e.message}`;
                 if (container) {
-                    container.innerHTML = `<div style="color:red; border:1px solid red; padding:5px;">Error: ${e.message}</div>`;
+                    container.replaceChildren(err);
                 } else if (target) {
                     const errorDiv = document.createElement('div');
-                    errorDiv.innerHTML = `<div style="color:red; border:1px solid red; padding:5px;">Error: ${e.message}</div>`;
+                    errorDiv.appendChild(err);
                     target.parentNode.insertBefore(errorDiv, target);
                 }
             }
@@ -367,7 +373,13 @@ class MatephisCircuit {
         this.svg.setAttribute("width", "100%");
         this.svg.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
         this.svg.setAttribute("class", "matephis-circuit-svg");
+        this.svg.setAttribute("tabindex", "0");
+        this.svg.setAttribute("role", "button");
+        this.svg.setAttribute("aria-label", this.config.caption ? `Ingrandisci circuito: ${this.config.caption}` : "Ingrandisci circuito");
         this.svg.onclick = () => this._openLightbox();
+        this.svg.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._openLightbox(); }
+        });
         
         // Prevent SVG from stretching to 70% of the screen if it's a small circuit
         if (!this.config.cssWidth) {
@@ -924,8 +936,7 @@ class MatephisCircuit {
                 circle.setAttribute("cx", px);
                 circle.setAttribute("cy", py);
                 circle.setAttribute("r", dotR);
-                circle.setAttribute("fill", "#333");
-                circle.setAttribute("stroke", "none");
+                circle.setAttribute("class", "matephis-circuit-node");
                 this.labelGroup.appendChild(circle); // draw on top
 
                 // Optional label

@@ -610,7 +610,7 @@ export const DataMixin = {
             // Per-point label: [x, y, "label"] (complex points: ["a+ib", "", "label"])
             const label = pos.complex ? (typeof pt[1] === 'string' && pt[1] !== '' ? pt[1] : pt[2]) : pt[2];
             const hasOwnLabel = label && typeof label === 'string';
-            if (hasOwnLabel) this._drawPointLabel(label, px + 8, py - 8, this._adaptColorForTheme("#333"), this.config.labelWeight || "normal");
+            if (hasOwnLabel) this._drawPointLabel(label, px + 8, py - 8, chromeColors(this).axis, this.config.labelWeight || "normal");
 
             this.plotData.push({
                 type: 'point', index: idx, cx: px, cy: py, valX: pos.x, valY: pos.y,

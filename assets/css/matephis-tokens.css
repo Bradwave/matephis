@@ -109,6 +109,15 @@
   --mp-control: calc(40px * var(--mp-scale));                 /* one control: button, swatch */
   --mp-control-font: max(12.5px, calc(var(--mp-control) * 0.31)); /* text in floating panels */
   --mp-z-popover: 45;                                          /* popovers and sheets */
+  --mp-z-lightbox: 10000;                                      /* full-screen lightbox */
+  --mp-z-floating: 10050;                                      /* floating step bar over any overlay */
+  --mp-z-tooltip: 10100;                                       /* always above popovers and lightbox */
+}
+
+@media (pointer: coarse) {
+  :root {
+    --mp-scale: 1.25;
+  }
 }
 
 [data-theme="dark"] {

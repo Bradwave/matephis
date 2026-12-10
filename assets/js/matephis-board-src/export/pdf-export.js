@@ -190,16 +190,23 @@ export function generatePDFBytes(scene, options = {}) {
                 return name;
             };
 
+            const hexRgb = (token, t = theme) => {
+                const c = parseColorWithAlpha(paletteHex(token, t));
+                return rgbOp(c.r, c.g, c.b);
+            };
+            const bgRgb = hexRgb('grey-bg');
+            const inkRgb = hexRgb('grey-title');
+
             // 1. Background fill
             ops.push(`/${gsOpaque} gs`);
-            ops.push(isDark ? '0.071 0.071 0.071 rg' : '1 1 1 rg');
+            ops.push(`${bgRgb} rg`);
             ops.push(`0 0 ${PDF_A4_W} ${PDF_A4_H} re f`);
 
             // 2. Page background pattern
             const bg = page.background || 'blank';
             if (bg === 'grid') {
                 const gsBg = useGs(isDark ? 0.08 : 0.075);
-                ops.push(`/${gsBg} gs ${isDark ? '1 1 1' : '0 0 0'} RG 0.5 w`);
+                ops.push(`/${gsBg} gs ${inkRgb} RG 0.5 w`);
                 for (let x = 0; x <= A4_W + 0.001; x += 5) {
                     const px = fmt(x * MM_TO_PT);
                     ops.push(`${px} 0 m ${px} ${PDF_A4_H} l S`);
@@ -210,7 +217,7 @@ export function generatePDFBytes(scene, options = {}) {
                 }
             } else if (bg === 'dots') {
                 const gsBg = useGs(isDark ? 0.22 : 0.20);
-                ops.push(`/${gsBg} gs ${isDark ? '1 1 1' : '0 0 0'} rg`);
+                ops.push(`/${gsBg} gs ${inkRgb} rg`);
                 const rPt = 0.25 * MM_TO_PT;
                 for (let y = 5; y < A4_H; y += 5) {
                     const py = PDF_A4_H - y * MM_TO_PT;
@@ -221,7 +228,7 @@ export function generatePDFBytes(scene, options = {}) {
                 ops.push('f');
             } else if (bg === 'ruled') {
                 const gsBg = useGs(isDark ? 0.11 : 0.10);
-                ops.push(`/${gsBg} gs ${isDark ? '1 1 1' : '0 0 0'} RG 0.55 w`);
+                ops.push(`/${gsBg} gs ${inkRgb} RG 0.55 w`);
                 for (let y = 8; y < A4_H; y += 8) {
                     const py = fmt(PDF_A4_H - y * MM_TO_PT);
                     ops.push(`0 ${py} m ${PDF_A4_W} ${py} l S`);
@@ -230,7 +237,7 @@ export function generatePDFBytes(scene, options = {}) {
 
             if (showCropMarks) {
                 const gsCrop = useGs(0.14);
-                ops.push(`/${gsCrop} gs ${isDark ? '1 1 1' : '0 0 0'} RG 0.6 w [4 5] 0 d`);
+                ops.push(`/${gsCrop} gs ${inkRgb} RG 0.6 w [4 5] 0 d`);
                 ops.push(`0 0 ${PDF_A4_W} ${PDF_A4_H} re S [] 0 d`);
             }
 
@@ -255,9 +262,9 @@ export function generatePDFBytes(scene, options = {}) {
                     pageImages.set(img.name, img.id);
                     ops.push(`q ${fmt(wPt)} 0 0 ${fmt(hPt)} ${fmt(xPt)} ${fmt(yBotPt)} cm /${img.name} Do Q`);
                 } else {
-                    const fillStr = isDark ? '0.11 0.11 0.12 rg' : '1 1 1 rg';
-                    const strokeStr = isDark ? '0.24 0.24 0.26 RG' : '0.83 0.83 0.85 RG';
-                    const textStr = isDark ? '0.7 0.7 0.74 rg' : '0.35 0.35 0.38 rg';
+                    const fillStr = `${hexRgb('grey-bg2')} rg`;
+                    const strokeStr = `${hexRgb('grey-border')} RG`;
+                    const textStr = `${hexRgb('grey-soft')} rg`;
                     const rawPreset = w.data && w.data.preset;
                     const presetName = rawPreset && typeof rawPreset === 'object' ? (rawPreset.name || '') : rawPreset;
                     const summary = (w.data && (w.data.title || w.data.fn || presetName || w.data.slug)) || '';
@@ -336,7 +343,9 @@ export function generatePDFBytes(scene, options = {}) {
             if (connectors.length > 0) {
                 ops.push(`/${gsOpaque} gs [] 0 d`);
                 const rBadgePt = 4 * MM_TO_PT;
-                const borderRgb = isDark ? '0.071 0.071 0.071' : '1 1 1';
+                const borderRgb = bgRgb;
+                const darkBadgeText = hexRgb('grey-title', 'light');
+                const lightBadgeText = hexRgb('grey-bg', 'light');
                 for (let i = 0; i < connectors.length; i++) {
                     const c = connectors[i];
                     const cBox = { minX: c.x - 4, minY: c.y - 4, maxX: c.x + 4, maxY: c.y + 4 };
@@ -347,7 +356,7 @@ export function generatePDFBytes(scene, options = {}) {
                     const py = toPdfY(c.y);
                     const label = String(c.label || '');
                     const lum = (0.299 * color.r + 0.587 * color.g + 0.114 * color.b) / 255;
-                    const textRgb = lum > 0.65 ? '0.067 0.067 0.067' : '1 1 1';
+                    const textRgb = lum > 0.65 ? darkBadgeText : lightBadgeText;
 
                     ops.push(`${rgbOp(color.r, color.g, color.b)} rg ${borderRgb} RG 1.5 w`);
                     appendCirclePath(ops, px, py, rBadgePt);

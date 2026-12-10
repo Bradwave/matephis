@@ -38,25 +38,25 @@ Fixes         PR A board hover/active, PR C error box: any time (A fits #93)
 
 ### Step by step
 
-| Order | PR | What | Visible? | Needs | Lane / session |
+| Order | PR | What | Visible? | Status | Lane / session |
 |---|---|---|---|---|---|
-| 1 | **PR 0** guidelines + `/ui/` | `docs/ui-guidelines.md` from audit §5; unlisted `pages/ui.md` built from the option tester (today's classes at first); PR-template checklist | no (new page only) | – | UI |
-| 1 | **L1** palette layer 1 | `palette.json` → generated `matephis-palette.css` + JS module (both themes, slightly cool greys, red / lake / pine / sunrise / lavender with `-deep -soft -tint -wash`, status names, data palettes, `--diff-*`). **Loaded but unused.** | no | – | palette-rework |
-| 1 | **PR A** | board hover inside `(hover: hover)`; active and primary after hover | bug fix | – | board |
-| 2 | **PR 1** tokens | `matephis-tokens.css` (`--mp-*`) mapped to **today's** values; `style.css` variables alias to it (keep the `:root` / dark blocks for Obsidian); loaded in the 3 layouts; `engines.yml` entry | no | PR 0 | UI |
-| 3 | **P-switch** | layer 2 maps onto L1: greys, accent, lake, status, difficulty chips, code colours. **This is the day the site changes colour.** | **yes** | PR 1, L1 | palette-rework |
-| 3 | **PR 2** focus | one `:focus-visible` rule: a 2 px red line over the border, no gap; replaces the 10 `outline: none` | yes (small) | PR 1 | UI |
-| 4 | **PR 3a** promote | `matephis-ui.css` with `mp-btn`, `-icon-btn`, `-toggle`, `-tabs`, `-seg`, `-stepper`, `-chip`, `-field`, `-popover`, `-sheet`; board classes compose them as aliases; `floating.js` → `assets/js/matephis-ui/` | no | PR 2 | UI (board) |
-| 5 | **PR 3b** controls + slider | `mp-checkbox`, `mp-switch`, `mp-swatch` (square), `mp-tooltip`, and the **new slider** `mp-slider` (§3); applied to board options and the exercise menu | **yes** | PR 3a | UI (board) |
-| 6 | **PR 3c** dropdown | `mp-select` + `select.js`; playground | yes | PR 3a | UI |
-| 6 | **PR 7** icon registry | `icon(name)` used by plot, physics, board, exam and layouts; duplicates dropped; **same SVGs as today** | no | PR 3a | icon-rework |
-| 6 | **PR 8** board colour source | `plot-editor.js` swatches, `ink/palette.js`, widget pictures and exports read the palette module; pens = site colours | **yes** (pens) | PR 3a, L1 | palette-rework (board) |
-| 7 | **PR 4** plot | `matephis-plot.css` + `theme.js` on `--mp-*`; toolbar and play on `mp-*`; **slider-manager → `mp-slider`**; scales with `--mp-scale` in the board | yes | PR 3b | UI (engines) |
-| 7 | **P-data** | note colour names (`red`, `blue`, …) and physics/sets defaults map to the new data palette | **yes** | P-switch, PR 4 | palette-rework |
-| 8 | PR 5, PR 6 | physics, then sets, on tokens and `mp-*` | yes (small) | PR 4 | UI (engines) |
-| 9 | **I-swap** | #52 replaces the SVG files and sets the stroke width | **yes** | PR 7 | icon-rework |
-| 10 | PR 9, PR C | site leftovers (`.btn`, exam, search, one lightbox); error box and dark-mode tags | small | – | UI |
-| after each of P-switch, 3b, 4 | Obsidian | `build.mjs` and the button list follow the tokens; manual rebuild | – | – | obsidian-plugin |
+| 1 | **PR 0** guidelines + `/ui/` | `docs/ui-guidelines.md`, unlisted `pages/ui.md`, PR-template checklist | no | **Merged (#108)** | UI |
+| 1 | **L1** palette layer 1 | `palette.json` → generated `matephis-palette.css` + JS module | no | **Merged (#107)** | palette-rework |
+| 1 | **PR A** | board hover inside `(hover: hover)`; active and primary after hover | bug fix | **Merged (#106)** | board |
+| 2 | **PR 1** tokens | `matephis-tokens.css` (`--mp-*`); `style.css` aliases | no | **Merged (#109)** | UI |
+| 3 | **P-switch** | layer 2 maps onto L1: greys, accent, lake, status, difficulty chips, code colours | **yes** | **Merged (#110)** | palette-rework |
+| 3 | **PR 2** focus | one `:focus-visible` rule: 2 px red line over the border | yes (small) | **Merged (#111)** | UI |
+| 4 | **PR 3a** promote | `matephis-ui.css` with shared `mp-*` components + `floating.js` | no | **Merged (#112)** | UI (board) |
+| 5 | **PR 3b** controls + slider | `mp-checkbox`, `mp-switch`, `mp-swatch` (square), `mp-tooltip`, `mp-slider` | **yes** | **Merged (#114, #117)** | UI (board) |
+| 6 | **PR 3c** dropdown | `mp-select` + `select.js`; playground | yes | **Merged (#119, #122)** | UI |
+| 6 | **PR 7** icon registry | `icon(name)` + `{% icon %}` registry + slider glyphs | no | **Merged (#113, #135)** | icon-rework |
+| 6 | **PR 8** board colour source | `plot-editor.js`, `ink/palette.js`, widget pictures, exports from palette | **yes** (pens) | **Merged (#118)** | palette-rework (board) |
+| 7 | **PR 4** plot | `matephis-plot.css` + `theme.js` on `--mp-*`; `mp-slider` panels; `mp-icon-btn` toolbar | yes | **Merged (#124, #125)** | UI (engines) |
+| 7 | **P-data** | note colour names and physics/sets defaults map to the new data palette | **yes** | **Merged (#127)** | palette-rework |
+| 8 | **PR 5, PR 6** | physics, then sets, on tokens and `mp-*` | yes (small) | **Merged (#129, #131)** | UI (engines) |
+| 9 | **PR 9, PR C** | site leftovers (`.btn`, exam, search, one lightbox, style.css `?v=`) | small | **Merged (#133, #136)** | UI |
+| 10 | **I-swap** | #52 replaces the SVG files and sets uniform stroke width | **yes** | **Open (#52)** | icon-rework |
+| – | **Obsidian** | `build.mjs` ingests `matephis-palette/tokens/ui.css` and `mp-*` classes | – | **Open (#45)** | obsidian-plugin |
 
 **What the user sees, in order:**
 1. A board bug fixed (A).

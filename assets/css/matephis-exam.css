@@ -93,9 +93,11 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
 .exam-link:hover {
   color: var(--mp-accent);
   text-decoration-color: var(--mp-accent);
+}
 }
 
 .exam-notice {
@@ -157,8 +159,10 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
 .exam-entry-open:hover {
   background: var(--mp-surface-2);
+}
 }
 
 .exam-entry-name {

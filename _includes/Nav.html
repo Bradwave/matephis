@@ -1,6 +1,6 @@
 <nav class="nav">
   <div class="nav-left">
-    <a href="{{ site.baseurl }}/">
+    <a href="{{ site.baseurl }}/" aria-label="{{ site.heading }}">
       {% icon logo %}
     </a>
   </div>
@@ -58,7 +58,8 @@
 
   // Load saved theme (device detection commented out for now; defaults to light)
   // const deviceTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  const savedTheme = localStorage.getItem('matephis_theme') || 'light';
+  let savedTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  try { savedTheme = localStorage.getItem('matephis_theme') || savedTheme; } catch (e) { /* restricted storage */ }
   if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
     if (themeToggleIcon) themeToggleIcon.innerHTML = ICON_SUN;
@@ -71,7 +72,7 @@
       const currentTheme = document.documentElement.getAttribute('data-theme');
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('matephis_theme', newTheme);
+      try { localStorage.setItem('matephis_theme', newTheme); } catch (e) { /* restricted storage */ }
       window.dispatchEvent(new CustomEvent('matephis-theme-change', { detail: { theme: newTheme } }));
       if (themeToggleIcon) themeToggleIcon.innerHTML = newTheme === 'dark' ? ICON_SUN : ICON_MOON;
       if (themeToggleText) themeToggleText.textContent = newTheme === 'dark' ? 'Tema Chiaro' : 'Tema Scuro';

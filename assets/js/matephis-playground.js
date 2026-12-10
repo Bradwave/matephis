@@ -253,7 +253,7 @@
         preview.appendChild(host);
         try {
             if (engine === 'physics') instance = window.MatephisPhysics.render(host, cfg, { noLightbox: true });
-            else if (engine === 'sets') instance = window.MatephisSets.render(host, cfg);
+            else if (engine === 'sets') instance = window.MatephisSets.render(host, cfg, { noLightbox: true });
             else instance = window.MatephisPlot.render(host, cfg, { noLightbox: true });
             var n = instance && instance.warnings ? instance.warnings.length : 0;
             setStatus(n ? n + (n === 1 ? ' avviso' : ' avvisi') + ' (sotto il diagramma)' : 'OK', false);

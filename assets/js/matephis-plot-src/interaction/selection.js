@@ -190,7 +190,7 @@ export const SelectionMixin = {
         const cfg = this.config;
 
         const selColor = cfg.selectionColor;
-        const defaultColor = this._adaptColorForTheme(selColor || "#B01A00");
+        const defaultColor = this._getColor(0, selColor || 'red');
         const selRadius = cfg.selectionRadius || 5;
         const selOutline = cfg.selectionOutlineColor || chromeColors(this).halo;
         const selOutlineWidth = cfg.selectionOutlineWidth || 2;

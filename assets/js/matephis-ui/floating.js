@@ -16,15 +16,19 @@ const MARGIN = 8;
 const GAP = 10;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const viewport = () => ({
+    vw: (typeof document !== 'undefined' && document.documentElement && document.documentElement.clientWidth) || window.innerWidth,
+    vh: (typeof document !== 'undefined' && document.documentElement && document.documentElement.clientHeight) || window.innerHeight,
+});
 
 export function clearFloating(el) {
-    for (const prop of ['left', 'top', 'maxWidth', 'maxHeight']) el.style[prop] = '';
+    for (const prop of ['left', 'top', 'minWidth', 'maxWidth', 'maxHeight']) el.style[prop] = '';
+    delete el.dataset.side;
 }
 
 export function placeFloating(el, anchorEl, side = 'top', edgeEl = anchorEl) {
     if (!el || el.hidden || !anchorEl) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const { vw, vh } = viewport();
     const a = anchorEl.getBoundingClientRect();
     const edge = (edgeEl || anchorEl).getBoundingClientRect();
 
@@ -48,8 +52,8 @@ export function placeFloating(el, anchorEl, side = 'top', edgeEl = anchorEl) {
         const r = el.getBoundingClientRect();
         const x = side === 'left'
             ? Math.max(MARGIN, edge.left - GAP - r.width)
-            : Math.min(vw - r.width - MARGIN, edge.right + GAP);
-        const y = clamp(a.top + a.height / 2 - r.height / 2, MARGIN, vh - r.height - MARGIN);
+            : Math.max(MARGIN, Math.min(vw - r.width - MARGIN, edge.right + GAP));
+        const y = clamp(a.top + a.height / 2 - r.height / 2, MARGIN, Math.max(MARGIN, vh - r.height - MARGIN));
         el.style.left = `${Math.round(x)}px`;
         el.style.top = `${Math.round(y)}px`;
         return;
@@ -58,7 +62,7 @@ export function placeFloating(el, anchorEl, side = 'top', edgeEl = anchorEl) {
     el.style.maxWidth = `${vw - MARGIN * 2}px`;
     el.style.maxHeight = `${Math.max(140, edge.top - GAP - MARGIN)}px`;
     const r = el.getBoundingClientRect();
-    const x = clamp(a.left + a.width / 2 - r.width / 2, MARGIN, vw - r.width - MARGIN);
+    const x = clamp(a.left + a.width / 2 - r.width / 2, MARGIN, Math.max(MARGIN, vw - r.width - MARGIN));
     const y = Math.max(MARGIN, edge.top - GAP - r.height);
     el.style.left = `${Math.round(x)}px`;
     el.style.top = `${Math.round(y)}px`;
@@ -73,8 +77,7 @@ export function placeFloating(el, anchorEl, side = 'top', edgeEl = anchorEl) {
 const DROP_GAP = 4;
 export function placeDropdown(el, anchorEl) {
     if (!el || el.hidden || !anchorEl) return null;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const { vw, vh } = viewport();
     const a = anchorEl.getBoundingClientRect();
     el.style.left = '0px';
     el.style.top = '0px';
@@ -86,9 +89,12 @@ export function placeDropdown(el, anchorEl) {
     const above = a.top - DROP_GAP - MARGIN;
     const side = r.height <= below || below >= above ? 'below' : 'above';
     const room = Math.max(0, side === 'below' ? below : above);
-    const h = Math.min(r.height, room);
     el.style.maxHeight = `${Math.floor(room)}px`;
-    const x = clamp(a.left, MARGIN, Math.max(MARGIN, vw - r.width - MARGIN));
+    // Re-measure after maxHeight so a newly added vertical scrollbar is included in width/height.
+    const r2 = el.getBoundingClientRect();
+    const h = Math.min(r2.height || r.height, room);
+    const w = Math.max(r2.width || 0, r.width);
+    const x = clamp(a.left, MARGIN, Math.max(MARGIN, vw - w - MARGIN));
     const y = side === 'below' ? a.bottom + DROP_GAP : a.top - DROP_GAP - h;
     el.style.left = `${Math.round(x)}px`;
     el.style.top = `${Math.round(y)}px`;

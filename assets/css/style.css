@@ -152,6 +152,28 @@
   --bg-dot-opacity: 0.65;
 }
 
+/* Re-declare theme aliases on explicit light subtrees inside dark pages */
+[data-theme="light"] {
+  --bg: var(--mp-surface);
+  --bg2: var(--mp-surface-2);
+  --text: var(--mp-text);
+  --title: var(--mp-ink);
+  --accent: var(--mp-accent);
+  --border: var(--mp-line);
+  --secondary-text: var(--mp-muted);
+  --text-soft: var(--mp-soft);
+  --rule: var(--mp-line-strong);
+  --plot-bg: var(--mp-plot-bg);
+  --plot-axis: var(--mp-plot-axis);
+  --plot-grid: var(--mp-plot-grid);
+  --plot-text: var(--mp-plot-text);
+  --plot-text-halo: var(--mp-plot-halo);
+  --plot-border: var(--mp-plot-border);
+  --bg-dot: var(--mp-dot);
+  --bg-dot-size: 1.1px;
+  --bg-dot-opacity: 0.65;
+}
+
 /* Dark theme variables */
 [data-theme="dark"] {
   /* Same aliases, re-declared so they resolve on any element that sets data-theme. */
@@ -983,7 +1005,7 @@ td {
   font-size: 0.9em;
 
   color: var(--accent);
-  font-family: var(--font-main);
+  font-family: var(--mp-font);
 }
 
 .notelist-feed:hover a::after {

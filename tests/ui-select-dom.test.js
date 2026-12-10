@@ -39,6 +39,7 @@ class FakeEl {
     addEventListener(t, fn) { (this.listeners[t] ||= []).push(fn); }
     removeEventListener(t, fn) { this.listeners[t] = (this.listeners[t] || []).filter((f) => f !== fn); }
     dispatchEvent(e) { (this.listeners[e.type] || []).forEach((fn) => fn(e)); return true; }
+    getBoundingClientRect() { return { left: 10, top: 20, right: 110, bottom: 50, width: 100, height: 30 }; }
     focus() {}
 }
 
@@ -68,7 +69,16 @@ class FakeSelect extends FakeEl {
 let upgradeSelect;
 beforeAll(async () => {
     globalThis.HTMLSelectElement = FakeSelect;
-    globalThis.document = { createElement: (t) => new FakeEl(t), getElementById: () => null };
+    globalThis.document = {
+        createElement: (t) => new FakeEl(t),
+        getElementById: () => null,
+        documentElement: { clientWidth: 1024, clientHeight: 768 },
+        addEventListener: () => {},
+        removeEventListener: () => {},
+    };
+    globalThis.window = { innerWidth: 1024, innerHeight: 768 };
+    globalThis.addEventListener = () => {};
+    globalThis.removeEventListener = () => {};
     globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() { observers.push(this); } disconnect() { observers = observers.filter((o) => o !== this); } };
     ({ upgradeSelect } = await import('../assets/js/matephis-ui/select.js'));
 });
@@ -134,5 +144,33 @@ describe('mp-select: il controllo mostra sempre il valore della select nativa', 
         expect(changes).toBe(1);
         click(options()[1]); // la stessa: nessun change
         expect(changes).toBe(1);
+    });
+
+    it('refresh mentre la lista è aperta non crasha se le opzioni si accorciano o si svuotano', () => {
+        const { sel, api, options } = make([['a', 'Uno'], ['b', 'Due'], ['c', 'Tre']]);
+        sel.selectedIndex = 2;
+        api.open();
+        expect(api.button.getAttribute('aria-expanded')).toBe('true');
+
+        // Shrink options while open (old active = 2 is now out of bounds)
+        sel.options.length = 1;
+        sel.options[0].disabled = false;
+        expect(() => api.refresh()).not.toThrow();
+        expect(api.button.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+
+        // Clear all options while open: closes cleanly without crashing
+        sel.options.length = 0;
+        expect(() => api.refresh()).not.toThrow();
+        expect(api.button.getAttribute('aria-expanded')).toBe('false');
+        expect(api.button.getAttribute('aria-activedescendant')).toBeNull();
+    });
+
+    it('aggiorna il testo mostrato anche con .value sincrono dopo cambio opzioni e espone aria-describedby', () => {
+        const { sel, api, shown } = make([['old', 'Vecchio']], { 'aria-label': 'Scelta' });
+        expect(api.button.getAttribute('aria-describedby')).toBe(api.button.children[0].children[1].id);
+        sel.options.length = 0;
+        sel.add('new', 'Nuovo');
+        sel.value = 'new';
+        expect(shown()).toBe('Nuovo');
     });
 });

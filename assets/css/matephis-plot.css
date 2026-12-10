@@ -19,18 +19,12 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
-  /* One control: 32 px for a mouse, 40 px for touch, times the scale (the board sets it) */
+  /* One control: 32 px on desktop, 40 px on touch via --mp-scale: 1.25 (or board's --mp-scale) */
   --mp-control: calc(32px * var(--mp-scale, 1));
 }
 
-@media (any-pointer: coarse) {
-  .matephis-plot-container {
-    --mp-control: calc(40px * var(--mp-scale, 1));
-  }
-}
-
 .matephis-plot-container.bordered {
-  border: 1px solid var(--border-color, var(--mp-plot-border));
+  border: 1px solid var(--mp-plot-border);
 }
 
 .matephis-plot-container.align-center {

@@ -1,7 +1,7 @@
 <!-- The one lightbox (#132): assets/js/matephis-ui/lightbox.js, styles in matephis-ui.css.
      The plot engine moves live plots into this same overlay; here the page's images open in it,
      and window.MatephisLightbox lets the plain-script engines (circuit) use it. -->
-<div class="matephis-lightbox" role="dialog" aria-modal="true" hidden>
+<div class="matephis-lightbox" role="dialog" aria-modal="true" aria-label="Visualizzazione ingrandita" hidden>
     <button type="button" class="matephis-lightbox-close" aria-label="Chiudi" title="Chiudi (Esc)">{% icon close %}</button>
     <div class="matephis-lightbox-stage"></div>
     <div class="matephis-lightbox-caption" hidden></div>
@@ -9,18 +9,38 @@
 
 <script type="module">
     import { openLightbox } from '{{ site.baseurl }}/assets/js/matephis-ui/lightbox.js?v={{ site.data.engines.ui.js }}';
+    import { installTooltips } from '{{ site.baseurl }}/assets/js/matephis-ui/tooltip.js?v={{ site.data.engines.ui.js }}';
 
     window.MatephisLightbox = { open: openLightbox };
+    installTooltips(document.body);
+
+    function imageCaption(src) {
+        const raw = (src || '').split('?')[0].split('#')[0].split('/').pop() || '';
+        let decoded = raw;
+        try { decoded = decodeURIComponent(raw); } catch { /* malformed escape */ }
+        return decoded.replace(/\.[^.]+$/, '');
+    }
 
     // The page's images, but not the logo or icons
     document.querySelectorAll('img:not(.logo):not(.icon)').forEach((img) => {
-        img.addEventListener('click', () => {
+        const show = () => {
             const big = new Image();
             big.className = 'matephis-lightbox-figure';
             big.src = img.currentSrc || img.src;
             big.alt = img.alt;
             // The file name, small and grey
-            openLightbox(big, { caption: img.src.split('/').pop().split('.')[0] });
-        });
+            openLightbox(big, { caption: imageCaption(img.currentSrc || img.src) });
+        };
+        img.addEventListener('click', show);
+        if (!img.closest('a, button') && !img.hasAttribute('tabindex')) {
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            if (!img.getAttribute('aria-label')) {
+                img.setAttribute('aria-label', img.alt ? `Ingrandisci: ${img.alt}` : 'Ingrandisci immagine');
+            }
+            img.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); }
+            });
+        }
     });
 </script>

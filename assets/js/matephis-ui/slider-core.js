@@ -9,13 +9,20 @@
  * grid still comes from the step.
  */
 
-/** Decimals a step allows: 0.01 → 2, 5 → 0, 2.5 → 1, 1e-3 → 3, 'any' → 2. */
-export function decimals(step) {
-    if (step === 'any' || !(+step > 0)) return 2;
-    const s = String(+step);
+/** Fractional digits of a finite number (0 for integers and 0). */
+function fracDigits(n) {
+    const a = Math.abs(+n);
+    if (!Number.isFinite(a) || a === 0) return 0;
+    const s = String(a);
     const e = s.match(/e-(\d+)$/i);
     if (e) return +e[1] + ((s.split('e')[0].split('.')[1] || '').length);
     return (s.split('.')[1] || '').length;
+}
+
+/** Decimals a step allows: 0.01 → 2, 5 → 0, 2.5 → 1, 1e-3 → 3, 'any' → 2. */
+export function decimals(step) {
+    if (step === 'any' || !(+step > 0)) return 2;
+    return fracDigits(+step);
 }
 
 /** Decimals the value shows: the spec's own, else the step's. */
@@ -23,11 +30,11 @@ export const shown = (spec) => (typeof spec.decimals === 'number' && spec.decima
 
 /**
  * Decimals a snapped value is rounded to: enough for the step, for a min off the step's
- * grid (0.05 + k·0.1) and for what is shown. Only removes float noise.
+ * grid (0.05 + k·0.1 or -0.005 + k·0.1) and for what is shown. Only removes float noise.
  */
 function places(spec) {
-    const m = Number.isFinite(+spec.min) ? decimals(+(+spec.min).toPrecision(12)) : 0;
-    const st = spec.step === 'any' || !(+spec.step > 0) ? 2 : decimals(+(+spec.step).toPrecision(12));
+    const m = Number.isFinite(+spec.min) ? fracDigits(+(+spec.min).toPrecision(12)) : 0;
+    const st = spec.step === 'any' || !(+spec.step > 0) ? 2 : fracDigits(+(+spec.step).toPrecision(12));
     return Math.min(12, Math.max(st, m, shown(spec)));
 }
 
@@ -40,7 +47,8 @@ export const stepOf = (spec) => (spec.step === 'any' || !(+spec.step > 0) ? 0.01
  * when max is off the grid. NaN gives min.
  */
 export function snap(v, spec) {
-    const { min, max } = spec;
+    const min = Math.min(+spec.min, +spec.max);
+    const max = Math.max(+spec.min, +spec.max);
     const d = places(spec);
     v = +v;
     if (Number.isNaN(v)) return min;
@@ -61,9 +69,11 @@ export function snap(v, spec) {
  * not reach (an animation's own speed, a start value such as π).
  */
 export function clamp(v, spec) {
+    const min = Math.min(+spec.min, +spec.max);
+    const max = Math.max(+spec.min, +spec.max);
     v = +v;
-    if (Number.isNaN(v)) return spec.min;
-    v = Math.min(spec.max, Math.max(spec.min, v));
+    if (Number.isNaN(v)) return min;
+    v = Math.min(max, Math.max(min, v));
     return Object.is(v, -0) ? 0 : v;
 }
 
@@ -77,9 +87,17 @@ export function format(v, spec) {
 /** What the user typed, as a number: "−1,5" → -1.5. */
 export const parse = (t) => parseFloat(String(t).replace(/−/g, '-').replace(/,/g, '.'));
 
+/** Decimals accepted while typing: at least what is shown and what the step allows. */
+const inputDecimals = (spec) => (spec.step === 'any' || !(+spec.step > 0) ? shown(spec) : Math.max(shown(spec), decimals(spec.step)));
+
 /** Longest text the field may hold: the longer bound, as typed (ASCII minus). */
 export function maxChars(spec) {
-    return Math.max(clean(format(spec.min, spec), spec, Infinity).length, clean(format(spec.max, spec), spec, Infinity).length);
+    const minS = clean(format(spec.min, spec), spec, Infinity);
+    const maxS = clean(format(spec.max, spec), spec, Infinity);
+    const extraNeg = spec.min < 0 && !minS.startsWith('-') ? 1 : 0;
+    const extraDec = Math.max(0, inputDecimals(spec) - shown(spec));
+    const sepBonus = extraDec > 0 && shown(spec) === 0 ? 1 : 0;
+    return Math.max(minS.length + extraNeg, maxS.length) + extraDec + sepBonus;
 }
 
 /**
@@ -88,7 +106,7 @@ export function maxChars(spec) {
  * bound.
  */
 export function clean(t, spec, limit = maxChars(spec)) {
-    const d = shown(spec);
+    const d = inputDecimals(spec);
     t = String(t).replace(/−/g, '-').replace(/,/g, '.');
     const neg = spec.min < 0 && t.trimStart().startsWith('-');
     t = t.replace(/[^0-9.]/g, '');

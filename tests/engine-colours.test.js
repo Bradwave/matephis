@@ -5,7 +5,9 @@ import { readFileSync } from 'node:fs';
 import { COLORS, DATA } from '../assets/js/matephis-palette-src/palette.js';
 import { createPalettes, themePalette, cycleStyle, lineStyleDash, adaptColorForTheme, PALETTE_NAMES, validateConfig } from '../assets/js/matephis-plot-src/core/config.js';
 import { ROLE_COLORS } from '../assets/js/matephis-sets-src/core/scene.js';
-import { PLOT_PALETTE_IDS } from '../assets/js/matephis-board-src/ui/plot-editor.js';
+import { PLOT_PALETTE_IDS, PLOT_SWATCHES } from '../assets/js/matephis-board-src/ui/plot-editor.js';
+import { MatephisPlot } from '../assets/js/matephis-plot-src/core/plot.js';
+import { MatephisPhysics } from '../assets/js/matephis-physics-src/core/scene.js';
 
 const THEMES = ['light', 'dark'];
 const OLD_LENGTHS = { black: 6, red: 6, sunburst: 5, coastal: 5, seaside: 5, default: 5, summer: 7 };
@@ -49,6 +51,24 @@ describe('default cycle', () => {
             ['red', 'solid'], ['grey-title', 'solid'], ['red', 'dashed'], ['grey-title', 'dashed'], ['red', 'dotted'], ['grey-title', 'dotted'],
         ]);
         expect(cycleStyle(DATA.plotCycle.length)).toEqual(cycleStyle(0));
+    });
+
+    it('resolves every default cycle slot to a single hex colour (never an array)', () => {
+        for (const isDark of [false, true]) {
+            const fake = {
+                config: {},
+                palettes: createPalettes(isDark),
+                _isDark: () => isDark,
+                _adaptColorForTheme: (c) => adaptColorForTheme(c, isDark),
+                _getColor: MatephisPlot.prototype._getColor,
+            };
+            for (let i = 0; i < DATA.plotCycle.length; i++) {
+                const got = fake._getColor(i);
+                expect(typeof got, `theme=${isDark} slot=${i}`).toBe('string');
+                expect(got, `theme=${isDark} slot=${i}`).toMatch(/^#[0-9A-F]{6}$/i);
+            }
+            expect(fake._getColor(0)).toBe(COLORS[isDark ? 'dark' : 'light'].red);
+        }
     });
 
     it('line style names are dasharrays', () => {
@@ -111,19 +131,36 @@ describe('roles', () => {
         Object.values(ROLE_COLORS).forEach((n) => expect(p[n]).toBeTruthy());
     });
 
-    it('physics roles are palette names', () => {
-        const p = createPalettes(false);
-        Object.entries(DATA.physics).filter(([k]) => !k.startsWith('$')).forEach(([, n]) => expect(p[n]).toBeTruthy());
+    it('physics roles resolve to single hex colours (including force -> red)', () => {
+        for (const isDark of [false, true]) {
+            const fake = {
+                config: {},
+                palettes: createPalettes(isDark),
+                _isDark: () => isDark,
+                _color: MatephisPhysics.prototype._color,
+                _roleColor: MatephisPhysics.prototype._roleColor,
+                _kindColor: MatephisPhysics.prototype._kindColor,
+            };
+            for (const [role] of Object.entries(DATA.physics).filter(([k]) => !k.startsWith('$'))) {
+                const got = fake._roleColor(role);
+                expect(typeof got, `theme=${isDark} role=${role}`).toBe('string');
+                expect(got, `theme=${isDark} role=${role}`).toMatch(/^#[0-9A-F]{6}$/i);
+            }
+            expect(fake._kindColor('vector')).toBe(COLORS[isDark ? 'dark' : 'light'].red);
+        }
     });
 });
 
 describe('board plot swatches', () => {
-    it('are palette names the plot engine resolves', () => {
+    it('are palette names the plot engine resolves and CSS variables for live swatches', () => {
         const p = createPalettes(false);
-        PLOT_PALETTE_IDS.forEach((id) => {
+        expect(PLOT_SWATCHES).toHaveLength(PLOT_PALETTE_IDS.length);
+        PLOT_PALETTE_IDS.forEach((id, i) => {
             expect(COLORS.light[id], id).toBeTruthy();
             const got = Array.isArray(p[id]) ? p[id][0] : p[id];  // "red" is also a palette
             expect(got).toBe(COLORS.light[id]);
+            expect(typeof PLOT_SWATCHES[i], id).toBe('string');
+            expect(PLOT_SWATCHES[i]).toBe(`var(--${id})`);
         });
     });
 });

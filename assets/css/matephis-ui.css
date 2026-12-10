@@ -26,6 +26,16 @@
  *   matephis-lightbox               the one full-screen overlay: plots, images, circuits (assets/js/matephis-ui/lightbox.js)
  */
 
+/* Floating elevation (D1): kept here until layer 1 defines a shadow token. */
+:root,
+[data-theme="light"] {
+    --mp-shadow-float: 0 6px 22px rgba(0, 0, 0, 0.13);
+}
+
+[data-theme="dark"] {
+    --mp-shadow-float: 0 6px 22px rgba(0, 0, 0, 0.48);
+}
+
 /* --- mp-icon-btn, mp-toggle (board-tool-btn and its siblings) ------------------------ */
 
 .mp-icon-btn,
@@ -61,15 +71,24 @@
 }
 
 @media (hover: hover) {
-.mp-icon-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]),
-.board-tool-btn:hover:not(:disabled):not(.active),
-.board-icon-btn:hover:not(:disabled),
-.board-tray-btn:hover:not(:disabled):not(.active),
-.board-page-btn:hover:not(:disabled),
-.board-dock-mono-btn:hover:not(:disabled):not(.active) {
+.mp-icon-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-tool-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active),
+.board-icon-btn:hover:not(:disabled):not([aria-disabled="true"]),
+.board-tray-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active),
+.board-page-btn:hover:not(:disabled):not([aria-disabled="true"]),
+.board-dock-mono-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active) {
     background: var(--mp-surface-2);
     color: var(--mp-accent);
 }
+}
+
+.mp-icon-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-tool-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active),
+.board-icon-btn:active:not(:disabled):not([aria-disabled="true"]),
+.board-tray-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active),
+.board-page-btn:active:not(:disabled):not([aria-disabled="true"]),
+.board-dock-mono-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active) {
+    background: var(--mp-surface-3);
 }
 
 .mp-toggle.active,
@@ -83,6 +102,7 @@
 }
 
 .mp-icon-btn:disabled,
+.mp-icon-btn[aria-disabled="true"],
 .board-tool-btn:disabled,
 .board-icon-btn:disabled,
 .board-page-btn:disabled {
@@ -101,17 +121,11 @@
     width: min(23.5em, calc(100vw - 20px));
     background: var(--mp-surface);
     border: 1px solid var(--mp-line);
-    /* the floating shadow (D1); a palette shadow colour will make it a token */
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
+    box-shadow: var(--mp-shadow-float);
     padding: 0.8em 1em;
     font-size: var(--mp-control-font);
     overflow-y: auto;
     overscroll-behavior: contain;
-}
-
-[data-theme="dark"] .mp-popover,
-[data-theme="dark"] .board-popover {
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
 }
 
 .mp-popover[hidden],
@@ -160,15 +174,22 @@
 }
 
 @media (hover: hover) {
-.mp-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]),
-.board-action-btn:hover:not(:disabled) {
+.mp-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-action-btn:hover:not(:disabled):not([aria-disabled="true"]) {
     border-color: var(--mp-ink);
     color: var(--mp-ink);
 }
 }
 
+.mp-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]):not(.mp-btn--primary),
+.board-action-btn:active:not(:disabled):not([aria-disabled="true"]):not(.board-action-primary) {
+    background: var(--mp-surface-3);
+}
+
 .mp-btn:disabled,
-.board-action-btn:disabled {
+.mp-btn[aria-disabled="true"],
+.board-action-btn:disabled,
+.board-action-btn[aria-disabled="true"] {
     opacity: 0.32;
     cursor: default;
 }
@@ -195,12 +216,32 @@
     padding: 0 0.65em;
 }
 
+@media (hover: hover) {
+.mp-seg-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-tab-btn:hover:not(:disabled):not([aria-disabled="true"]):not(.active) {
+    border-color: var(--mp-ink);
+    color: var(--mp-ink);
+}
+}
+
+.mp-seg-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-tab-btn:active:not(:disabled):not([aria-disabled="true"]):not(.active) {
+    background: var(--mp-surface-3);
+}
+
 .mp-seg-btn.active,
 .mp-seg-btn[aria-pressed="true"],
 .board-tab-btn.active {
     background: var(--mp-ink);
     color: var(--mp-surface);
     border-color: var(--mp-ink);
+}
+
+.mp-seg-btn:disabled,
+.mp-seg-btn[aria-disabled="true"],
+.board-tab-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
 }
 
 /* --- mp-field (board-field) ---------------------------------------------------------- */
@@ -279,11 +320,23 @@
 }
 
 @media (hover: hover) {
-.mp-chip:not(.active):not([aria-pressed="true"]):hover,
-.board-chip:not(.is-stub):not(.active):hover {
+.mp-chip:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]):hover,
+.board-chip:not(:disabled):not([aria-disabled="true"]):not(.is-stub):not(.active):hover {
     border-color: var(--mp-ink);
     color: var(--mp-ink);
 }
+}
+
+.mp-chip:active:not(:disabled):not([aria-disabled="true"]):not(.active):not([aria-pressed="true"]),
+.board-chip:active:not(:disabled):not([aria-disabled="true"]):not(.is-stub):not(.active) {
+    background: var(--mp-surface-3);
+}
+
+.mp-chip:disabled,
+.mp-chip[aria-disabled="true"],
+.board-chip:disabled {
+    opacity: 0.32;
+    cursor: default;
 }
 
 /* --- mp-stepper (board-stepper) ------------------------------------------------------ */
@@ -328,13 +381,19 @@
 }
 
 @media (hover: hover) {
-.mp-stepper-btn:hover:not(:disabled),
-.board-stepper-btn:hover:not(:disabled) {
+.mp-stepper-btn:hover:not(:disabled):not([aria-disabled="true"]),
+.board-stepper-btn:hover:not(:disabled):not([aria-disabled="true"]) {
     background: var(--mp-surface);
 }
 }
 
+.mp-stepper-btn:active:not(:disabled):not([aria-disabled="true"]),
+.board-stepper-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--mp-surface-3);
+}
+
 .mp-stepper-btn:disabled,
+.mp-stepper-btn[aria-disabled="true"],
 .board-stepper-btn:disabled {
     opacity: 0.28;
     cursor: default;
@@ -387,10 +446,17 @@
 }
 
 @media (hover: hover) {
-.mp-tab:hover,
-.board-seg-btn:hover {
+.mp-tab:hover:not(:disabled):not([aria-disabled="true"]),
+.board-seg-btn:hover:not(:disabled):not([aria-disabled="true"]) {
     color: var(--mp-ink);
 }
+}
+
+.mp-tab:disabled,
+.mp-tab[aria-disabled="true"],
+.board-seg-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
 }
 
 .mp-tab.active,
@@ -443,16 +509,34 @@
     margin-top: auto;
 }
 
-/* --- mp-chip selected: quiet (a tint, an ink frame, bolder text) ---------------------- */
+/* --- mp-chip selected: inverted ink (D2), no double border on focus (Principle 10) ----- */
 
 .mp-chip.active,
 .mp-chip[aria-pressed="true"],
 .board-chip.active {
-    background: var(--mp-surface-2);
+    background: var(--mp-ink);
     border-color: var(--mp-ink);
-    color: var(--mp-ink);
+    color: var(--mp-surface);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--mp-ink);
+}
+
+/* Inside clipping containers, an inset focus line over inverted ink gets a 1 px page-colour
+   separation so the red ring always clears 3:1 against the ink fill (WCAG 1.4.11). */
+.mp-sheet-scroll .mp-toggle.active:focus-visible,
+.mp-sheet-scroll .mp-toggle[aria-pressed="true"]:focus-visible,
+.mp-sheet-scroll .mp-seg-btn.active:focus-visible,
+.mp-sheet-scroll .mp-seg-btn[aria-pressed="true"]:focus-visible,
+.mp-sheet-scroll .mp-chip.active:focus-visible,
+.mp-sheet-scroll .mp-chip[aria-pressed="true"]:focus-visible,
+.mp-sheet-scroll .mp-btn--primary:focus-visible,
+.mp-sheet-scroll .mp-switch:checked:focus-visible,
+.mp-sheet-scroll .mp-checkbox:checked:focus-visible,
+.board-sheet-scroll .board-tool-btn.active:focus-visible,
+.board-sheet-scroll .board-tab-btn.active:focus-visible,
+.board-sheet-scroll .board-chip.active:focus-visible,
+.board-sheet-scroll .board-action-primary:focus-visible,
+.board-sheet-scroll input[type="checkbox"]:checked:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--mp-surface);
 }
 
 /* --- mp-switch (board options): square track and knob (D4); on = inverted ink (D2) ------ */
@@ -535,8 +619,8 @@
 @media (hover: hover) {
 .mp-switch:hover:not(:disabled):not(:checked),
 .mp-checkbox:hover:not(:disabled):not(:checked),
-.board-opt-row:hover input[type="checkbox"]:not(:checked),
-.board-inline-check:hover input[type="checkbox"]:not(:checked) {
+.board-opt-row:hover input[type="checkbox"]:not(:disabled):not(:checked),
+.board-inline-check:hover input[type="checkbox"]:not(:disabled):not(:checked) {
     border-color: var(--mp-ink);
 }
 }
@@ -587,7 +671,7 @@
 
 .mp-tooltip {
     position: fixed;
-    z-index: 1000;
+    z-index: var(--mp-z-tooltip, 10100);
     left: 0;
     top: 0;
     max-width: min(28em, calc(100vw - 8px));
@@ -728,24 +812,23 @@ input.mp-slider-num {
     background: var(--mp-surface);
     border-color: var(--mp-ink);
     color: var(--mp-ink);
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 input.mp-slider-num.is-out { color: var(--mp-danger); }
 
-/* "Nel valore": ‹ › (⌨ for touch) float under the value and take no space */
+/* "Nel valore": ‹ › (⌨ for touch) float in viewport coordinates so overflow:hidden widgets
+   cannot clip them, and take no layout space */
 .mp-slider-tools {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    z-index: 6;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--mp-z-floating, 10050);
     display: flex;
     background: var(--mp-surface);
     border: 1px solid var(--mp-line);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
-}
-
-[data-theme="dark"] .mp-slider-tools {
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
+    box-shadow: var(--mp-shadow-float);
 }
 
 .mp-slider-tools .mp-icon-btn {
@@ -1009,15 +1092,10 @@ select.mp-select-native {
     overscroll-behavior: contain;
     background: var(--mp-surface);
     border: 1px solid var(--mp-line);
-    /* the floating shadow (D1), as on mp-popover */
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
+    box-shadow: var(--mp-shadow-float);
     font-family: var(--mp-font);
     font-size: 0.96em;
     line-height: 1.25;
-}
-
-[data-theme="dark"] .mp-select-list {
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
 }
 
 .mp-select-list[hidden] {
@@ -1072,7 +1150,7 @@ select.mp-select-native {
 .matephis-lightbox {
     position: fixed;
     inset: 0;
-    z-index: 10000;
+    z-index: var(--mp-z-lightbox, 10000);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1135,8 +1213,8 @@ html.matephis-lightbox-open {
     position: absolute;
     top: 10px;
     right: 12px;
-    width: 40px;
-    height: 40px;
+    width: var(--mp-control);
+    height: var(--mp-control);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1149,12 +1227,25 @@ html.matephis-lightbox-open {
 }
 
 .matephis-lightbox-close svg {
-    width: 28px;
-    height: 28px;
+    width: calc(var(--mp-control) * 0.65);
+    height: calc(var(--mp-control) * 0.65);
 }
 
+@media (hover: hover) {
 .matephis-lightbox-close:hover {
     color: var(--mp-accent);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 @media print {

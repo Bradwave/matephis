@@ -122,8 +122,9 @@ export class MatephisPlot {
         }
 
         this.lightbox = new LightboxBridge(this);
+        this._canZoomSvg = !cfg.interactive && !hasSelection && !this._hasFreePoints && !options.noLightbox;
         // Static plots (and plots that only have sliders) open fullscreen on click
-        if (!cfg.interactive && !hasSelection && !this._hasFreePoints && !options.noLightbox) {
+        if (this._canZoomSvg) {
             this.svg.classList.add('zoomable');
             this.svg.addEventListener('click', () => { if (!this.inLightbox) this.toggleLightbox(); });
         }
@@ -489,8 +490,9 @@ export class MatephisPlot {
     _isDark() {
         if (this.config.theme === 'dark') return true;
         if (typeof MatephisPlot.isDarkHook === 'function') return !!MatephisPlot.isDarkHook();
-        return typeof document !== 'undefined' && (
-            document.documentElement.getAttribute('data-theme') === 'dark' || this.config.theme === 'dark');
+        const themed = this.wrapper && typeof this.wrapper.closest === 'function' ? this.wrapper.closest('[data-theme]') : null;
+        if (themed) return themed.getAttribute('data-theme') === 'dark';
+        return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
     /** Lightens dark colors in dark mode so they stay readable. */
@@ -505,7 +507,7 @@ export class MatephisPlot {
             if (Array.isArray(named)) return this._adaptColorForTheme(named[0]);
             return this._adaptColorForTheme(explicit);
         }
-        if (!this.config.theme) return this._adaptColorForTheme(this.palettes[cycleStyle(index).color]);
+        if (!this.config.theme) return this._getColor(index, cycleStyle(index).color);
         const palette = themePalette(this.palettes, this.config.theme);
         return this._adaptColorForTheme(palette[index % palette.length]);
     }
@@ -546,12 +548,10 @@ export class MatephisPlot {
 
     /** SVG text with a halo (paint-order stroke) for readability over the grid. */
     _text(x, y, str, anchor, baseline, color, weight = "normal", style = "normal", parent = this.axesGroup, size = null, outline = true) {
-        const dark = this._isDark();
         const t = document.createElementNS(SVG_NS, "text");
         t.setAttribute("x", x);
         t.setAttribute("y", y);
         t.setAttribute("class", parent === this.numbersGroup ? "matephis-plot-number matephis-plot-text" : "matephis-plot-text");
-        if (parent === this.numbersGroup && dark && (color === "#666" || color === "#333")) color = "#e2e8f0";
         t.setAttribute("text-anchor", anchor);
         // "top"/"bottom" are not valid dominant-baseline values; browsers used "auto"
         t.setAttribute("dominant-baseline", baseline === 'top' || baseline === 'bottom' ? 'auto' : baseline);
@@ -663,7 +663,7 @@ export class MatephisPlot {
     }
 
     _onLightboxChange(open) {
-        this.svg.classList.toggle('zoomable', !open && !this.config.interactive && !this._hasFreePoints);
+        this.svg.classList.toggle('zoomable', !open && this._canZoomSvg);
     }
 
     /** Standalone SVG markup (fonts and colors inlined) for download / print. */

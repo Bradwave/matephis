@@ -92,17 +92,21 @@ export function buildCss(palette) {
     const list = tokens(palette);
     const decl = (t, th) => `  --${t.name}: ${cssValue(t[th])};`;
     const light = list.map((t) => decl(t, 'light'));
-    const dark = list.filter((t) => cssValue(t.light) !== cssValue(t.dark)).map((t) => decl(t, 'dark'));
+    // Include var() reference tokens in [data-theme="dark"] so nested dark subtrees recompute
+    // against the dark-theme targets instead of inheriting computed light hexes from :root.
+    const dark = list.filter((t) => cssValue(t.light) !== cssValue(t.dark) || t.dark.ref).map((t) => decl(t, 'dark'));
     return `/* ${HEADER}
    Layer 1 of the colour system: named colours only. Components never read these directly;
    they read the --mp-* roles (layer 2), which point here. See docs/palette.md. */
 
 :root,
 [data-theme="light"] {
+  color-scheme: light;
 ${light.join('\n')}
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
 ${dark.join('\n')}
 }
 `;

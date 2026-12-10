@@ -1208,8 +1208,12 @@ export class BoardToolbar {
             btn.setAttribute('aria-pressed', String(active));
         }
 
+        const setBtn = (btn, on) => {
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', String(on));
+        };
         for (const btn of this.styleBtns) {
-            btn.classList.toggle('active', btn.dataset.styleId === this.state.penStyle);
+            setBtn(btn, btn.dataset.styleId === this.state.penStyle);
         }
         if (this.lineStyleBtn && this.lineStyleBtn.dataset.styleId !== this.state.penStyle) {
             const st = PEN_STYLES.find((item) => item.id === this.state.penStyle) || PEN_STYLES[0];
@@ -1221,43 +1225,39 @@ export class BoardToolbar {
             this.lineStyleBtn.setAttribute('aria-label', title);
         }
         for (const btn of this.penSizeBtns) {
-            btn.classList.toggle('active', Number(btn.dataset.sizeWidth) === this.state.penWidth);
+            setBtn(btn, Number(btn.dataset.sizeWidth) === this.state.penWidth);
         }
 
         for (const btn of this.eraserSizeBtns) {
-            btn.classList.toggle('active', Number(btn.dataset.eraserRadius) === this.state.eraserRadius);
+            setBtn(btn, Number(btn.dataset.eraserRadius) === this.state.eraserRadius);
         }
         for (const btn of this.eraserModeBtns) {
-            btn.classList.toggle('active', btn.dataset.eraseMode === this.state.eraserMode);
+            setBtn(btn, btn.dataset.eraseMode === this.state.eraserMode);
         }
 
         for (const btn of this.hlSwatchBtns) {
             const id = btn.dataset.colorId;
             btn.style.setProperty('--swatch-color', resolveInkColor(id, theme));
-            btn.classList.toggle('active', this.state.highlighterColor === id);
+            setBtn(btn, this.state.highlighterColor === id);
         }
         for (const btn of this.hlSizeBtns) {
-            btn.classList.toggle('active', Number(btn.dataset.hlWidth) === this.state.highlighterWidth);
+            setBtn(btn, Number(btn.dataset.hlWidth) === this.state.highlighterWidth);
         }
 
         for (const btn of this.lassoModeBtns) {
-            const active = btn.dataset.lassoMode === this.state.lassoMode;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', String(active));
+            setBtn(btn, btn.dataset.lassoMode === this.state.lassoMode);
         }
         for (const btn of this.shapeBtns) {
-            const active = btn.dataset.shapeKind === this.state.shapeKind;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', String(active));
+            setBtn(btn, btn.dataset.shapeKind === this.state.shapeKind);
         }
         if (this.connSeriesBtns) {
             for (const btn of this.connSeriesBtns) {
-                btn.classList.toggle('active', btn.dataset.connSeries === this.state.connectorSeries);
+                setBtn(btn, btn.dataset.connSeries === this.state.connectorSeries);
             }
         }
         if (this.connModeBtns) {
             for (const btn of this.connModeBtns) {
-                btn.classList.toggle('active', btn.dataset.connMode === this.state.connectorMode);
+                setBtn(btn, btn.dataset.connMode === this.state.connectorMode);
             }
         }
         if (this.connLinkBtn) {

@@ -147,6 +147,13 @@ describe('mp-slider nei pannelli dei motori (#123)', () => {
         expect(shown({ min: 0, max: 1, step: 0.1, decimals: null })).toBe(1);   // null non è un numero di cifre
     });
 
+    it('un minimo negativo fuori dalla griglia del passo e limiti invertiti', () => {
+        expect(snap(0.095, { min: -0.005, max: 1, step: 0.1 })).toBe(0.095);
+        expect(snap(0.5, { min: 10, max: 0, step: 1 })).toBe(1);
+        expect(clean('0.5', { min: 0, max: 1, step: 0.5, decimals: 0 })).toBe('0.5');
+        expect(maxChars({ min: -0.0001, max: 1, step: 0.01 })).toBeGreaterThanOrEqual(5);
+    });
+
     it('un minimo fuori dalla griglia del passo: 0.05 + k·0.1', () => {
         expect(snap(0.27, { min: 0.05, max: 1, step: 0.1 })).toBe(0.25);
     });

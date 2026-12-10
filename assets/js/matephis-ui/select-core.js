@@ -5,7 +5,7 @@
  */
 
 /** Text for matching: lower case, no accents ("È" → "e"), no leading spaces. */
-export const normalize = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trimStart();
+export const normalize = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trimStart();
 
 /** The first (dir = 1) or last (dir = -1) option that can be chosen, or -1. */
 export function edge(disabled, dir = 1) {

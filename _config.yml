@@ -125,7 +125,16 @@ exclude:
   - docs
   - assets/js/matephis-plot-src
   - assets/js/matephis-physics-src
+  - assets/js/matephis-sets-src
   - assets/js/matephis-board-src
+  - assets/js/matephis-palette-src
+  - assets/js/matephis-ui/icons
+  - assets/js/matephis-ui/icons.js
+  - assets/js/matephis-ui/slider.js
+  - assets/js/matephis-ui/slider-core.js
+  - assets/js/matephis-ui/select.js
+  - assets/js/matephis-ui/select-core.js
+  - assets/js/matephis-ui/floating.js
   - vitest.config.js
   - vendor/bundle/
   - vendor/cache/

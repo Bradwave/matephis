@@ -10,9 +10,7 @@ There are two companions to this document:
   - the mockups, [components and states](ui-audit/mockup/ui-options.html) and [sliders](ui-audit/mockup/sliders.html).
   Open the mockups through a local server so the site fonts load, for example `python3 -m http.server` from the repo root.
 
-> **Tokens are live** (`assets/css/matephis-tokens.css`, #96). They hold today's values; `style.css` names (`--bg`, `--title`, `--accent`, …) are aliases of them. New CSS reads `--mp-*`. The palette switch (#102) points the roles at the palette.
->
-> **Where we are.** The `--mp-*` tokens and `mp-*` components named below are the target (#53). They land in the order given in the implementation plan: tokens in #96, focus in #97, then the components in #98–#100. Until a component exists, use the class it comes from (§4), and don't add a new one.
+> **Status.** The palette (`_data/palette.json`, #40), layer-2 tokens (`assets/css/matephis-tokens.css`, #96/#102), focus style (#97), shared components (`assets/css/matephis-ui.css`, loaded on every page), icon registry (#105/#115), and engine/site migrations (board, plot, physics, sets, circuit, exam, playground, unified lightbox) are all live on `main`. Open follow-ups: the icon visual swap (#52) and the Obsidian plugin sync (#45).
 
 ## 1. Principles
 
@@ -47,7 +45,7 @@ These are taken from what already works on the site, in the aids and on the boar
 | Lines | 1 px normal, 2 px selected or rail | `--mp-line-w`, `--mp-line-w-strong` |
 | Size | Starts from the board's 40 px base, × scale; the board sets `--mp-control` from its own unit (`--bu`) | `--mp-control`, `--mp-control-font`, `--mp-scale` (live, #98); `--mp-icon`, `--mp-thumb` with their first use |
 | Layers | One z-index ladder; local layers inside `.board-root` | `--mp-z-*` |
-| Elevation | Floating layers only (D1) | `--mp-shadow-float` (needs a palette shadow colour; until then the popover shadow is a literal in `matephis-ui.css`), `--mp-z-popover` |
+| Elevation | Floating layers only (D1) | `--mp-shadow-float` (in `matephis-ui.css` until a palette shadow token lands), `--mp-z-popover`, `--mp-z-lightbox`, `--mp-z-floating`, `--mp-z-tooltip` |
 
 **Status colours are names, not new hues:**
 
@@ -74,9 +72,9 @@ Every component follows one table:
 | Disabled | muted text, no hover, `cursor: default` | `:disabled` / `aria-disabled` |
 | Error | danger-role border and a message | the text says what to do |
 
-**Components are live** (#98). `assets/css/matephis-ui.css` holds `mp-btn`, `mp-btn--primary`, `mp-icon-btn`, `mp-toggle`, `mp-tabs`, `mp-seg`, `mp-stepper`, `mp-chip`, `mp-field`, `mp-popover` and `mp-sheet`, with today's look. The board's classes are aliases in the same rules, so the board keeps its markup; new code uses `mp-*`. Placement for popovers is `assets/js/matephis-ui/floating.js`. A page loads the file with `ui: true` in its front matter (the board always does).
+**Components are live** (#98–#132). `assets/css/matephis-ui.css` holds `mp-btn`, `mp-btn--primary`, `mp-icon-btn`, `mp-toggle`, `mp-tabs`, `mp-seg`, `mp-stepper`, `mp-chip`, `mp-field`, `mp-popover`, `mp-sheet`, `mp-switch`, `mp-checkbox`, `mp-swatch`, `mp-tooltip`, `mp-slider`, `mp-select`, and `matephis-lightbox`. The board's classes are aliases in the same rules, so the board keeps its markup; new code uses `mp-*`. Placement for popovers is `assets/js/matephis-ui/floating.js`. `matephis-ui.css` loads unconditionally on every layout.
 
-**Controls are live** (#99): `mp-switch`, `mp-checkbox`, `mp-swatch`, `mp-tooltip` and `mp-slider`. The board options and the exercise menu use them; the `/ui/` page shows each. The slider's numbers are in `assets/js/matephis-ui/slider-core.js` (unit-tested in `tests/ui-slider.test.js`), its markup and behaviour in `slider.js`, and `tooltip.js` takes over existing `title=` attributes, so markup needs no change. The engines move to `mp-slider` in PR 4.
+**Controls are live** (#99–#100, #123): the slider's numbers are in `assets/js/matephis-ui/slider-core.js` (unit-tested in `tests/ui-slider.test.js`), its markup and behaviour in `slider.js` (used on the board and in the plot, physics and sets engines), `select.js` (bundled as `assets/js/matephis-select.js`) powers `mp-select`, and `tooltip.js` runs on every page (`_includes/Lightbox.html`) and on the board, taking over existing `title=` attributes.
 
 **Focus is live** (#97). The one `:focus-visible` rule is in `style.css` §3 and covers the site, the engines and the board. Where a control has no 1 px border of its own, its box carries the line: `.board-search-box:focus-within`; the site search field's 2 px border takes `outline-offset: -2px`. Three controls keep `outline: none`, each with a replacement: the board search input (its box carries the line), the plot slider (the bar thumb turns red) and a sets element (its own shape gets the red stroke). A selected swatch draws its ink frame with the same outline, so focus only recolours it. Inside a box that scrolls or clips (the board's segment rows, editor sheets, option panels and plot preview; the sets table), the line takes `outline-offset: -2px` and stays inside the control, because the box would cut off its outer half.
 
@@ -88,9 +86,9 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 
 | Component | Use for | Not for | Comes from |
 |---|---|---|---|
-| `mp-btn` | an action with a verb | navigation (use a link) | `board-action-btn`, site `.btn`, engine buttons; **live** in the physics buttons (#128) and the sets buttons and orbit steps (#130) |
-| `mp-btn--primary` | the one main action of a panel (at most one per group) | – | `board-action-primary` |
-| `mp-icon-btn` | well-known tools; needs `aria-label` and a tooltip | anything users must read | `board-tool-btn`; **live** in the plot toolbar and play buttons (#123) and the physics clock (#128); other engine icon buttons, `.exam-icon` |
+| `mp-btn` | an action with a verb | navigation (use a link) | **live**: board actions, playground (#100), physics (#128), sets (#130), site actions (#132) |
+| `mp-btn--primary` | the one main action of a panel (at most one per group) | – | **live**: `board-action-primary`, exam draw (#132) |
+| `mp-icon-btn` | well-known tools; needs `aria-label` and a tooltip | anything users must read | **live**: `board-tool-btn`, plot toolbar and play (#123), physics clock (#128), exam icons (#132) |
 | `mp-toggle` | a tool or mode that stays on (`aria-pressed`): pen, grid, snap | saved settings | `board-tool-btn.active`; the plot's snap, point, slope, tangent and play (#123); physics play and its on/off text buttons (`mp-btn mp-toggle`, #128); the sets reveal and toggle buttons (#130) |
 | `mp-switch` | a setting that applies at once: dark theme, pen only, HUD. Square track and knob (D4) | choices in a form submitted later | **live**; the board options checkboxes |
 | `mp-checkbox` | picking several items in a list or a form | settings that apply at once | **live**; styled native input; the exercise menu's "Nascondi soluzione" |
@@ -105,6 +103,7 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 | `mp-popover` / `mp-sheet` | anchored menus / larger editors | confirmations that block everything | `board-popover` / `-sheet` + `floating.js` |
 | `mp-tooltip` | naming icon buttons; shown after ~500 ms of hover, at once on keyboard focus, and after a ~500 ms long-press | long help (use an aid or a popover) | **live** (`installTooltips(root)`); takes over `title=` |
 | `mp-message` | info, success, warning and error boxes | – | the error box, `.matephis-message` |
+| `matephis-lightbox` | full-screen view of a live plot, image, or circuit | dialogs with forms | **live** (#132): `assets/js/matephis-ui/lightbox.js` + `_includes/Lightbox.html` |
 
 **Choosing a control:**
 - **On/off:** a setting that applies at once → switch. Items picked in a list or a form → checkbox. A tool or mode in a toolbar → toggle button.
@@ -188,8 +187,8 @@ The principles and the open decisions belong to the site owner. A change to them
 - **A palette change touches layer 1**, and at most the role mapping in layer 2. It never touches a component.
 - **Canvas and SVG drawing** read colours at runtime, through the palette module or `getComputedStyle`. This covers board ink, plot, widget pictures and exports. Never keep a hex copy.
 
-**Icons come from one registry.** `icon(name)` returns inline SVG with `stroke="currentColor"`. Its size comes from `--mp-icon` and its stroke width from `--mp-icon-stroke`. Names describe meaning (`play`, `undo`, `eraser`), not shape. Components never embed SVG themselves, so the icon rework (#52) only swaps the files.
+**Icons come from one registry.** `icon(name)` (`assets/js/matephis-ui/icons.js`) and `{% icon name %}` (`_plugins/icon_tag.rb`) return inline SVG using `currentColor` with `aria-hidden="true"` by default. Names describe meaning (`play`, `undo`, `eraser`), not shape. Components never embed SVG themselves, so the icon rework (#52) only swaps the files (and will introduce `--mp-icon` / `--mp-icon-stroke` when uniform stroked glyphs land).
 
-**Scale.** On the board, `--mp-scale: calc(var(--bu) / 40px)`, so engines inside the board grow with the rail. Outside the board it is 1, or 1.25 with a coarse pointer.
+**Scale.** On the board, `--mp-scale: calc(var(--bu-n) * var(--bu-k) / 40)`, so engines inside the board grow with the rail. Outside the board it is 1, or 1.25 with a coarse pointer (`matephis-tokens.css`).
 
-**Obsidian.** The plugin reads the `:root {` and `[data-theme="dark"] {` blocks of `style.css` and mirrors the engine button classes. Keep those blocks. Whenever either changes, add a note for the plugin (#45).
+**Obsidian.** The plugin (#45) reads the `:root {` and `[data-theme="dark"] {` blocks of `style.css` and mirrors the engine button classes. Because those blocks now alias `--mp-*` tokens (backed by `matephis-palette.css` + `matephis-tokens.css`) and engines use `mp-*` classes (`matephis-ui.css`), the Obsidian plugin build must ingest those three stylesheets (or map `--mp-*` to Obsidian variables) on its next sync.

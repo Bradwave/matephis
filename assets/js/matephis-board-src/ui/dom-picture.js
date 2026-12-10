@@ -155,6 +155,8 @@ export async function renderDomPicture(root, { width, height, scale = 2, theme =
     wrapper.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
     wrapper.className = 'board-pic-root board-root';
     wrapper.setAttribute('data-theme', theme);
+    const uiSize = root.closest && root.closest('.board-root')?.getAttribute('data-ui-size');
+    if (uiSize) wrapper.setAttribute('data-ui-size', uiSize);
     wrapper.setAttribute('style', [
         'position:relative', 'inset:auto', 'overflow:hidden', 'margin:0',
         `width:${width}px`, `height:${height}px`,

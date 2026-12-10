@@ -35,9 +35,11 @@
     display: block;
 }
 
+@media (hover: hover) {
 .draw-btn:hover {
     background: var(--bg2);
     color: var(--accent);
+}
 }
 
 .draw-btn.active {
@@ -105,7 +107,7 @@ body.draw-scroll-lock {
     pointer-events: none;
     border-radius: 50%;
     z-index: 100000;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid color-mix(in srgb, var(--mp-muted) 65%, transparent);
     display: none;
     transform: translate(-50%, -50%);
     box-sizing: border-box;

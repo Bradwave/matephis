@@ -59,7 +59,7 @@ export const PALETTE_NAMES = {
     sunburst: ['red-deep', 'red', 'red-soft', 'sunrise', 'sunrise-soft'],
     coastal: ['grey-title', 'grey-soft', 'grey-surface', 'red-soft', 'red'],
     seaside: ['lake-deep', 'lake-soft', 'pine', 'pine-soft', 'sunrise-soft'],
-    default: ['lake', 'red', 'pine', 'sunrise', 'lavender'],
+    default: [...DATA.categorical],
     summer: ['red', 'lake-deep', 'lake', 'lake-soft', 'sunrise-soft', 'sunrise', 'pine'],
 };
 

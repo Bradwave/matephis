@@ -496,6 +496,8 @@ export class MatephisSets {
     _isDark() {
         if (this.config.theme === 'dark') return true;
         if (typeof MatephisSets.isDarkHook === 'function') return !!MatephisSets.isDarkHook();
+        const themed = this.wrapper && typeof this.wrapper.closest === 'function' ? this.wrapper.closest('[data-theme]') : null;
+        if (themed) return themed.getAttribute('data-theme') === 'dark';
         return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
     }
 

@@ -451,7 +451,7 @@
             if (e.target.closest('.exam-close')) closeOverlay();
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !overlay.hidden) closeOverlay();
+            if (e.key === 'Escape' && !overlay.hidden && !document.documentElement.classList.contains('matephis-lightbox-open')) closeOverlay();
         });
 
         /** Figures grow with the text: the draw view's font size over the page's. */

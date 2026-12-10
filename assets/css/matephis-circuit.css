@@ -1,10 +1,10 @@
-/* matephis-circuit.css */
+/* matephis-circuit.css — tokens from matephis-tokens.css */
 
 .matephis-circuit-container {
     position: relative;
     border: 1px solid transparent;
     background-color: transparent;
-    font-family: var(--font-plot, monospace);
+    font-family: var(--mp-font-plot, monospace);
     max-width: 70%;
     width: 100%;
     margin-left: auto;
@@ -12,7 +12,7 @@
 }
 
 .matephis-circuit-container.bordered {
-    border: 1px solid var(--border-color, #e1e1e1);
+    border: 1px solid var(--mp-plot-border);
 }
 
 .matephis-circuit-svg {
@@ -24,21 +24,26 @@
 
 .matephis-circuit-wire {
     fill: none;
-    stroke: #333;
+    stroke: var(--mp-plot-axis);
     stroke-linecap: square;
     stroke-linejoin: miter;
 }
 
 .matephis-circuit-comp {
     fill: none;
-    stroke: #333;
+    stroke: var(--mp-plot-axis);
     stroke-linecap: square;
     stroke-linejoin: miter;
 }
 
 .matephis-circuit-comp-fill {
-    fill: #fff;
-    stroke: #333;
+    fill: var(--mp-surface);
+    stroke: var(--mp-plot-axis);
+}
+
+.matephis-circuit-node {
+    fill: var(--mp-plot-axis);
+    stroke: none;
 }
 
 .matephis-circuit-switch {
@@ -46,16 +51,25 @@
     transition: stroke 0.2s;
 }
 
+@media (hover: hover) {
 .matephis-circuit-switch:hover {
-    stroke: #666;
+    stroke: var(--mp-accent);
+}
 }
 
 .matephis-circuit-label {
     font-size: 14px;
-    fill: #333;
+    fill: var(--mp-plot-text);
     stroke: none;
     user-select: none;
     font-weight: normal;
+}
+
+.matephis-circuit-error {
+    color: var(--mp-danger);
+    border: 1px solid var(--mp-danger);
+    background: var(--mp-danger-wash);
+    padding: 5px 8px;
 }
 
 /* Multi-circuit layout */
@@ -76,8 +90,8 @@
 
 .matephis-circuit-caption {
     font-size: 13px;
-    color: #555;
+    color: var(--mp-muted);
     margin-bottom: 0;
     text-align: center;
-    font-family: var(--font-plot, monospace);
+    font-family: var(--mp-font-plot, monospace);
 }

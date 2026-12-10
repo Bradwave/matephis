@@ -566,6 +566,8 @@ export class MatephisPhysics {
     _isDark() {
         if (this.config.theme === 'dark') return true;
         if (typeof MatephisPhysics.isDarkHook === 'function') return !!MatephisPhysics.isDarkHook();
+        const themed = this.wrapper && typeof this.wrapper.closest === 'function' ? this.wrapper.closest('[data-theme]') : null;
+        if (themed) return themed.getAttribute('data-theme') === 'dark';
         return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
@@ -776,7 +778,7 @@ export class MatephisPhysics {
 
     /** Colour of a physics role ("velocity", "kinetic"): _data/palette.json data.physics. */
     _roleColor(role) {
-        return this.palettes[DATA.physics[role]];
+        return this._color(DATA.physics[role]);
     }
 
     /**

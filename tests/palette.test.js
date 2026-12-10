@@ -43,7 +43,12 @@ describe('palette (#101)', () => {
         const declared = (s) => [...s.matchAll(/^\s+--([a-z0-9-]+):/gm)].map((m) => m[1]);
         const names = tokens(palette).map((t) => t.name);
         expect(declared(root)).toEqual(names);
-        for (const n of declared(dark)) expect(names).toContain(n);
+        const darkNames = declared(dark);
+        for (const n of darkNames) expect(names).toContain(n);
+        // Reference tokens must also re-declare in [data-theme="dark"] so nested dark subtrees recompute
+        for (const refName of ['status-error', 'status-info', 'diff-t-bg', 'data-physics-force']) {
+            expect(darkNames, refName).toContain(refName);
+        }
         expect(Object.keys(COLORS.light)).toEqual(names);
     });
 
@@ -78,9 +83,11 @@ describe('palette (#101)', () => {
         }
     });
 
-    it('keeps white text on the difficulty chips at 4.5:1 or more', () => {
+    it('keeps difficulty chip text at 4.5:1 or more (including T and E)', () => {
         for (const theme of ['light', 'dark']) {
             const c = COLORS[theme];
+            expect(contrast(c['diff-t-bg'], c['diff-t-fg'])).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(c['diff-e-bg'], c['diff-e-fg'])).toBeGreaterThanOrEqual(4.5);
             for (const chip of ['ee', 'f', 'pd', 'ad', 'd', 'td', 'ed']) {
                 const fg = chip === 'ee' ? c['diff-ee-fg'] : c['diff-red-fg'];
                 expect(contrast(c[`diff-${chip}-bg`], fg)).toBeGreaterThanOrEqual(4.5);
@@ -130,7 +137,7 @@ describe('palette (#101)', () => {
             const code = c['grey-bg2'];
             const literals = theme === 'dark' ? ['lake-deep'] : ['lake', 'lake-deep'];
             for (const name of ['red', 'red-deep', 'grey-muted', 'grey-soft', 'grey-title', ...literals]) {
-                expect(contrast(c[name], code), `${theme} ${name}`).toBeGreaterThanOrEqual(4.4);
+                expect(contrast(c[name], code), `${theme} ${name}`).toBeGreaterThanOrEqual(4.5);
             }
         }
     });

@@ -42,7 +42,7 @@ const el = (tag, cls, attrs = {}) => {
 };
 
 export function createSlider(spec0, opts = {}) {
-    const spec = { min: +spec0.min, max: +spec0.max, step: spec0.step === 'any' ? 'any' : +spec0.step || 1 };
+    const spec = { min: +spec0.min, max: +spec0.max, step: spec0.step === 'any' ? 'any' : (+spec0.step > 0 ? +spec0.step : 1) };
     if (typeof spec0.decimals === 'number') spec.decimals = spec0.decimals;
     const label = String(spec0.label ?? '');
     const name = String(opts.ariaLabel ?? label);
@@ -111,15 +111,20 @@ export function createSlider(spec0, opts = {}) {
     drawBounds(spec0.minText, spec0.maxText);
 
     // --- one way in: set() -------------------------------------------------------------
-    let editing = null, typing = false;
+    let editing = null, typing = false, lastCommitted = value;
     const unitText = unit ? (unit === '°' ? '°' : ' ' + unit) : '';
-    function paint() {
+    const emitChange = (v) => {
+        lastCommitted = v;
+        if (opts.onChange) opts.onChange(v);
+    };
+    function paint(exact = false) {
         const p = spec.max > spec.min ? (value - spec.min) / (spec.max - spec.min) : 0;
         track.style.setProperty('--p', p);
         const text = format(value, spec);
         num.textContent = text;
         if (editing && !typing) editing.value = clean(text, spec);
         bubble.textContent = (short ? name + ' = ' : '') + text + unitText;
+        input.step = exact ? 'any' : spec.step;
         input.value = value;
         input.setAttribute('aria-valuetext', text + unitText);
     }
@@ -127,9 +132,9 @@ export function createSlider(spec0, opts = {}) {
         const next = exact ? clamp(v, spec) : snap(v, spec);
         const changed = next !== value;
         value = next;
-        paint();
+        paint(exact);
         if (emit && changed && opts.onInput) opts.onInput(value);
-        if (emit && commit && opts.onChange) opts.onChange(value);
+        if (emit && commit) emitChange(value);
         return value;
     }
     const step = (dir, commit) => set(value + dir * stepOf(spec), { commit });
@@ -147,34 +152,46 @@ export function createSlider(spec0, opts = {}) {
     const endDrag = () => {
         track.classList.remove('is-drag');
         if (root0) root0.classList.remove('mp-grabbing');
-        removeEventListener('pointerup', endDrag); removeEventListener('pointercancel', endDrag);
+        removeEventListener('pointerup', endDrag);
+        removeEventListener('pointercancel', endDrag);
+        removeEventListener('blur', endDrag);
     };
     track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
         track.classList.add('is-drag');
         if (e.pointerType !== 'touch' && root0) root0.classList.add('mp-grabbing');
-        addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+        addEventListener('pointerup', endDrag);
+        addEventListener('pointercancel', endDrag);
+        addEventListener('blur', endDrag);
     });
 
     // --- ‹ › : one step per press, repeating while held -----------------------------------
+    const stopStepBtns = [];
     function stepBtn(dir) {
         const b = el('button', 'mp-icon-btn', { type: 'button', 'aria-label': dir < 0 ? 'Un passo indietro' : 'Un passo avanti', 'data-tip': dir < 0 ? 'Un passo indietro' : 'Un passo avanti' });
         b.innerHTML = icon(dir < 0 ? 'step-down-line' : 'step-up-line');
         let t1 = 0, t2 = 0, held = false;
-        const stop = () => { clearTimeout(t1); clearInterval(t2); if (held) { held = false; opts.onChange && opts.onChange(value); } };
+        const stop = (emit = true) => {
+            clearTimeout(t1); clearInterval(t2); t1 = 0; t2 = 0;
+            if (held) { held = false; if (emit) emitChange(value); }
+        };
+        stopStepBtns.push(stop);
         b.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
             e.preventDefault();
+            stop(false);
             held = true; step(dir, false);
             t1 = setTimeout(() => { t2 = setInterval(() => step(dir, false), REPEAT_MS); }, HOLD_MS);
         });
-        b.addEventListener('pointerup', stop);
-        b.addEventListener('pointerleave', stop);
-        b.addEventListener('pointercancel', stop);
+        b.addEventListener('pointerup', () => stop(true));
+        b.addEventListener('pointerleave', () => stop(true));
+        b.addEventListener('pointercancel', () => stop(true));
         b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(dir, true); } });
         return b;
     }
 
     // --- typing in place: the value box becomes the field, same size ---------------------
-    let afterEdit = null;
+    let afterEdit = null, cancelEdit = null;
     function startEdit(first) {
         if (editing) return;
         const v0 = value;
@@ -192,18 +209,24 @@ export function createSlider(spec0, opts = {}) {
         if (first == null) f.select(); else show();
         f.addEventListener('input', () => {
             const c = clean(f.value, spec);
-            if (c !== f.value) { const at = f.selectionStart - (f.value.length - c.length); f.value = c; f.setSelectionRange(Math.max(0, at), Math.max(0, at)); }
+            if (c !== f.value) {
+                const rawPos = f.selectionStart ?? f.value.length;
+                const at = clean(f.value.slice(0, rawPos), spec).length;
+                f.value = c;
+                f.setSelectionRange(Math.min(c.length, at), Math.min(c.length, at));
+            }
             show();
         });
         let done = false;
         const end = (commit, refocus = true) => {
             if (done) return; done = true;
-            editing = null; val.classList.remove('is-editing');
+            editing = null; cancelEdit = null; val.classList.remove('is-editing');
             if (!commit || !preview(f.value, spec)) set(v0);
             f.replaceWith(num); paint();
-            if (opts.onChange && value !== v0) opts.onChange(value);
+            if (value !== lastCommitted) emitChange(value);
             if (refocus) num.focus();
         };
+        cancelEdit = () => end(false, false);
         f.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); end(true); afterEdit && afterEdit(); }
             else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); afterEdit && afterEdit(); }
@@ -212,7 +235,10 @@ export function createSlider(spec0, opts = {}) {
                 f.value = clean(format(value, spec), spec); f.classList.remove('is-out'); f.select();
             }
         });
-        f.addEventListener('blur', () => end(true, false));
+        f.addEventListener('blur', (e) => {
+            end(true, false);
+            if (isOpen() && !val.contains(e.relatedTarget)) afterEdit && afterEdit();
+        });
     }
 
     // --- "Nel valore": tap the value → ‹ › (and ⌨ for touch) under it --------------------
@@ -225,24 +251,61 @@ export function createSlider(spec0, opts = {}) {
     kb.addEventListener('click', () => startEdit());
     tools.append(stepBtn(-1), stepBtn(1), kb);
     const isOpen = () => val.classList.contains('is-open');
+    const keyTarget = () => (typeof document !== 'undefined' && typeof document.addEventListener === 'function' ? document : globalThis);
+    const placeTools = () => {
+        if (!isOpen() || typeof val.getBoundingClientRect !== 'function' || typeof tools.getBoundingClientRect !== 'function') return;
+        const b = val.getBoundingClientRect();
+        const t = tools.getBoundingClientRect();
+        const W = (typeof document !== 'undefined' && document.documentElement && document.documentElement.clientWidth) || (typeof window !== 'undefined' ? window.innerWidth : 0);
+        const H = (typeof document !== 'undefined' && document.documentElement && document.documentElement.clientHeight) || (typeof window !== 'undefined' ? window.innerHeight : 0);
+        if (!W || !H) return;
+        const GAP = 4, EDGE = 4;
+        const yBelow = b.bottom + GAP;
+        const yAbove = b.top - GAP - t.height;
+        const y = (yBelow + t.height + EDGE <= H || yAbove < EDGE) ? Math.max(EDGE, Math.min(H - t.height - EDGE, yBelow)) : yAbove;
+        const x = Math.max(EDGE, Math.min(W - t.width - EDGE, b.right - t.width));
+        tools.style.left = Math.round(x) + 'px';
+        tools.style.top = Math.round(y) + 'px';
+    };
     const keys = (e) => {
-        if (e.key === 'Escape' && !editing) close();
-        else if (!editing && /^[0-9.,-]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); startEdit(e.key); }
+        const active = typeof document !== 'undefined' ? document.activeElement : null;
+        const inVal = (e.target && val.contains(e.target)) || (active && val.contains(active));
+        if (e.key === 'Escape' && !editing) { e.preventDefault(); e.stopPropagation(); close(); }
+        else if (!editing && inVal && /^[0-9.,-]$/.test(e.key) && !(e.key === '-' && spec.min >= 0) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault(); startEdit(e.key);
+        }
     };
     const outside = (e) => { if (!val.contains(e.target)) close(); };
     function open() {
         val.classList.add('is-open'); val.append(tools); num.setAttribute('aria-expanded', 'true');
-        addEventListener('pointerdown', outside, true); addEventListener('keydown', keys);
+        placeTools();
+        addEventListener('pointerdown', outside, true);
+        addEventListener('scroll', placeTools, { capture: true, passive: true });
+        addEventListener('resize', placeTools);
+        const kt = keyTarget();
+        if (kt && typeof kt.addEventListener === 'function') kt.addEventListener('keydown', keys, true);
     }
     function close() {
         if (!isOpen()) return;
-        val.classList.remove('is-open'); tools.remove(); num.setAttribute('aria-expanded', 'false');
-        removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys);
+        stopStepBtns.forEach((fn) => fn(false));
+        val.classList.remove('is-open');
+        if (typeof tools.remove === 'function') tools.remove();
+        else if (tools.parentNode) tools.parentNode.children.splice(tools.parentNode.children.indexOf(tools), 1);
+        num.setAttribute('aria-expanded', 'false');
+        removeEventListener('pointerdown', outside, true);
+        removeEventListener('scroll', placeTools, { capture: true });
+        removeEventListener('resize', placeTools);
+        const kt = keyTarget();
+        if (kt && typeof kt.removeEventListener === 'function') kt.removeEventListener('keydown', keys, true);
     }
+    val.addEventListener('focusout', (e) => {
+        if (isOpen() && !editing && e.relatedTarget && !val.contains(e.relatedTarget)) close();
+    });
     let how = 'keyboard';
     num.addEventListener('pointerdown', (e) => { how = e.pointerType; });
+    num.addEventListener('pointercancel', () => { how = 'keyboard'; });
     num.addEventListener('click', () => {
-        if (isOpen()) { close(); return; }
+        if (isOpen()) { how = 'keyboard'; close(); return; }
         open();
         if (how !== 'touch') startEdit();
         how = 'keyboard';
@@ -280,7 +343,10 @@ export function createSlider(spec0, opts = {}) {
         label: lab,
         relayout,
         destroy() {
-            close(); ro && ro.disconnect();
+            if (cancelEdit) cancelEdit();
+            close();
+            stopStepBtns.forEach((fn) => fn(false));
+            ro && ro.disconnect();
             if (track.classList.contains('is-drag')) endDrag();
         },
     };

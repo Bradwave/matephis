@@ -15,10 +15,22 @@
  * config.js palettes (#103).
  */
 
-/** Today's colours, for a host without a DOM (tests, export workers) or a plot whose theme differs from its page's. */
+import { COLORS } from '../../matephis-palette-src/palette.js';
+
+/** Palette-derived chrome defaults for hosts without a DOM (tests, export workers) or plots whose theme differs from the page's. */
+const fallbackFor = (t) => ({
+    axis: COLORS[t][t === 'dark' ? 'grey-title' : 'grey-text'],
+    grid: COLORS[t]['grey-rule'],
+    text: COLORS[t][t === 'dark' ? 'grey-text' : 'grey-soft'],
+    muted: COLORS[t]['grey-muted'],
+    halo: COLORS[t]['grey-bg'],
+    bg: COLORS[t]['grey-bg'],
+    border: COLORS[t]['grey-border'],
+});
+
 export const FALLBACK = {
-    light: { axis: '#333', grid: '#808080', text: '#666', muted: '#999', halo: '#fff', bg: '#fff', border: '#eee' },
-    dark: { axis: '#e2e8f0', grid: '#404040', text: '#e2e8f0', muted: '#999', halo: '#181818', bg: '#181818', border: '#333' },
+    light: fallbackFor('light'),
+    dark: fallbackFor('dark'),
 };
 
 const TOKENS = { axis: '--mp-plot-axis', grid: '--mp-plot-grid', text: '--mp-plot-text', muted: '--mp-muted', halo: '--mp-plot-halo', bg: '--mp-plot-bg', border: '--mp-plot-border' };

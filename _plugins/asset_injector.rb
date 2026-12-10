@@ -1,5 +1,6 @@
 # Automatically injects plot/circuit/slides/physics assets if code blocks or markers exist in content
 Jekyll::Hooks.register [:documents, :pages], :pre_render do |doc|
+  return if doc.data['no_auto_assets']
   content = doc.content.to_s
   
   if content.include?('language-matephis') || content.include?('matephis-plot') || content =~ /```\s*matephis/
