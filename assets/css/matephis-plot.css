@@ -475,8 +475,8 @@
    2 px between buttons, so two selected toggles side by side stay two squares; between
    groups a quarter control. toolbar.js hides a group with no visible button.
 
-   TRIAL (#124 review, remove before merge): html[data-plot-toolbar] picks how the groups
-   are drawn — strip (default: one frame), d (a frame per group), f (a tinted tile per
+   TRIAL (#124 review, remove before merge): [data-plot-toolbar] on <html> or on any
+   container (the showcase page /ui/barra/ sets it per column) picks how the groups are drawn — strip (default: one frame), d (a frame per group), f (a tinted tile per
    group), g (corner marks per group). toolbar.js sets it from ?toolbar= and a picker.
    ========================================================================== */
 
@@ -505,39 +505,39 @@
 }
 
 /* d: a frame per group */
-html[data-plot-toolbar="d"] .matephis-plot-toolbar,
-html[data-plot-toolbar="f"] .matephis-plot-toolbar,
-html[data-plot-toolbar="g"] .matephis-plot-toolbar {
+[data-plot-toolbar="d"] .matephis-plot-toolbar,
+[data-plot-toolbar="f"] .matephis-plot-toolbar,
+[data-plot-toolbar="g"] .matephis-plot-toolbar {
   padding: 0;
   border: 0;
   background: none;
 }
 
-html[data-plot-toolbar="d"] .matephis-plot-toolgroup {
+[data-plot-toolbar="d"] .matephis-plot-toolgroup {
   padding: 2px;
   border: 1px solid var(--mp-line);
   background: var(--mp-plot-bg);
 }
 
 /* f: a tinted tile per group; hover inside a tile lifts to the plot background */
-html[data-plot-toolbar="f"] .matephis-plot-toolgroup {
+[data-plot-toolbar="f"] .matephis-plot-toolgroup {
   padding: 2px;
   background: var(--mp-surface-2);
 }
 
 @media (hover: hover) {
-  html[data-plot-toolbar="f"] .matephis-plot-toolgroup .mp-icon-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]) {
+  [data-plot-toolbar="f"] .matephis-plot-toolgroup .mp-icon-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]) {
     background: var(--mp-plot-bg);
   }
 }
 
 /* g: corner marks per group. One unit everywhere: button → its mark, mark → the next
    group's mark, and the mark's length are all a quarter control */
-html[data-plot-toolbar="g"] .matephis-plot-toolbar {
+[data-plot-toolbar="g"] .matephis-plot-toolbar {
   gap: var(--tb-q);
 }
 
-html[data-plot-toolbar="g"] .matephis-plot-toolgroup {
+[data-plot-toolbar="g"] .matephis-plot-toolgroup {
   --c: var(--mp-muted);
   --l: var(--tb-q);
   padding: var(--tb-q);

@@ -69,6 +69,8 @@ let trialDone = false;
 export function applyToolbarTrial() {
     if (trialDone || typeof document === 'undefined') return;
     trialDone = true;
+    // the showcase page (/ui/barra/) sets a look per column: no page-wide switch there
+    if (document.querySelector('[data-toolbar-showcase]')) return;
     let v = null;
     try {
         const q = new URLSearchParams(location.search).get('toolbar');

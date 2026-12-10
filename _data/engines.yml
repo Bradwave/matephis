@@ -13,8 +13,8 @@ ui:
   css: "1.6"
   js: "1.5"
 plot:
-  js: "2.33"
-  css: "2.9"
+  js: "2.34"
+  css: "2.10"
 physics:
   js: "1.23"
   css: "1.0"
