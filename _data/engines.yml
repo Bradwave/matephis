@@ -19,8 +19,8 @@ physics:
   js: "1.25"
   css: "1.1"
 sets:
-  js: "1.15"
-  css: "0.9"
+  js: "1.16"
+  css: "1.0"
 circuit:
   js: "1.1"
   css: "1.1"

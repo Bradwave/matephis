@@ -9,8 +9,8 @@
 .matephis-sets + pre + p:has(> em:only-child) {
   text-align: left;
   font-size: 0.85rem;
-  color: #888;
-  font-family: var(--font);
+  color: var(--mp-muted);
+  font-family: var(--mp-font);
   font-style: normal;
   margin-top: calc(-1 * var(--space-sm, 1rem));
   margin-bottom: var(--space-lg);
@@ -19,16 +19,16 @@
 }
 
 .matephis-sets-svg {
-  --sets-ink: #1f1f1f;
-  --sets-soft: #8a8a8a;
-  --sets-region: rgba(0, 0, 0, 0.035);
+  /* Outlines in ink, axes and ticks muted, a faint see-through fill for regions (so
+     overlaps still darken); all from the tokens, light and dark (#130) */
+  --sets-ink: var(--mp-ink);
+  --sets-soft: var(--mp-muted);
+  --sets-region: color-mix(in srgb, var(--mp-ink) 3.5%, transparent);
   overflow: visible;
 }
 
 [data-theme="dark"] .matephis-sets-svg {
-  --sets-ink: #e2e8f0;
-  --sets-soft: #94a3b8;
-  --sets-region: rgba(255, 255, 255, 0.05);
+  --sets-region: color-mix(in srgb, var(--mp-ink) 5%, transparent);
 }
 
 .matephis-sets-svg .mps-outline {
@@ -55,7 +55,7 @@
 }
 
 .matephis-sets-svg .mps-end-open {
-  fill: var(--bg, #fff);
+  fill: var(--mp-plot-bg);
   stroke: var(--sets-ink);
   stroke-width: 1.6px;
 }
@@ -168,7 +168,7 @@
 }
 
 .matephis-sets-svg .mps-probe-handle {
-  stroke: var(--bg, #fff);
+  stroke: var(--mp-plot-bg);
   stroke-width: 2px;
 }
 
@@ -197,34 +197,21 @@
 }
 
 /* ==========================================================================
-   Buttons (same look as physics scenes) and properties badges
+   Buttons and properties badges
    ========================================================================== */
 
+/* Reveal and toggle buttons are mp-btn mp-toggle (ink while on, D2), the orbit's steps
+   mp-btn, as in physics scenes (#128, #130): here only their row and size */
 .matephis-sets-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs, 0.5rem);
+  justify-content: center;
+  gap: calc(var(--mp-control) * 0.25);
   margin: var(--space-xs, 0.5rem) 0;
 }
 
 .matephis-sets-buttons .matephis-physics-button {
-  font: inherit;
-  font-size: var(--scale-sm, 0.9rem);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.7rem;
-  cursor: pointer;
-}
-
-.matephis-sets-buttons .matephis-physics-button:hover,
-.matephis-sets-buttons .matephis-physics-button:focus-visible {
-  border-color: var(--accent);
-}
-
-.matephis-sets-buttons .matephis-physics-button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  font-size: var(--mp-fs-sm);
 }
 
 .matephis-sets-properties {
@@ -232,7 +219,7 @@
   flex-direction: column;
   gap: 0.3rem;
   margin: 0.3rem 0;
-  font-size: var(--scale-sm, 0.9rem);
+  font-size: var(--mp-fs-sm);
 }
 
 .matephis-sets-properties:empty {
@@ -264,44 +251,33 @@
   font-style: italic;
 }
 
+/* A property badge: a statement, not a control (mp-chip is for things that are clicked),
+   so it keeps its own class, on the status tokens: yes = success, no = danger */
 .matephis-sets-chip {
-  border: 1px solid var(--border, #ccc);
+  border: 1px solid var(--mp-line);
   padding: 0.05rem 0.5rem;
   white-space: nowrap;
+  color: var(--mp-muted);
 }
 
 .matephis-sets-chip.is-yes {
-  color: #2f8f46;
-  border-color: #2f8f46;
+  color: var(--mp-success);
+  border-color: var(--mp-success);
 }
 
 .matephis-sets-chip.is-no {
-  color: #B01A00;
-  border-color: #B01A00;
-}
-
-[data-theme="dark"] .matephis-sets-chip.is-yes {
-  color: #4ade80;
-  border-color: #4ade80;
-}
-
-[data-theme="dark"] .matephis-sets-chip.is-no {
-  color: #ff6b6b;
-  border-color: #ff6b6b;
-}
-
-.matephis-sets-chip.is-unknown {
-  color: #888;
+  color: var(--mp-danger);
+  border-color: var(--mp-danger);
 }
 
 .matephis-sets-props-note {
-  color: #888;
+  color: var(--mp-muted);
   font-size: 0.8em;
 }
 
 .matephis-sets-readouts {
   text-align: center;
-  font-size: var(--scale-sm, 0.95rem);
+  font-size: var(--mp-fs-sm);
   margin: 0.2rem 0;
 }
 
@@ -378,12 +354,12 @@
 
 .matephis-sets-table {
   border-collapse: collapse;
-  font-size: var(--scale-sm, 0.9rem);
+  font-size: var(--mp-fs-sm);
 }
 
 .matephis-sets-table th,
 .matephis-sets-table td {
-  border: 1px solid var(--border, #ddd);
+  border: 1px solid var(--mp-line);
   padding: 0.2rem 0.7rem;
   text-align: center;
   min-width: 3.2rem;
@@ -392,7 +368,7 @@
 
 .matephis-sets-table th {
   font-weight: normal;
-  color: #888;
+  color: var(--mp-muted);
 }
 
 .matephis-sets-table tbody tr {
@@ -406,16 +382,12 @@
 
 .matephis-sets-table tbody tr.mps-lit,
 .matephis-sets-table tbody tr:focus-visible {
-  background: rgba(176, 26, 0, 0.08);
+  background: var(--mp-accent-wash);
 }
 
 .matephis-sets-table tr.is-probe td {
   color: inherit;
   border-top-width: 2px;
-}
-
-[data-theme="dark"] .matephis-sets-table tbody tr.mps-lit {
-  background: rgba(255, 107, 107, 0.12);
 }
 
 /* ==========================================================================
@@ -428,7 +400,7 @@
 }
 
 .matephis-sets-svg .mps-pair {
-  stroke: var(--bg, #fff);
+  stroke: var(--mp-plot-bg);
   stroke-width: 1.5px;
 }
 

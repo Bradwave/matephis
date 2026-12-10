@@ -16,6 +16,7 @@ import { createSvgElement } from '../../matephis-plot-src/renderers/svg-factory.
 import { renderMathJaxLabel, texReady } from '../../matephis-plot-src/renderers/mathjax-bridge.js';
 import { SliderManager, paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
 import { WarningsMixin } from '../../matephis-plot-src/ui/warnings.js';
+import { chromeColors, resetChrome } from '../../matephis-plot-src/core/theme.js';
 import { toTeX, estimateTextSize } from '../../matephis-physics-src/core/labels.js';
 import { validateConfig } from './config.js';
 import { SetsModel } from './model.js';
@@ -114,6 +115,7 @@ export class MatephisSets {
         this.palettes = createPalettes(this._isDark());
         this._listen(window, 'matephis-theme-change', () => {
             this.palettes = createPalettes(this._isDark());
+            resetChrome(this);
             this.draw();
         });
 
@@ -540,7 +542,8 @@ export class MatephisSets {
         const str = math ? mathLabel(raw) : String(raw);
         const fontSize = size || this.fontSize;
         const fill = color || this.ink;
-        const dark = this._isDark();
+        // The halo is the plot chrome token (--mp-plot-halo, #130)
+        const halo0 = chromeColors(this).halo;
         const plain = () => {
             const t = this.svgEl('text', {
                 x, y, class: 'matephis-plot-text', 'text-anchor': anchor, 'dominant-baseline': baseline,
@@ -548,12 +551,12 @@ export class MatephisSets {
             }, parent);
             t.textContent = str.replace(/\$/g, '');
             t.style.paintOrder = 'stroke';
-            t.style.stroke = dark ? '#181818' : '#fff';
+            t.style.stroke = halo0;
             t.style.strokeWidth = '2.5px';
             return t;
         };
         if (str.includes('$') && texReady(this)) {
-            const halo = this.config.labelHalo !== false ? { color: dark ? '#181818' : '#fff' } : null;
+            const halo = this.config.labelHalo !== false ? { color: halo0 } : null;
             return renderMathJaxLabel(toTeX(str), x, y, fontSize, fill, anchor, baseline, parent, plain, { halo, owner: this });
         }
         return plain();

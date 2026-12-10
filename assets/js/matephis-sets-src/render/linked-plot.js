@@ -20,6 +20,7 @@
  */
 import { PLOT_KEYS } from '../core/config.js';
 import { paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
+import { chromeColors } from '../../matephis-plot-src/core/theme.js';
 
 /** Highlights drawn on the graph too, and how many points and bands each may have. */
 const MIRROR_OPS = ['image', 'preimage', 'domain', 'fixed'];
@@ -186,7 +187,8 @@ export class LinkedPlot {
     pieceItems(m, color, label) {
         const { model } = this.scene;
         const w = m.from.window;
-        const bg = this.scene._isDark() ? '#181818' : '#ffffff';
+        // Hollow ends are filled with the plot's background (--mp-plot-bg)
+        const bg = chromeColors(this.scene).bg;
         const segs = model._segments(m, m.from.I);
         const lines = [], dots = [];
         for (const S of segs) {

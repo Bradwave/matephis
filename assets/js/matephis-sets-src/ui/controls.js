@@ -6,7 +6,8 @@
  *       again, hides them. A label starting with "Mostra" becomes "Nascondi".
  *   { "type": "toggle", "label": "…", "param": "a", "on": 1, "off": 0 }
  *       switches a param between two values.
- * Same look and behaviour as the buttons of physics scenes.
+ * Same look and behaviour as the buttons of physics scenes: mp-btn, and mp-toggle
+ * (ink while on) for both kinds, which stay pressed (#130).
  */
 import { paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
 import { matchesTarget } from '../core/selectors.js';
@@ -44,7 +45,7 @@ export class Controls {
         const label = def.label || (def.type === 'reveal' ? 'Mostra' : def.param);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'matephis-physics-button';
+        btn.className = 'mp-btn mp-toggle matephis-physics-button';
         btn.textContent = label;
         btn.setAttribute('aria-pressed', 'false');
         this.el.appendChild(btn);
