@@ -56,7 +56,7 @@ export class Orbits {
         const button = (label, fn) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'matephis-physics-button';
+            b.className = 'mp-btn matephis-physics-button';
             b.textContent = label;
             b.addEventListener('click', fn);
             this.el.appendChild(b);
@@ -170,7 +170,7 @@ export class Orbits {
                 const dot = scene.svgEl('circle', { cx: f2(p[0]), cy: f2(p[1]), r: cur ? 6 : i === 0 ? 5 : 4, class: cur ? 'mps-orbit-current' : 'mps-orbit-point' }, g);
                 dot.style.fill = color;
                 if (i === 0 && !cur) {
-                    dot.style.fill = 'var(--bg, #fff)';
+                    dot.style.fill = 'var(--mp-plot-bg, #fff)';
                     dot.style.stroke = color;
                     dot.style.strokeWidth = '2px';
                 }
