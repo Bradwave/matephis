@@ -21,6 +21,9 @@
  *   opts.lead              an element before the label (the play button)
  *   opts.layout: 'manual'  no own measurement: the panel sets data-layout on every slider
  *   opts.dynamic           bounds that move (setBounds): widths keep a spare character and only grow
+ *   opts.eq                "=" before the value whatever the name's length (the engines' panels)
+ *   opts.unitSlot          a unit box even without a unit, so a panel can line units up
+ *   s.boxChars             width of the value box in ch; a panel sets one --mp-slider-nw for all
  *   s.show(v)              shows a value set from code as it is, off the grid (animation, π)
  *   s.setBounds(min, max, { minText, maxText })
  */
@@ -59,9 +62,9 @@ export function createSlider(spec0, opts = {}) {
 
     const val = el('span', 'mp-slider-val');
     const num = el('button', 'mp-slider-num', { type: 'button', 'aria-label': `Scrivi il valore di ${name}`, 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-tip': 'Clic per scrivere · tocca per regolare' });
-    if (short) { const eq = el('span', 'mp-slider-eq'); eq.textContent = '='; val.append(eq); }
+    if (short || opts.eq) { const eq = el('span', 'mp-slider-eq'); eq.textContent = '='; val.append(eq); }
     val.append(num);
-    if (unit) { const u = el('span', 'mp-slider-unit' + (unit === '°' ? ' is-tight' : '')); u.textContent = unit; val.append(u); }
+    if (unit || opts.unitSlot) { const u = el('span', 'mp-slider-unit' + (unit === '°' ? ' is-tight' : '')); u.textContent = unit; val.append(u); }
 
     const minEl = el('span', 'mp-slider-min');
     const maxEl = el('span', 'mp-slider-max');
@@ -140,13 +143,21 @@ export function createSlider(spec0, opts = {}) {
     input.addEventListener('keydown', (e) => {
         if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); step((e.key === 'PageUp' ? 1 : -1) * 10, true); }
     });
-    // is-drag shows the bubble (touch) while a pointer holds the track
+    // is-drag shows the bubble (touch) while a pointer holds the track. A mouse or pen drag
+    // keeps the grabbing hand over the whole page (html.mp-grabbing) and the pointer on the
+    // input, so the cursor does not switch as it leaves the thumb.
+    const root0 = typeof document !== 'undefined' ? document.documentElement : null;
     const endDrag = () => {
         track.classList.remove('is-drag');
+        if (root0) root0.classList.remove('mp-grabbing');
         removeEventListener('pointerup', endDrag); removeEventListener('pointercancel', endDrag);
     };
-    track.addEventListener('pointerdown', () => {
+    track.addEventListener('pointerdown', (e) => {
         track.classList.add('is-drag');
+        if (e.pointerType !== 'touch' && root0) {
+            root0.classList.add('mp-grabbing');
+            try { input.setPointerCapture(e.pointerId); } catch (_) { /* not capturable: the class still holds the cursor */ }
+        }
         addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
     });
 
@@ -265,6 +276,7 @@ export function createSlider(spec0, opts = {}) {
         get value() { return value; },
         set: (v, emit = false) => set(v, { emit, commit: emit }),
         show: (v) => set(v, { emit: false, exact: true }),
+        get boxChars() { return nw; },
         setBounds(min, max, texts = {}) {
             spec.min = +min; spec.max = +max;
             drawBounds(texts.minText, texts.maxText);

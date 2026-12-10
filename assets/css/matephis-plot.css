@@ -265,9 +265,22 @@
 }
 
 .matephis-plot-controls .mp-slider > * { grid-area: auto; grid-row: 1; }
+
+/* The board slider's proportions: a track a tenth of the control, a thumb 0.2 × 0.6 */
+.matephis-plot-controls .mp-slider {
+  --tw: calc(var(--mp-control) * 0.2);
+  --th: calc(var(--mp-control) * 0.6);
+  --trk: max(3px, calc(var(--mp-control) * 0.1));
+}
 .matephis-plot-controls .mp-slider-lead { grid-column: play; }
 .matephis-plot-controls .mp-slider-label { grid-column: label; color: var(--mp-text); overflow-wrap: anywhere; }
-.matephis-plot-controls .mp-slider-val { grid-column: val; justify-self: end; }   /* numbers line up with or without "=" */
+.matephis-plot-controls .mp-slider-val { grid-column: val; justify-self: start; }
+
+/* One value column per panel, as before (#123 review): "=", the value and the unit line up
+   from row to row. Every box has the panel's width (slider-manager sets --mp-slider-nw),
+   the value starts after "=", and every unit box is as wide as the longest unit. */
+.matephis-plot-controls .mp-slider-num { text-align: left; }
+.matephis-plot-controls .mp-slider-unit { min-width: calc(var(--pc-unit-n, 0) * 1ch); }
 .matephis-plot-controls .mp-slider-min { grid-column: min; justify-self: end; text-align: right; }
 .matephis-plot-controls .mp-slider-track { grid-column: track; min-width: 4rem; }
 .matephis-plot-controls .mp-slider-max { grid-column: max; justify-self: start; }
@@ -295,8 +308,16 @@
 }
 
 .matephis-plot-controls.stacked .mp-slider-lead { grid-row: 1 / span 2; align-self: center; }
-.matephis-plot-controls.stacked .mp-slider-label { grid-row: 1; grid-column: min / max; align-self: end; }
-.matephis-plot-controls.stacked .mp-slider-val { grid-row: 1; grid-column: max; justify-self: end; }
+/* Label and value share the whole first row (the value at the right edge), so the max
+   column holds only the max bound and the track runs to that same edge */
+.matephis-plot-controls.stacked .mp-slider-label {
+  grid-row: 1;
+  grid-column: min / -1;
+  justify-self: start;
+  align-self: center;
+  max-width: calc(100% - var(--mp-slider-nw) - (var(--pc-unit-n, 0) + 4) * 1ch);
+}
+.matephis-plot-controls.stacked .mp-slider-val { grid-row: 1; grid-column: min / -1; justify-self: end; align-self: center; }
 .matephis-plot-controls.stacked .mp-slider-min,
 .matephis-plot-controls.stacked .mp-slider-track,
 .matephis-plot-controls.stacked .mp-slider-max { grid-row: 2; }
@@ -315,6 +336,14 @@
 
 .matephis-plot-controls.slider-bordered > .mp-slider + .mp-slider {
   border-top: 1px solid var(--mp-line);
+}
+
+/* Inside a frame (a bordered plot, the lightbox, a board widget) the panel keeps only its
+   top line: one frame, not a frame in a frame */
+.matephis-plot-container.bordered .matephis-plot-controls.slider-bordered,
+.matephis-in-lightbox .matephis-plot-controls.slider-bordered,
+.board-widget .matephis-plot-controls.slider-bordered {
+  border-width: 1px 0 0;
 }
 
 /* --- The physics clock ("t = 1.23 s"): a plain range row until PR 5 (#123) ---- */
@@ -440,7 +469,8 @@
 }
 
 /* ==========================================================================
-   Toolbar: one strip of mp-icon-btn (on/off ones are mp-toggle, ink when on)
+   Toolbar: one strip of mp-icon-btn (on/off ones are mp-toggle, ink when on), groups
+   split by a gap
    ========================================================================== */
 
 .matephis-plot-toolbar {
@@ -448,6 +478,9 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  /* 2 px between buttons, so two selected toggles side by side stay two squares */
+  gap: 2px;
+  padding: 2px;
   width: fit-content;
   max-width: 100%;
   margin: 6px auto 0;
@@ -459,11 +492,15 @@
   touch-action: manipulation;
 }
 
+/* Groups are split by space, not lines: a quarter control (the 2 px gaps included).
+   toolbar.js hides a separator with no visible button on one side. */
 .matephis-plot-separator {
   align-self: stretch;
-  width: 1px;
-  margin: calc(var(--mp-control) * 0.2) 2px;
-  background: var(--mp-line);
+  width: calc(var(--mp-control) * 0.25 - 4px);
+}
+
+.matephis-plot-separator.is-idle {
+  display: none;
 }
 
 .matephis-hidden {

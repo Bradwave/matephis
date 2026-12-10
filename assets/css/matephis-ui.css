@@ -869,6 +869,9 @@ input.mp-slider-num.is-out { color: var(--mp-danger); }
     cursor: grab;
 }
 
+/* a drag keeps the grabbing hand wherever the pointer goes (slider.js sets the class) */
+html.mp-grabbing,
+html.mp-grabbing * { cursor: grabbing !important; }
 .mp-slider-input:active::-webkit-slider-thumb { cursor: grabbing; transform: scaleY(1.15); }
 .mp-slider-input:active::-moz-range-thumb { cursor: grabbing; transform: scaleY(1.15); }
 .mp-slider-input:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); }

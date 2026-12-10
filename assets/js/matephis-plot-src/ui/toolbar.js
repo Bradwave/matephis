@@ -43,6 +43,25 @@ export function setActive(button, active) {
     if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', active ? 'true' : 'false');
 }
 
+/**
+ * Shows a separator only between two groups that both have a visible button: never first,
+ * last or next to another separator (the trace group is hidden until "tangent" is on).
+ */
+export function tidySeparators(bar) {
+    if (!bar) return;
+    const shown = (el) => !el.classList.contains('matephis-hidden');
+    let before = false, pending = null;
+    for (const el of bar.children) {
+        if (el.classList.contains('matephis-plot-separator')) {
+            el.classList.add('is-idle');
+            if (before && !pending && shown(el)) pending = el;
+        } else if (shown(el)) {
+            if (pending) { pending.classList.remove('is-idle'); pending = null; }
+            before = true;
+        }
+    }
+}
+
 export function createSeparator() {
     const sep = document.createElement("div");
     sep.className = "matephis-plot-separator";

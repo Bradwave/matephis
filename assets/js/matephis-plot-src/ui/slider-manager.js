@@ -187,6 +187,21 @@ export class SliderManager {
     /** Re-evaluates dynamic bounds ("max": "2*a") after any parameter change. */
     updateAllBounds() {
         this.sliderUpdaters.forEach(fn => fn());
+        this._alignValues();
+    }
+
+    /**
+     * One value column for the panel, as the old panel had: every value box as wide as the
+     * widest (only grows, like each box), every unit box as wide as the longest unit, so
+     * "=", value and unit line up from row to row.
+     */
+    _alignValues() {
+        if (!this.sliderEls.length) return;
+        const nw = Math.max(...this.sliderEls.map(sl => sl.boxChars));
+        if (nw !== this._nw) {
+            this._nw = nw;
+            this.sliderEls.forEach(sl => sl.el.style.setProperty('--mp-slider-nw', `calc(${nw}ch + 8px)`));
+        }
     }
 
     /** Sets a parameter programmatically (value in slider units) and syncs its slider. */
@@ -260,6 +275,8 @@ export class SliderManager {
                 minText: boundText(p.min, initMin), maxText: boundText(p.max, initMax),
             }, {
                 short: texLength(labelText) <= 3,
+                eq: true,
+                unitSlot: true,
                 ariaLabel: plainText(labelText) || key,
                 lead: playBtn,
                 layout: 'manual',
@@ -371,6 +388,9 @@ export class SliderManager {
             this.paramUIs[key] = { input, label: slider.label, slider, updateBounds, decimals, scale, show, sync };
         }
 
+        const units = keys.map(k => { const u = config.params[k].unit; return u === 'deg' ? 1 : u ? [...String(u)].length : 0; });
+        this.controls.style.setProperty('--pc-unit-n', String(Math.max(0, ...units)));
+        this._alignValues();
         this.plot.wrapper.appendChild(this.controls);
 
         if (texLabels.length) this._typeset(texLabels);

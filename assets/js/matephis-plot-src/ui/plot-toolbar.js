@@ -2,7 +2,7 @@
  * Plot toolbar: zoom, reset, fullscreen, selection modes, derivative tools
  * (mixed into MatephisPlot)
  */
-import { createButton, createSeparator, setActive } from './toolbar.js';
+import { createButton, createSeparator, setActive, tidySeparators } from './toolbar.js';
 
 export const ToolbarMixin = {
     _initControlsOverlay() {
@@ -80,6 +80,7 @@ export const ToolbarMixin = {
             if (mode !== 'tangent' && mode !== 'point') this.interactions.currentSelection = null;
             const showTrace = mode === 'tangent';
             [this.btnTrace, this.btnClean, this.traceSep].forEach(el => el && el.classList.toggle('matephis-hidden', !showTrace));
+            tidySeparators(bar);
             this._updateSelectionVisuals(null);
             this.svg.classList.toggle('selecting', !!mode);
         };
@@ -108,6 +109,7 @@ export const ToolbarMixin = {
         }
         if (cfg.pointSelection === true) setMode('point');
 
+        tidySeparators(bar);
         if (bar.children.length) this.wrapper.appendChild(bar);
         this.toolbar = bar;
     },
