@@ -76,6 +76,16 @@
   --mp-plot-halo: var(--mp-surface);
   --mp-plot-border: var(--mp-line);
 
+  /* physics drawings: bodies, surfaces, ropes, roads (#128); data colours come from data.physics */
+  --mp-physics-ink: var(--mp-ink);
+  --mp-physics-body: var(--grey-bg2);
+  --mp-physics-surface: var(--grey-border);
+  --mp-physics-hatch: var(--grey-muted);
+  --mp-physics-rope: var(--grey-soft);
+  --mp-physics-road: var(--grey-border);
+  --mp-physics-road-line: var(--grey-bg);
+  --mp-physics-window: var(--lake-tint);
+
   /* type: four roles and a five-step scale (1rem = 15px) */
   --mp-font: "Noto Sans", sans-serif;
   --mp-font-title: 'Space Grotesk', sans-serif;
@@ -111,4 +121,11 @@
 
   --mp-plot-axis: var(--grey-title);
   --mp-plot-text: var(--grey-text);
+
+  /* physics drawings: one step up from the page, so bodies stand out on the dark background */
+  --mp-physics-body: var(--grey-border);
+  --mp-physics-surface: var(--grey-rule);
+  --mp-physics-rope: var(--grey-text);
+  --mp-physics-road: var(--grey-rule);
+  --mp-physics-road-line: var(--grey-muted);
 }

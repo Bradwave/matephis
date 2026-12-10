@@ -7,6 +7,7 @@
  * The icon registry (matephis-ui/icons.js, #105) is shared the same way, keyed by its path from here.
  */
 import * as config from './core/config.js';
+import * as theme from './core/theme.js';
 import * as coordinateSystem from './core/coordinate-system.js';
 import * as lazyInit from './core/lazy-init.js';
 import * as expressionParser from './parser/expression-parser.js';
@@ -21,6 +22,7 @@ import * as warnings from './ui/warnings.js';
 
 export const SHARED_MODULES = {
     'core/config.js': config,
+    'core/theme.js': theme,
     'core/coordinate-system.js': coordinateSystem,
     'core/lazy-init.js': lazyInit,
     'parser/expression-parser.js': expressionParser,

@@ -159,7 +159,7 @@ const energy = {
             width: W, height: H, viewBox: `0 0 ${W} ${H}`,
             class: 'matephis-plot-svg matephis-physics-svg', role: 'img', 'aria-label': 'Grafico a barre delle energie',
         });
-        svg.style.fontFamily = 'var(--font-plot, monospace)';
+        svg.style.fontFamily = 'var(--mp-font-plot, monospace)';
         // Its own size: a long caption must not stretch the chart
         svg.style.width = `${W}px`;
         panel.appendChild(svg);

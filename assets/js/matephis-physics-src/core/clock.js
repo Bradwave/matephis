@@ -4,10 +4,15 @@
  *
  *   "time": { "max": 10, "speed": 1, "loop": true | "bounce", "autoplay": true }
  *
+ * The row uses the shared controls (#128): mp-icon-btn for play (an mp-toggle, ink while
+ * playing, as the plot's play buttons) and back to the start, an mp-slider for the time
+ * ("t = 1.23 s", the value can be typed) and an mp-stepper for the speed.
+ *
  * Playback stops while the scene is off screen and when the page is hidden.
  */
 import { icon } from '../../matephis-ui/icons.js';
-import { paintRange } from '../../matephis-plot-src/ui/slider-manager.js';
+// The plot bundle's copy of slider.js (shared modules, matephis-plot-src/shared.js)
+import { createSlider } from '../../matephis-plot-src/ui/slider-manager.js';
 
 const SPEEDS = [0.25, 0.5, 1, 2];
 
@@ -31,11 +36,11 @@ export class Clock {
         this._frame = null;
 
         const el = this.el = document.createElement('div');
-        el.className = 'matephis-slider-row matephis-physics-clock';
-        const button = (svg, label, onClick) => {
+        el.className = 'matephis-physics-clock';
+        const button = (cls, svg, label, onClick) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'matephis-plot-play-btn';
+            b.className = cls;
             b.innerHTML = svg;
             b.setAttribute('aria-label', label);
             b.title = label;
@@ -43,31 +48,31 @@ export class Clock {
             el.appendChild(b);
             return b;
         };
-        this.playBtn = button(icon('play'), 'Avvia', () => (this.playing ? this.pause() : this.play()));
-        button(icon('replay'), 'Ricomincia', () => { this.pause(); this.dir = 1; this.seek(0); });
+        this.playBtn = button('mp-icon-btn mp-toggle matephis-plot-play-btn', icon('play'), 'Avvia', () => (this.playing ? this.pause() : this.play()));
+        this.playBtn.setAttribute('aria-pressed', 'false');
+        button('mp-icon-btn matephis-plot-play-btn', icon('replay'), 'Ricomincia', () => { this.pause(); this.dir = 1; this.seek(0); });
 
-        this.readout = document.createElement('span');
-        this.readout.className = 'matephis-slider-label-group matephis-physics-time';
-        el.appendChild(this.readout);
-
-        this.slider = document.createElement('input');
-        this.slider.type = 'range';
-        this.slider.min = 0;
-        this.slider.step = 'any';
-        this.slider.setAttribute('aria-label', 'Tempo');
-        this.slider.addEventListener('input', () => { this.pause(); this.seek(parseFloat(this.slider.value)); });
-        el.appendChild(this.slider);
+        // The time: dragging, the keys or a typed value pause and seek
+        this._tEnd = Math.max(0, sim.clockEnd || 0);
+        this.slider = createSlider({ label: 't', min: 0, max: this._tEnd, step: 'any', decimals: 2, unit: 's', value: 0 }, {
+            ariaLabel: 'Tempo',
+            layout: 'manual',
+            dynamic: true,
+            onInput: (v) => { this.pause(); this.sim.seek(v); this.scene.requestDraw(); },
+        });
+        this.slider.el.dataset.layout = 'row';
+        el.appendChild(this.slider.el);
 
         // Speed: ‹ 1× › stepper through the preset speeds
         this.speeds = [...new Set([...SPEEDS, this.speed])].sort((a, b) => a - b);
         const speedEl = document.createElement('div');
-        speedEl.className = 'matephis-physics-speed';
+        speedEl.className = 'mp-stepper matephis-physics-speed';
         speedEl.setAttribute('role', 'group');
         speedEl.setAttribute('aria-label', 'Velocità di riproduzione');
         const stepBtn = (svg, label, dir) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'matephis-physics-speed-btn';
+            b.className = 'mp-stepper-btn matephis-physics-speed-btn';
             b.innerHTML = svg;
             b.setAttribute('aria-label', label);
             b.title = label;
@@ -76,7 +81,7 @@ export class Clock {
         };
         this.slowerBtn = stepBtn(icon('slower'), 'Più lento', -1);
         this.speedVal = document.createElement('output');
-        this.speedVal.className = 'matephis-physics-speed-val';
+        this.speedVal.className = 'mp-stepper-value matephis-physics-speed-val';
         this.speedVal.setAttribute('aria-live', 'polite');
         // Room for the longest speed ("0.25×"), so the row never shifts
         this.speedVal.style.width = `${Math.max(...this.speeds.map(s => speedText(s).length))}ch`;
@@ -112,16 +117,14 @@ export class Clock {
         this.fasterBtn.disabled = i >= this.speeds.length - 1;
     }
 
-    /** Syncs the slider and the readout with the simulation. */
+    /** Syncs the slider (and its "t = … s") with the simulation. */
     update() {
-        const { t, clockEnd: tEnd } = this.sim;
-        this.slider.max = tEnd;
-        this.slider.value = t;
-        paintRange(this.slider);
-        this.readout.textContent = `t = ${t.toFixed(2)} s`;
-        // Room for the longest time, so the track does not resize while playing
-        const chars = `t = ${Math.max(t, tEnd || 0).toFixed(2)} s`.length;
-        if (chars > (parseFloat(this.readout.style.width) || 0)) this.readout.style.width = `${chars}ch`;
+        const { t, clockEnd } = this.sim;
+        const tEnd = Math.max(0, clockEnd || 0);
+        if (tEnd !== this._tEnd) { this._tEnd = tEnd; this.slider.setBounds(0, tEnd); }
+        // While a time is typed the field leads: the redraw it causes must not rewrite it
+        if (this.slider.el.querySelector('.mp-slider-val.is-editing')) return;
+        this.slider.show(t);
     }
 
     seek(t) {
@@ -134,9 +137,7 @@ export class Clock {
         if (this.playing || !(this.sim.clockEnd > 0)) return;
         if (this.sim.t >= this.sim.clockEnd - 1e-9 && !this.loop) this.sim.seek(0);
         this.playing = true;
-        this.playBtn.innerHTML = icon('pause');
-        this.playBtn.setAttribute('aria-label', 'Pausa');
-        this.playBtn.title = 'Pausa';
+        this._playIcon(true);
         let last = null;
         const step = (now) => {
             if (!this.playing) return;
@@ -165,13 +166,19 @@ export class Clock {
         this.playing = false;
         if (this._frame) cancelAnimationFrame(this._frame);
         this._frame = null;
-        this.playBtn.innerHTML = icon('play');
-        this.playBtn.setAttribute('aria-label', 'Avvia');
-        this.playBtn.title = 'Avvia';
+        this._playIcon(false);
+    }
+
+    _playIcon(on) {
+        this.playBtn.innerHTML = icon(on ? 'pause' : 'play');
+        this.playBtn.setAttribute('aria-label', on ? 'Pausa' : 'Avvia');
+        this.playBtn.setAttribute('aria-pressed', String(on));
+        this.playBtn.title = on ? 'Pausa' : 'Avvia';
     }
 
     destroy() {
         this.pause();
+        this.slider.destroy();
         if (this.observer) this.observer.disconnect();
         document.removeEventListener('visibilitychange', this._onHidden);
     }

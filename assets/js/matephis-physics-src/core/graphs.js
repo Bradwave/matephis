@@ -136,14 +136,14 @@ export class Graphs {
         const wrap = document.createElement('div');
         wrap.className = 'matephis-physics-tabs';
         const bar = document.createElement('div');
-        bar.className = 'matephis-physics-tablist';
+        bar.className = 'mp-tabs matephis-physics-tablist';
         bar.setAttribute('role', 'tablist');
         wrap.appendChild(bar);
         const id = `${this.scene.uid}-graph`;
         const buttons = tabbed.map((it, k) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'matephis-physics-tab';
+            b.className = 'mp-tab matephis-physics-tab';
             b.id = `${id}-tab${k}`;
             b.setAttribute('role', 'tab');
             b.setAttribute('aria-controls', `${id}-panel${k}`);

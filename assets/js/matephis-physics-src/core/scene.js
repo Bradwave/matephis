@@ -20,6 +20,7 @@ import { renderMathJaxLabel, texReady } from '../../matephis-plot-src/renderers/
 import { SliderManager, paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
 import { LightboxBridge } from '../../matephis-plot-src/ui/lightbox-bridge.js';
 import { WarningsMixin } from '../../matephis-plot-src/ui/warnings.js';
+import { chromeColors, resetChrome } from '../../matephis-plot-src/core/theme.js';
 import { validateConfig, defaultLimits, DEFAULT_ASPECT_RATIO, DEFAULT_G } from './config.js';
 import { formatAngle } from './angles.js';
 import { fitView, gridValues } from './world.js';
@@ -126,6 +127,7 @@ export class MatephisPhysics {
         this.palettes = createPalettes(this._isDark());
         this._listen(window, 'matephis-theme-change', () => {
             this.palettes = createPalettes(this._isDark());
+            resetChrome(this);
             this.draw();
         });
 
@@ -413,7 +415,7 @@ export class MatephisPhysics {
         const text = document.createElement('span');
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'matephis-physics-button';
+        btn.className = 'mp-btn matephis-physics-button';
         btn.textContent = 'Nuovi valori';
         const show = () => { text.textContent = `Variante ${this.seed}`; };
         show();
@@ -449,7 +451,7 @@ export class MatephisPhysics {
             class: "matephis-plot-svg matephis-physics-svg static", role: "img",
             "aria-label": (def && def.title) || cfg.ariaLabel || cfg.title || "Diagramma di fisica",
         });
-        svg.style.fontFamily = "var(--font-plot, monospace)";
+        svg.style.fontFamily = "var(--mp-font-plot, monospace)";
         const group = (cls) => {
             const g = createSvgElement("g", cls ? { class: cls } : {});
             svg.appendChild(g);
@@ -592,7 +594,10 @@ export class MatephisPhysics {
      * Text with a halo; "$...$" goes through MathJax when the page loads it.
      * A label with a TeX command and no "$" ("\\vec F") is treated as math.
      */
-    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color = '#000', size, weight = 'normal', parent } = {}) {
+    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color, size, weight = 'normal', parent } = {}) {
+        // Halo and default ink from the plot chrome tokens (--mp-plot-halo, --mp-plot-axis, #128)
+        const chrome = chromeColors(this);
+        if (!color) color = chrome.axis;
         const str = normalizeLabel(raw);
         const fontSize = size || this.config.fontSize || 16;
         if (this._placed) {
@@ -600,20 +605,19 @@ export class MatephisPhysics {
             this._placed.boxes.push(labelBox(x, y, w, h, anchor, baseline));
         }
         const plain = () => {
-            const dark = this._isDark();
             const t = this._svg("text", {
                 x, y, class: "matephis-plot-text", "text-anchor": anchor,
                 "dominant-baseline": baseline, fill: color, "font-size": `${fontSize}px`, "font-weight": weight,
             }, parent);
             t.textContent = str;
             t.style.paintOrder = "stroke";
-            t.style.stroke = dark ? "#181818" : "#fff";
+            t.style.stroke = chrome.halo;
             t.style.strokeWidth = "2.5px";
             return t;
         };
         if (str.includes('$') && texReady(this)) {
             // Formulas get the same outline as plain labels unless "labelHalo": false
-            const halo = this.config.labelHalo !== false ? { color: this._isDark() ? "#181818" : "#fff" } : null;
+            const halo = this.config.labelHalo !== false ? { color: chrome.halo } : null;
             return renderMathJaxLabel(toTeX(str), x, y, fontSize, color, anchor, baseline, parent, plain, { halo, owner: this });
         }
         return plain();
@@ -714,7 +718,8 @@ export class MatephisPhysics {
         const grid = this.config.grid;
         if (!grid) return;
         const step = typeof grid === 'number' && grid > 0 ? grid : 1;
-        const attrs = { style: "stroke: var(--plot-grid, #d4d4d4)", "stroke-width": 1 };
+        // Full strength, so the token itself (the plot's FALLBACK grid is drawn faded)
+        const attrs = { style: "stroke: var(--mp-plot-grid, #d4d4d4)", "stroke-width": 1 };
         gridValues(cs.xMin, cs.xMax, step).forEach(x => {
             const px = cs.mapX(x);
             this._svg("line", { ...attrs, x1: px, y1: cs.mapY(cs.yMin), x2: px, y2: cs.mapY(cs.yMax) }, this.gridGroup);
@@ -731,7 +736,7 @@ export class MatephisPhysics {
         if (!axes) return;
         const opts = typeof axes === 'object' ? axes : {};
         const labels = Array.isArray(opts.labels) ? opts.labels : ['x', 'y'];
-        const color = this._isDark() ? '#e2e8f0' : '#000';
+        const color = chromeColors(this).axis;
         const g = this.axesGroup;
 
         const ox = Math.min(Math.max(0, cs.xMin), cs.xMax);
@@ -1202,7 +1207,7 @@ export class MatephisPhysics {
             class: 'matephis-plot-svg matephis-physics-svg', role: 'img',
             'aria-label': `Diagramma di corpo libero${obj.label ? `: ${obj.label}` : ''}`,
         });
-        svg.style.fontFamily = 'var(--font-plot, monospace)';
+        svg.style.fontFamily = 'var(--mp-font-plot, monospace)';
         panel.appendChild(svg);
         this.panelHost.appendChild(panel);
 

@@ -44,7 +44,7 @@ function drawOutOfPlane(ctx, p, sign, opts, g) {
     const R = 8;
     const c = { x: c0.x + slot * (2 * R + 8), y: c0.y };
     const color = opts.color;
-    ctx.svg('circle', { cx: c.x, cy: c.y, r: R, style: 'fill: var(--bg, #fff)', stroke: color, 'stroke-width': 1.8, opacity: opts.opacity }, g);
+    ctx.svg('circle', { cx: c.x, cy: c.y, r: R, style: 'fill: var(--mp-plot-bg, #fff)', stroke: color, 'stroke-width': 1.8, opacity: opts.opacity }, g);
     if (sign > 0) {
         ctx.svg('circle', { cx: c.x, cy: c.y, r: 2.6, fill: color, opacity: opts.opacity }, g);
     } else {
