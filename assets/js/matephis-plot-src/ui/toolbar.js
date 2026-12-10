@@ -43,28 +43,71 @@ export function setActive(button, active) {
     if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', active ? 'true' : 'false');
 }
 
-/**
- * Shows a separator only between two groups that both have a visible button: never first,
- * last or next to another separator (the trace group is hidden until "tangent" is on).
- */
-export function tidySeparators(bar) {
+/** Starts a group of buttons in the toolbar; groups are split by a gap, not a line. */
+export function createGroup(bar) {
+    const g = document.createElement("div");
+    g.className = "matephis-plot-toolgroup";
+    bar.appendChild(g);
+    return g;
+}
+
+/** Hides a group with no visible button (the trace group is hidden until "tangent" is on). */
+export function tidyGroups(bar) {
     if (!bar) return;
-    const shown = (el) => !el.classList.contains('matephis-hidden');
-    let before = false, pending = null;
-    for (const el of bar.children) {
-        if (el.classList.contains('matephis-plot-separator')) {
-            el.classList.add('is-idle');
-            if (before && !pending && shown(el)) pending = el;
-        } else if (shown(el)) {
-            if (pending) { pending.classList.remove('is-idle'); pending = null; }
-            before = true;
-        }
+    for (const g of bar.querySelectorAll('.matephis-plot-toolgroup')) {
+        g.classList.toggle('matephis-hidden', ![...g.children].some((el) => !el.classList.contains('matephis-hidden')));
     }
 }
 
-export function createSeparator() {
-    const sep = document.createElement("div");
-    sep.className = "matephis-plot-separator";
-    sep.setAttribute("role", "separator");
-    return sep;
+// --- TRIAL (#124 review, remove before merge): try the toolbar looks on real pages ---------
+// ?toolbar=strip|d|f|g turns the trial on (kept in localStorage, so the board follows);
+// ?toolbar=off or the picker's × turns it off.
+const TRIAL_KEY = 'matephis_plot_toolbar_trial';
+const TRIAL_STYLES = [['strip', 'Ora'], ['d', 'D'], ['f', 'F'], ['g', 'G']];
+let trialDone = false;
+
+export function applyToolbarTrial() {
+    if (trialDone || typeof document === 'undefined') return;
+    trialDone = true;
+    let v = null;
+    try {
+        const q = new URLSearchParams(location.search).get('toolbar');
+        if (q === 'off') localStorage.removeItem(TRIAL_KEY);
+        else if (q && TRIAL_STYLES.some(([k]) => k === q)) localStorage.setItem(TRIAL_KEY, q);
+        v = localStorage.getItem(TRIAL_KEY);
+    } catch (_) { return; }
+    if (!v || !TRIAL_STYLES.some(([k]) => k === v)) return;
+    const root = document.documentElement;
+    const pick = (k) => {
+        root.dataset.plotToolbar = k;
+        try { localStorage.setItem(TRIAL_KEY, k); } catch (_) { /* private mode: this page only */ }
+        for (const b of panel.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+    };
+    const panel = document.createElement('div');
+    panel.className = 'matephis-toolbar-trial';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'Prova della barra dei grafici');
+    panel.innerHTML = '<span>Barra</span>';
+    for (const [k, label] of TRIAL_STYLES) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mp-icon-btn mp-toggle';
+        b.dataset.k = k;
+        b.textContent = label;
+        b.addEventListener('click', () => pick(k));
+        panel.append(b);
+    }
+    const off = document.createElement('button');
+    off.type = 'button';
+    off.className = 'mp-icon-btn';
+    off.setAttribute('aria-label', 'Chiudi la prova');
+    off.textContent = '×';
+    off.addEventListener('click', () => {
+        try { localStorage.removeItem(TRIAL_KEY); } catch (_) { /* nothing kept */ }
+        delete root.dataset.plotToolbar;
+        panel.remove();
+    });
+    panel.append(off);
+    const mount = () => { document.body.append(panel); pick(v); };
+    if (document.body) mount(); else addEventListener('DOMContentLoaded', mount, { once: true });
 }
