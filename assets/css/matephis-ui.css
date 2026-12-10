@@ -23,6 +23,7 @@
  *   mp-tooltip                      names a control (assets/js/matephis-ui/tooltip.js)
  *   mp-slider                       the "Righello" slider (assets/js/matephis-ui/slider.js)
  *   mp-select                       a dropdown in place of the system popup (assets/js/matephis-ui/select.js)
+ *   matephis-lightbox               the one full-screen overlay: plots, images, circuits (assets/js/matephis-ui/lightbox.js)
  */
 
 /* --- mp-icon-btn, mp-toggle (board-tool-btn and its siblings) ------------------------ */
@@ -257,6 +258,17 @@
     background: var(--mp-ink);
     border-color: var(--mp-ink);
     color: var(--mp-surface);
+}
+
+/* Primary hover: the accent fill (the site's old .btn). The plain hover above turns the text
+   ink, which on the ink fill hid the label (#132; the board's "Inserisci" had the same bug). */
+@media (hover: hover) {
+.mp-btn.mp-btn--primary:hover:not(:disabled):not(.active):not([aria-pressed="true"]),
+.board-action-btn.board-action-primary:hover:not(:disabled) {
+    background: var(--mp-accent);
+    border-color: var(--mp-accent);
+    color: var(--mp-on-accent);
+}
 }
 
 /* --- mp-chip states ------------------------------------------------------------------ */
@@ -1051,4 +1063,102 @@ select.mp-select-native {
     padding: 0.6em 0.65em 0.2em;
     color: var(--mp-muted);
     font-size: 0.85em;
+}
+
+/* --- matephis-lightbox (assets/js/matephis-ui/lightbox.js, #132): the one full-screen overlay.
+   Plots move in live (the plot engine), images and circuits come from the page
+   (_includes/Lightbox.html). Its class keeps the engines' name: the Obsidian plugin uses it too. */
+
+.matephis-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--mp-surface) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overscroll-behavior: contain;
+    user-select: none;
+}
+
+.matephis-lightbox[hidden] {
+    display: none;
+}
+
+html.matephis-lightbox-open {
+    overflow: hidden;
+}
+
+.matephis-lightbox-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100vw;
+    max-height: 100vh;
+    overflow: auto;
+}
+
+/* An image or a circuit: framed, on the page colour */
+.matephis-lightbox-figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    background: var(--mp-surface);
+    border: 1px solid var(--mp-line);
+}
+
+.matephis-lightbox-figure > svg {
+    display: block;
+}
+
+.matephis-lightbox-caption {
+    max-width: min(80vw, 700px);
+    margin-top: 0.5rem;
+    text-align: center;
+    color: var(--mp-muted);
+    font-family: var(--mp-font-title);
+    font-size: var(--mp-fs-sm);
+    letter-spacing: 0.02em;
+}
+
+.matephis-lightbox-caption[hidden] {
+    display: none;
+}
+
+.matephis-lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--mp-text);
+    cursor: pointer;
+    z-index: 1;
+}
+
+.matephis-lightbox-close svg {
+    width: 28px;
+    height: 28px;
+}
+
+.matephis-lightbox-close:hover {
+    color: var(--mp-accent);
+}
+
+@media print {
+    .matephis-lightbox {
+        display: none !important;
+    }
 }

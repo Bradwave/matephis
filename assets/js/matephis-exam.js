@@ -374,13 +374,13 @@
         nameInput.setAttribute('aria-label', 'Nome dello studente (facoltativo)');
         nameInput.autocomplete = 'off';
         nameInput.spellcheck = false;
-        var drawBtn = iconButton('btn exam-draw', 'shuffle', 'Estrai le domande', 'Estrai');
-        var undoBtn = iconButton('exam-icon', 'undo', 'Annulla l’ultima estrazione');
-        var logBtn = iconButton('exam-icon exam-log-toggle', 'list', 'Mostra le estrazioni', '');
+        var drawBtn = iconButton('mp-btn mp-btn--primary exam-draw', 'shuffle', 'Estrai le domande', 'Estrai');
+        var undoBtn = iconButton('mp-icon-btn exam-icon', 'undo', 'Annulla l’ultima estrazione');
+        var logBtn = iconButton('mp-icon-btn exam-icon exam-log-toggle', 'list', 'Mostra le estrazioni', '');
         var logCount = make('span', 'exam-count');
         logBtn.appendChild(logCount);
         logBtn.setAttribute('aria-expanded', 'false');
-        var resetBtn = iconButton('exam-icon', 'trash', 'Nuova sessione: cancella le estrazioni e i nomi (si può ripristinare)');
+        var resetBtn = iconButton('mp-icon-btn exam-icon', 'trash', 'Nuova sessione: cancella le estrazioni e i nomi (si può ripristinare)');
         [nameInput, drawBtn, undoBtn, logBtn, resetBtn].forEach(function (b) { actions.appendChild(b); });
         var notice = make('p', 'exam-notice');
         var noticeText = make('span');
@@ -470,7 +470,7 @@
             var heading = make('h2', null, studentLabel(draw));
             heading.id = 'exam-dialog-title';
             head.appendChild(heading);
-            var close = iconButton('exam-icon exam-close', 'close', 'Chiudi (Esc)');
+            var close = iconButton('mp-icon-btn exam-icon exam-close', 'close', 'Chiudi (Esc)');
             head.appendChild(close);
             card.appendChild(head);
             draw.keys.forEach(function (k) {
@@ -524,7 +524,7 @@
             });
             open.appendChild(qs);
             open.addEventListener('click', function () { showDraw(draw); });
-            var del = iconButton('exam-icon exam-entry-delete', 'close', 'Elimina l\u2019estrazione di ' + studentLabel(draw));
+            var del = iconButton('mp-icon-btn exam-icon exam-entry-delete', 'close', 'Elimina l\u2019estrazione di ' + studentLabel(draw));
             del.addEventListener('click', function () { deleteDraw(index); });
             li.appendChild(open);
             li.appendChild(del);

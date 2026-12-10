@@ -955,45 +955,30 @@ class MatephisCircuit {
 
     }
 
+    // The site's one lightbox (#132, _includes/Lightbox.html sets window.MatephisLightbox)
     _openLightbox() {
-        const lb = document.getElementById('lightbox');
-        const img = document.getElementById('lightbox-img');
-        const svgContainer = document.getElementById('lightbox-svg');
-        const caption = document.getElementById('lightbox-caption');
+        const lb = window.MatephisLightbox;
+        if (!lb) return;
 
-        if (lb && svgContainer) {
-            svgContainer.innerHTML = "";
-            if (img) img.style.display = "none";
-            svgContainer.style.display = "flex";
-            lb.style.display = "flex";
-            if (caption) caption.innerHTML = "";
+        const clone = this.svg.cloneNode(true);
+        const maxWidth = Math.min(1200, window.innerWidth * 0.9);
+        const maxHeight = window.innerHeight * 0.85;
+        const scale = Math.min(maxWidth / this.width, maxHeight / this.height);
 
-            const clone = this.svg.cloneNode(true);
-            
-            const maxWidth = Math.min(1200, window.innerWidth * 0.9);
-            const maxHeight = window.innerHeight * 0.85;
+        const figure = document.createElement('div');
+        figure.className = 'matephis-lightbox-figure';
+        figure.style.width = `${Math.round(this.width * scale)}px`;
+        figure.style.height = `${Math.round(this.height * scale)}px`;
 
-            const scaleW = maxWidth / this.width;
-            const scaleH = maxHeight / this.height;
-            const scale = Math.min(scaleW, scaleH);
-
-            const finalW = Math.round(this.width * scale);
-            const finalH = Math.round(this.height * scale);
-
-            svgContainer.style.width = `${finalW}px`;
-            svgContainer.style.height = `${finalH}px`;
-
-            clone.setAttribute("width", "100%");
-            clone.setAttribute("height", "100%");
-            clone.style.width = "100%";
-            clone.style.height = "100%";
-
-            if (!clone.hasAttribute("viewBox")) {
-                clone.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
-            }
-
-            svgContainer.appendChild(clone);
+        clone.setAttribute("width", "100%");
+        clone.setAttribute("height", "100%");
+        clone.style.width = "100%";
+        clone.style.height = "100%";
+        if (!clone.hasAttribute("viewBox")) {
+            clone.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
         }
+        figure.appendChild(clone);
+        lb.open(figure);
     }
 }
 window.MatephisCircuit = MatephisCircuit;
