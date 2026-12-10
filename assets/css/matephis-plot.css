@@ -266,10 +266,12 @@
 
 .matephis-plot-controls .mp-slider > * { grid-area: auto; grid-row: 1; }
 
-/* The board slider's proportions: a track a tenth of the control, a thumb 0.2 × 0.6 */
+/* The board's touch slider proportions: a track a tenth of the control, a thumb 0.16 × 0.5.
+   The range input covers the whole track at full control height, so the thumb's size does
+   not change what a finger can hit. */
 .matephis-plot-controls .mp-slider {
-  --tw: calc(var(--mp-control) * 0.2);
-  --th: calc(var(--mp-control) * 0.6);
+  --tw: calc(var(--mp-control) * 0.16);
+  --th: calc(var(--mp-control) * 0.5);
   --trk: max(3px, calc(var(--mp-control) * 0.1));
 }
 .matephis-plot-controls .mp-slider-lead { grid-column: play; }
