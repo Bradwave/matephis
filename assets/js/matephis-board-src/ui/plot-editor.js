@@ -9,11 +9,11 @@ import { createPalettes } from '../../matephis-plot-src/core/config.js';
 export const MAX_PLOT_FNS = 4;
 
 /**
- * Plot colour ids (matephis-plot "summer" palette) and their light-theme swatches. The swatches
- * come from the plot engine's own palette, so they always match what the plot draws; the
- * engine's data colours move to the site palette in P-data (#103).
+ * Plot colours, as palette names (_data/palette.json, #103), and their light-theme swatches.
+ * The swatches come from the plot engine's own palettes, so they always match what the plot
+ * draws. Boards saved before #103 keep their "summerN" ids: the plot engine still reads them.
  */
-export const PLOT_PALETTE_IDS = ['summer1', 'summer2', 'summer7', 'summer6', 'summer3', 'summer5'];
+export const PLOT_PALETTE_IDS = ['red', 'lake', 'pine', 'sunrise', 'lavender', 'grey-title'];
 const PLOT_LIGHT = createPalettes(false);
 export const PLOT_SWATCHES = PLOT_PALETTE_IDS.map((id) => PLOT_LIGHT[id]);
 

@@ -15,7 +15,7 @@
  *   ui/plot-toolbar.js          toolbar
  */
 import { chromeColors, resetChrome } from './theme.js';
-import { createPalettes, validateConfig, parseAspectRatio, cssLength, adaptColorForTheme } from './config.js';
+import { createPalettes, themePalette, cycleStyle, validateConfig, parseAspectRatio, cssLength, adaptColorForTheme } from './config.js';
 import { CoordinateSystem } from './coordinate-system.js';
 import { ExpressionCompiler, substituteLabel } from '../parser/expression-parser.js';
 import { SVG_NS } from '../renderers/svg-factory.js';
@@ -505,7 +505,8 @@ export class MatephisPlot {
             if (Array.isArray(named)) return this._adaptColorForTheme(named[0]);
             return this._adaptColorForTheme(explicit);
         }
-        const palette = this.palettes[this.config.theme || "red"] || this.palettes.default;
+        if (!this.config.theme) return this._adaptColorForTheme(this.palettes[cycleStyle(index).color]);
+        const palette = themePalette(this.palettes, this.config.theme);
         return this._adaptColorForTheme(palette[index % palette.length]);
     }
 

@@ -13,7 +13,8 @@
  * coordinate system, slider manager, palettes, MathJax bridge, lightbox.
  */
 import { CoordinateSystem } from '../../matephis-plot-src/core/coordinate-system.js';
-import { createPalettes, parseAspectRatio, cssLength, adaptColorForTheme } from '../../matephis-plot-src/core/config.js';
+import { createPalettes, themePalette, parseAspectRatio, cssLength, adaptColorForTheme } from '../../matephis-plot-src/core/config.js';
+import { DATA } from '../../matephis-palette-src/palette.js';
 import { createSvgElement } from '../../matephis-plot-src/renderers/svg-factory.js';
 import { renderMathJaxLabel, texReady } from '../../matephis-plot-src/renderers/mathjax-bridge.js';
 import { SliderManager, paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
@@ -566,7 +567,7 @@ export class MatephisPhysics {
         return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
-    /** Palette name ("red1", "blue"), CSS color, or the theme's first color. */
+    /** Palette name ("red1", "lake", "blue"), CSS color, or the theme's first color. */
     _color(explicit) {
         if (explicit) {
             const named = this.palettes[explicit];
@@ -574,8 +575,7 @@ export class MatephisPhysics {
             if (Array.isArray(named)) return adaptColorForTheme(named[0], this._isDark());
             return adaptColorForTheme(explicit, this._isDark());
         }
-        const palette = this.palettes[this.config.theme || "red"] || this.palettes.default;
-        return adaptColorForTheme(palette[0], this._isDark());
+        return adaptColorForTheme(themePalette(this.palettes, this.config.theme)[0], this._isDark());
     }
 
     // =========================================================================
@@ -766,18 +766,26 @@ export class MatephisPhysics {
 
     /** Theme ink for lines and text that have no colour of their own. */
     get ink() {
-        return this._isDark() ? '#e2e8f0' : '#1f1f1f';
+        return this.palettes.ink;
     }
 
-    /** Default colour of a vector kind: forces in the theme colour, the others fixed hues. */
+    /** Colour of a physics role ("velocity", "kinetic"): _data/palette.json data.physics. */
+    _roleColor(role) {
+        return this.palettes[DATA.physics[role]];
+    }
+
+    /**
+     * Default colour of a vector kind (palette roles, #103): forces red, acceleration warm,
+     * velocity and momentum cool. A scene with its own "theme" draws forces in that theme.
+     */
     _kindColor(kind) {
-        const d = this.palettes.default;
         switch (kind) {
-            case 'velocity': return adaptColorForTheme(d[0], this._isDark());
-            case 'acceleration': return adaptColorForTheme(d[2], this._isDark());
-            case 'momentum': return adaptColorForTheme(d[4], this._isDark());
+            case 'velocity':
+            case 'acceleration':
+            case 'momentum': return this._roleColor(kind);
             case 'vector': {
-                const palette = this.palettes[this.config.theme || "red"] || d;
+                if (!this.config.theme) return this._roleColor('force');
+                const palette = themePalette(this.palettes, this.config.theme);
                 return adaptColorForTheme(palette[1] || palette[0], this._isDark());
             }
             default: return this._color();
@@ -837,7 +845,9 @@ export class MatephisPhysics {
                 const d = this.palettes.default;
                 return adaptColorForTheme([d[0], d[2], d[3], d[4]][i % 4], this._isDark());
             },
-            /** Colour i of the default palette (blue, red, green, orange, purple). */
+            /** Colour of a physics role ("kinetic", "heat"): _data/palette.json data.physics. */
+            roleColor: (role) => this._roleColor(role),
+            /** Colour i of the default palette (lake, red, pine, sunrise, lavender). */
             paletteColor: (i) => {
                 const d = this.palettes.default;
                 return adaptColorForTheme(d[i % d.length], this._isDark());
@@ -1249,7 +1259,7 @@ export class MatephisPhysics {
      */
     _drawDebug(cs) {
         const g = this.debugGroup;
-        const color = '#7c3aed';
+        const color = this.palettes.lavender;
         const r = this.resolver;
         const k = 0.06 * Math.min(cs.xMax - cs.xMin, cs.yMax - cs.yMin);
         r.objects.forEach(obj => {

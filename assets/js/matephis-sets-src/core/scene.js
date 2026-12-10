@@ -11,6 +11,7 @@
  */
 import { ExpressionCompiler } from '../../matephis-plot-src/parser/expression-parser.js';
 import { createPalettes, cssLength, adaptColorForTheme } from '../../matephis-plot-src/core/config.js';
+import { DATA } from '../../matephis-palette-src/palette.js';
 import { createSvgElement } from '../../matephis-plot-src/renderers/svg-factory.js';
 import { renderMathJaxLabel, texReady } from '../../matephis-plot-src/renderers/mathjax-bridge.js';
 import { SliderManager, paramScale } from '../../matephis-plot-src/ui/slider-manager.js';
@@ -38,14 +39,17 @@ let uidCounter = 0;
 const SIDE_MIN = 280;
 const SIDE_GAP = 16;
 
-/** Plain colour names, mapped to the site's palette. */
-const COLOR_NAMES = {
-    green: 'summer7', blue: 'summer3', lightblue: 'summer4', orange: 'summer6', yellow: 'summer5',
-    red: 'red1', navy: 'summer2', purple: 'default5', gray: 'black3', grey: 'black3', black: 'black1',
-};
+/**
+ * Colour names only sets diagrams accept, on top of the palette names and the note colour names
+ * every engine takes ("lake", "blue", "gray": plot config.js createPalettes, #103).
+ */
+const COLOR_NAMES = { lightblue: 'lake-soft', yellow: 'sunrise-soft', navy: 'lake-deep' };
 
-/** Default colours of the computed layers. */
-export const ROLE_COLORS = { image: 'green', preimage: 'blue', collisions: 'red', probe: 'orange', highlight: 'orange' };
+/** Default colours of the computed layers: _data/palette.json data.sets. */
+export const ROLE_COLORS = {
+    image: DATA.sets.image, preimage: DATA.sets.preimage, collisions: DATA.sets.collision,
+    probe: DATA.sets.probe, highlight: DATA.sets.probe,
+};
 
 /** A label is math unless it already mixes text and "$...$". */
 export function mathLabel(str) {
@@ -493,11 +497,11 @@ export class MatephisSets {
         return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
-    /** Colour from a name ("green"), a palette entry ("summer3"), a CSS colour, or a role default. */
+    /** Colour from a name ("pine", "green"), a palette entry ("summer3"), a CSS colour, or a role default. */
     color(explicit, role = null) {
         const name = explicit || (role && ROLE_COLORS[role]) || null;
         const dark = this._isDark();
-        if (!name) return dark ? '#e2e8f0' : '#1f1f1f';
+        if (!name) return this.ink;
         const key = COLOR_NAMES[name] || name;
         const named = this.palettes[key];
         if (typeof named === 'string') return adaptColorForTheme(named, dark);
@@ -506,7 +510,7 @@ export class MatephisSets {
     }
 
     get ink() {
-        return this._isDark() ? '#e2e8f0' : '#1f1f1f';
+        return this.palettes.ink;
     }
 
     // =========================================================================

@@ -18,6 +18,7 @@ import { sanitizeHtmlToFragment } from '../model/sanitize-html.js';
 import { nextWidgetId } from '../model/scene.js';
 import { worldToScreen } from '../ink/geometry.js';
 import { refreshStrokeBBox } from '../ink/stroke.js';
+import { PLOT_PALETTE_IDS } from './plot-editor.js';
 
 export const DEFAULT_WIDGET_SIZES = {
     plot: { w: 135, h: 95 },
@@ -26,8 +27,6 @@ export const DEFAULT_WIDGET_SIZES = {
     circuit: { w: 130, h: 85 },
     exercise: { w: 155, h: 96 },
 };
-
-const PLOT_PALETTE_CYCLE = ['summer1', 'summer2', 'summer3', 'summer4', 'summer5', 'summer6', 'summer7'];
 
 /**
  * Split comma/semicolon-separated math expressions without breaking calls like `max(x, 0)`.
@@ -70,7 +69,7 @@ export function createQuickPlotConfig({ xMin = -5, xMax = 5, yMin = -4, yMax = 4
         border: true,
         data: fns.map((fn, idx) => ({
             fn,
-            color: PLOT_PALETTE_CYCLE[idx % PLOT_PALETTE_CYCLE.length],
+            color: PLOT_PALETTE_IDS[idx % PLOT_PALETTE_IDS.length],
         })),
     };
 }

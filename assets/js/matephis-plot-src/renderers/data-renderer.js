@@ -6,6 +6,7 @@
  * for snapping/selection; draggable things register in `handles`.
  */
 import { chromeColors } from '../core/theme.js';
+import { cycleStyle, lineStyleDash } from '../core/config.js';
 import { SVG_NS } from './svg-factory.js';
 import { sampleCurve, polylinesToPath } from './curve-sampler.js';
 import { sampleImplicit } from './implicit-sampler.js';
@@ -17,11 +18,16 @@ const TAU = 2 * Math.PI;
 const MAX_PX = 1e6;
 const POLAR_VARS = ['x', 't', 'θ', 'theta'];
 
-/** "4,4", [4, 4] or 4 -> SVG dasharray string. */
+/** "4,4", [4, 4], 4 or a line style name ("dashed") -> SVG dasharray string. */
 function dashString(d) {
     if (d === undefined || d === null || d === false || d === '') return '';
+    const named = lineStyleDash(d);
+    if (named !== null) return named;
     return Array.isArray(d) ? d.join(',') : String(d);
 }
+
+/** Items drawn as a line, which take the default cycle's line style. */
+const isCurve = (item) => !!(item.fn || item.implicit || item.parametric || item.r || item.series);
 
 /** Last point of the polylines that lies inside the view (for labels). */
 function lastPoint(lines, view) {
@@ -112,7 +118,9 @@ export const DataMixin = {
     _drawItem(item, idx, cs, legendItems) {
         const color = this._getColor(idx, item.color);
         const width = item.width || item.strokeWidth || 3;
-        const dash = dashString(item.dash);
+        // Without "color", "dash" and "theme", a curve takes the default cycle's style too (#103)
+        const auto = !item.color && item.dash === undefined && !this.config.theme && isCurve(item);
+        const dash = auto ? dashString(cycleStyle(idx).style) : dashString(item.dash);
         const st = { item, idx, cs, color, width, dash };
 
         if (legendItems && item.label && this.config.legend) {

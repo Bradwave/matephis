@@ -37,7 +37,8 @@ const POSITIONS = ['below', 'right', 'tabs'];
 export function graphPosition(d) {
     return d && POSITIONS.includes(d.position) ? d.position : 'below';
 }
-const COLORS = ['summer1', 'summer2', 'summer4', 'summer6', 'summer7', 'summer5'];
+/** Curve colours of a graph without "colors": palette names (#103), in the order the summer ids had. */
+const COLORS = ['red', 'lake-deep', 'lake-soft', 'sunrise', 'pine', 'sunrise-soft'];
 
 const listOf = (v) => (Array.isArray(v) ? v : v !== undefined ? [v] : []);
 

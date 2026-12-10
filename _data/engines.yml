@@ -13,13 +13,13 @@ ui:
   css: "1.6"
   js: "1.5"
 plot:
-  js: "2.35"
+  js: "2.36"
   css: "2.14"
 physics:
-  js: "1.23"
+  js: "1.24"
   css: "1.0"
 sets:
-  js: "1.14"
+  js: "1.15"
   css: "0.9"
 circuit:
   js: "1.1"
