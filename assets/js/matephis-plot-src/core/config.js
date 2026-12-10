@@ -2,6 +2,8 @@
  * Matephis Plot Configuration, Palettes & Validation
  */
 
+import { COLORS, DATA } from '../../matephis-palette-src/palette.js';
+
 export const VALID_ROOT_KEYS = [
     "width", "height", "aspectRatio", "cssWidth", "fullWidth", "align",
     "marginLeft", "marginRight", "border", "sliderBorder", "sliderLayout",
@@ -45,38 +47,82 @@ export const VALID_GROUP_KEYS = [
     "marginBottom", "caption"
 ];
 
-const LIGHT_PALETTES = {
-    black: ["#000000", "#444444", "#6e6e6e", "#929292", "#b6b6b6", "#dadada"],
-    red: ["#B01A00", "#8b2e1bff", "#ce452aff", "#e64b2cff", "#fd5a35ff", "#fa7a5d"],
-    sunburst: ["#4f000b", "#720026", "#ce4257", "#ff7f51", "#ff9b54"],
-    coastal: ["#2b2d42", "#2b2d42", "#edf2f4", "#ef233c", "#d90429"],
-    seaside: ["#2B3A67", "#496A81", "#66999B", "#B3AF8F", "#FFC482"],
-    default: ["#007bff", "#dc3545", "#28a745", "#fd7e14", "#6f42c1"],
-    summer: ["#B01A00", "#2e4a9e", "#257fbe", "#0dacc2", "#d1b854", "#ff912a", "#4ebf62"]
+/**
+ * Plot palettes as palette names (_data/palette.json, #103). Each slot keeps the meaning it had
+ * before the palette (red1 brand red, summer2 navy, black4 a light grey, ...), so the numbered
+ * names notes write ("red1", "summer6") still pick the nearest colour. The hex comes from the
+ * palette, per theme.
+ */
+export const PALETTE_NAMES = {
+    black: ['grey-title', 'grey-soft', 'grey-muted', 'grey-aux', 'grey-rule', 'grey-border'],
+    red: ['red', 'red-deep', 'red-soft', 'sunrise-deep', 'sunrise', 'sunrise-soft'],
+    sunburst: ['red-deep', 'red', 'red-soft', 'sunrise', 'sunrise-soft'],
+    coastal: ['grey-title', 'grey-soft', 'grey-surface', 'red-soft', 'red'],
+    seaside: ['lake-deep', 'lake-soft', 'pine', 'pine-soft', 'sunrise-soft'],
+    default: ['lake', 'red', 'pine', 'sunrise', 'lavender'],
+    summer: ['red', 'lake-deep', 'lake', 'lake-soft', 'sunrise-soft', 'sunrise', 'pine'],
 };
 
-const DARK_PALETTES = {
-    black: ["#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155"],
-    red: ["#ff523d", "#f87171", "#fb7185", "#fda4af", "#ff6b6b", "#ffa39e"],
-    sunburst: ["#ff7f51", "#ff9b54", "#ce4257", "#f472b6", "#fb923c"],
-    coastal: ["#60a5fa", "#38bdf8", "#edf2f4", "#f87171", "#fb7185"],
-    seaside: ["#38bdf8", "#67e8f9", "#93c5fd", "#fde047", "#FFC482"],
-    default: ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#c084fc"],
-    summer: ["#ff523d", "#60a5fa", "#38bdf8", "#22d3ee", "#fde047", "#fb923c", "#4ade80"]
-};
+/** WCAG relative luminance of a "#rrggbb" colour. */
+function luminance(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+        const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
 /**
- * Returns palettes plus granular accessors (red1, red2, ...).
+ * Dark-theme palette colours that read as lines on the dark background (3:1 or more): drawn as
+ * they are. The few below ("lake-soft", "grey-rule", "grey-border") are lightened like any colour.
+ */
+const DARK_BG = luminance(COLORS.dark['grey-bg']);
+const DARK_PALETTE_HEX = new Set(Object.values(COLORS.dark)
+    .filter(h => (luminance(h) + 0.05) / (DARK_BG + 0.05) >= 3)
+    .map(h => h.toLowerCase()));
+
+/**
+ * Returns palettes plus granular accessors (red1, red2, ...) and every palette colour by name
+ * ("lake", "pine-deep") and by the names notes wrote before the palette ("blue", "green", "gray").
  * @param {boolean} [isDark=false]
  */
 export function createPalettes(isDark = false) {
-    const base = isDark ? DARK_PALETTES : LIGHT_PALETTES;
+    const table = COLORS[isDark ? 'dark' : 'light'];
     const palettes = {};
-    Object.keys(base).forEach(key => {
-        palettes[key] = base[key].slice();
-        base[key].forEach((c, i) => { palettes[`${key}${i + 1}`] = c; });
+    Object.keys(PALETTE_NAMES).forEach(key => {
+        const hexes = PALETTE_NAMES[key].map(name => table[name]);
+        palettes[key] = hexes;
+        hexes.forEach((c, i) => { palettes[`${key}${i + 1}`] = c; });
+    });
+    Object.keys(table).forEach(name => { if (!(name in palettes)) palettes[name] = table[name]; });
+    Object.keys(DATA.names).forEach(name => {
+        if (name.startsWith('$') || name in palettes) return;
+        palettes[name] = table[DATA.names[name]];
     });
     return palettes;
+}
+
+/**
+ * The default cycle of a plot without "theme" (_data/palette.json data.plotCycle): red and ink
+ * first, told apart by line style, then lake, sunrise, pine and lavender.
+ * @returns {{color: string, style: string}} a palette name and a line style name
+ */
+export function cycleStyle(index) {
+    const cycle = DATA.plotCycle;
+    return cycle[((index % cycle.length) + cycle.length) % cycle.length];
+}
+
+/** SVG dasharray of a line style name ("dashed"), or null for anything else. */
+export function lineStyleDash(name) {
+    if (typeof name !== 'string') return null;
+    const key = name.trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(DATA.lineStyles, key) && !key.startsWith('$') ? DATA.lineStyles[key] : null;
+}
+
+/** The colour list of a plot theme ("red", "summer"), or the default one. */
+export function themePalette(palettes, theme) {
+    const p = palettes[theme || 'red'];
+    return Array.isArray(p) ? p : palettes.default;
 }
 
 /**
@@ -133,11 +179,12 @@ export function cssLength(val) {
     return typeof val === 'number' ? `${val}px` : val;
 }
 
-/** Lightens dark colors in dark mode so they stay readable. */
+/** Lightens dark colors in dark mode so they stay readable. Dark-theme palette colours pass as they are. */
 export function adaptColorForTheme(color, isDark) {
     if (!color || typeof color !== 'string' || !isDark) return color;
     const c = color.toLowerCase().trim();
-    if (c === '#000' || c === '#000000' || c === 'black') return '#e2e8f0';
+    if (DARK_PALETTE_HEX.has(c)) return color;
+    if (c === '#000' || c === '#000000' || c === 'black') return COLORS.dark['grey-title'];
     let hex = c;
     if (!hex.startsWith('#')) return color;
     hex = hex.slice(1);

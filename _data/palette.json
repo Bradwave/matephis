@@ -57,7 +57,7 @@
   },
 
   "data": {
-    "$about": "Data palettes for the engines and the board. The board reads boardPens, boardPensLegacy and boardHighlighters (#104); the engines switch over in P-data (#103). Board pen and highlighter ids are saved in boards: never reuse an id for another colour.",
+    "$about": "Data palettes for the engines and the board. The board reads boardPens, boardPensLegacy and boardHighlighters (#104); the engines read names, lineStyles, plotCycle, physics and sets (#103). Board pen and highlighter ids are saved in boards: never reuse an id for another colour.",
     "names": {
       "$about": "Colour names notes may write, and what they mean. Legacy names map to the nearest palette colour.",
       "red": "red", "lake": "lake", "pine": "pine", "sunrise": "sunrise", "lavender": "lavender",

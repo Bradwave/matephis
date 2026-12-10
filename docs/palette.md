@@ -15,7 +15,7 @@ Colour comes in three layers. A palette change touches only layer 1.
 - **One source.** Edit `palette.json`, then run `npm run build:palette`. The test `tests/palette.test.js` and CI both fail if the generated files are out of date.
 - **CSS:** every colour is a custom property in `:root`. `[data-theme="dark"]` overrides only what changes. References stay references: `--status-success: var(--pine)`, so changing pine moves success too.
 - **JS:** `COLORS.light` / `COLORS.dark` (hex), `DATA` (data palettes), `paletteColor(name, theme)` and `cssVar(name)`. Canvas and SVG code that cannot read CSS (board ink, exports, widget pictures) uses this module.
-- **Status:** the site reads the palette since P-switch (#102). Every `--mp-*` role in `matephis-tokens.css` is a `var()` of this layer, the difficulty chips read `--diff-*`, and code highlighting reads `--mp-code-*`. Still to come: the board (#104) and the engine data colours (#103).
+- **Status:** the site reads the palette since P-switch (#102). Every `--mp-*` role in `matephis-tokens.css` is a `var()` of this layer, the difficulty chips read `--diff-*`, and code highlighting reads `--mp-code-*`. The board reads it since #104, and the engines' data colours since P-data (#103): plot palettes, note colour names, the physics and sets roles, and the board's plot swatches.
 - **Themes:** the light values sit on `:root, [data-theme="light"]` and the dark ones on `[data-theme="dark"]`. The roles are declared on `:root, [data-theme]`, so an element with its own `data-theme` (the board's picture wrapper) gets that theme's colours.
 
 ## Names
@@ -62,6 +62,10 @@ Colour comes in three layers. A palette change touches only layer 1.
 - **Physics:** warm colours for force (red) and acceleration (sunrise), cool for velocity (lake) and momentum (deep lake). The energy colours are free.
 - **Sets:** the categorical order is lake, red, sunrise, pine, lavender, matching the current blue, red, orange, green, purple.
 - **Notes write palette names.** Legacy names map to the nearest colour, for example `blue` → lake and `black` → ink (see `DATA.names`).
+  - The numbered names (`red1`, `summer6`, `black4`) still work: each slot is the nearest palette colour (`PALETTE_NAMES` in `matephis-plot-src/core/config.js`). Sets diagrams also take `lightblue`, `yellow` and `navy`.
+  - A plot without `theme` draws uncoloured curves in the default cycle above; a curve's own `color` or `dash` wins, and `"dash": "dashed"` takes the line style names.
+  - In dark mode the palette's dark colours are drawn as they are; only hex colours written in notes are still lightened.
+  - The board's plot editor offers red, lake, pine, sunrise, lavender and ink.
 - **Board pens are the site colours, with no extra saturation.**
   - Always visible: ink, red, lake, pine and sunrise.
   - In the tray: lavender, deep red and grey.
@@ -72,4 +76,3 @@ Colour comes in three layers. A palette change touches only layer 1.
 ## Not decided here
 
 - Momentum is deep lake. If velocity and momentum are hard to tell apart in dark mode, lavender is the alternative.
-- The plot editor's swatches on the board follow the plot engine's palette, so they change with P-data (#103).

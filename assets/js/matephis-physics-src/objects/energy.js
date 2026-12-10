@@ -169,14 +169,14 @@ const energy = {
 
         const unit = obj.unit !== undefined ? String(obj.unit) : 'J';
         const digits = obj.digits !== undefined ? r.num(obj.digits, 'energy digits') : 1;
-        const colors = { K: ctx.paletteColor(0), Ug: ctx.paletteColor(2), Uel: ctx.paletteColor(3), Q: ctx.paletteColor(1) };
+        const colors = { K: ctx.roleColor('kinetic'), Ug: ctx.roleColor('gravitational'), Uel: ctx.roleColor('elastic'), Q: ctx.roleColor('heat') };
         ctx.svg('line', { x1: padX / 2, y1: base, x2: W - padX / 2, y2: base, class: 'mp-ink', 'stroke-width': 1.2 }, g);
         bars.forEach((b, i) => {
             const x = padX + i * (barW + gap);
             const v = isFinite(b.value) ? b.value : 0;
             const h = Math.abs(v) * k;
             const y = v >= 0 ? base - h : base;
-            const color = b.outline ? ctx.ink : b.color ? ctx.color(b.color) : colors[b.key] || ctx.paletteColor(4);
+            const color = b.outline ? ctx.ink : b.color ? ctx.color(b.color) : colors[b.key] || ctx.paletteColor(0);
             ctx.svg('rect', b.outline
                 ? { x, y, width: barW, height: Math.max(h, 0.5), fill: 'none', stroke: color, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }
                 : { x, y, width: barW, height: Math.max(h, 0.5), fill: color, opacity: 0.85 }, g);
