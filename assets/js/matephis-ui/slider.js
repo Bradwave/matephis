@@ -3,6 +3,8 @@
  * value in a fixed box that turns into a field in place, and "Nel valore" step buttons that
  * float under it. The native <input type="range"> stays underneath for keyboard and screen
  * readers. Numbers come from slider-core.js; styles are .mp-slider in matephis-ui.css.
+ * The ‹ › ⌨ glyphs come from the icon registry (#115), whose SVG files need the bundler's text
+ * loader: pages take the slider from the plot bundle (MatephisPlotModules['ui/slider-manager.js']).
  *
  *   const s = createSlider({ label: 'Soglia del palmo', min: 26, max: 80, step: 2, value: 44, unit: 'px' },
  *                          { onInput: v => …, onChange: v => … });
@@ -28,13 +30,7 @@
  *   s.setBounds(min, max, { minText, maxText })
  */
 import { snap, clamp, format, clean, maxChars, boxCh, origin, tickCount, isShort, layout, preview, stepOf } from './slider-core.js';
-
-const SVG = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICON = {
-    left: SVG('M15 5l-7 7 7 7'),
-    right: SVG('M9 5l7 7-7 7'),
-    keyboard: SVG('M3 6h18v12H3zM7 10h1M11 10h1M15 10h1M7 14h10'),
-};
+import { icon } from './icons.js';
 const HOLD_MS = 400, REPEAT_MS = 70;
 let uid = 0;
 
@@ -162,7 +158,7 @@ export function createSlider(spec0, opts = {}) {
     // --- ‹ › : one step per press, repeating while held -----------------------------------
     function stepBtn(dir) {
         const b = el('button', 'mp-icon-btn', { type: 'button', 'aria-label': dir < 0 ? 'Un passo indietro' : 'Un passo avanti', 'data-tip': dir < 0 ? 'Un passo indietro' : 'Un passo avanti' });
-        b.innerHTML = dir < 0 ? ICON.left : ICON.right;
+        b.innerHTML = icon(dir < 0 ? 'step-down-line' : 'step-up-line');
         let t1 = 0, t2 = 0, held = false;
         const stop = () => { clearTimeout(t1); clearInterval(t2); if (held) { held = false; opts.onChange && opts.onChange(value); } };
         b.addEventListener('pointerdown', (e) => {
@@ -224,7 +220,7 @@ export function createSlider(spec0, opts = {}) {
     // touch → only ‹ › ⌨, so the on-screen keyboard opens only on request.
     const tools = el('div', 'mp-slider-tools', { role: 'group', 'aria-label': `Passi di ${name}` });
     const kb = el('button', 'mp-icon-btn mp-slider-kb', { type: 'button', 'aria-label': 'Scrivi il valore', 'data-tip': 'Scrivi il valore' });
-    kb.innerHTML = ICON.keyboard;
+    kb.innerHTML = icon('keypad-line');
     kb.addEventListener('pointerdown', (e) => e.preventDefault());
     kb.addEventListener('click', () => startEdit());
     tools.append(stepBtn(-1), stepBtn(1), kb);

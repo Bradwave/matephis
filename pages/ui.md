@@ -204,8 +204,10 @@ mp-slider demos, the mp-tooltip (#99) and the mp-select dropdowns (#100).
 
 </div>
 
+{%- comment -%} The slider's glyphs come from the icon registry (#115), so it is taken from the plot bundle {%- endcomment -%}
+<script src="{{ site.baseurl }}/assets/js/matephis-plot.js?v={{ site.data.engines.plot.js }}"></script>
 <script type="module">
-  import { createSlider } from '{{ site.baseurl }}/assets/js/matephis-ui/slider.js?v={{ site.data.engines.ui.js }}';
+  const { createSlider } = window.MatephisPlotModules['ui/slider-manager.js'];
   import { installTooltips } from '{{ site.baseurl }}/assets/js/matephis-ui/tooltip.js?v={{ site.data.engines.ui.js }}';
   import { upgradeSelects } from '{{ site.baseurl }}/assets/js/matephis-ui/select.js?v={{ site.data.engines.ui.js }}';
   const demos = {

@@ -37,7 +37,7 @@ describe('icon registry', () => {
     it('engines name only registered icons', () => {
         const used = new Set();
         for (const f of [...sources('assets/js/matephis-board-src'), ...sources('assets/js/matephis-plot-src'),
-            ...sources('assets/js/matephis-physics-src'), ...sources('assets/js/matephis-sets-src')]) {
+            ...sources('assets/js/matephis-physics-src'), ...sources('assets/js/matephis-sets-src'), ...sources('assets/js/matephis-ui')]) {
             for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bicon\('([\w-]+)'/g)) used.add(m[1]);
         }
         expect(used.size).toBeGreaterThan(20);
@@ -56,7 +56,7 @@ describe('icon registry', () => {
     it('engine UI does not embed icon SVG markup', () => {
         // Allowed: dynamic previews (line style), exports and renderers that draw content.
         const ui = [...sources('assets/js/matephis-board-src/ui'), ...sources('assets/js/matephis-plot-src/ui'),
-            path.join(ROOT, 'assets/js/matephis-physics-src/core/clock.js')];
+            path.join(ROOT, 'assets/js/matephis-physics-src/core/clock.js'), path.join(ROOT, 'assets/js/matephis-ui/slider.js')];
         const offenders = [];
         for (const f of ui) {
             const src = fs.readFileSync(f, 'utf8');
