@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decimals, snap, format, parse, clean, maxChars, boxCh, origin, tickCount, isShort, layout, preview } from '../assets/js/matephis-ui/slider-core.js';
+import { decimals, snap, format, parse, clean, maxChars, boxCh, origin, tickCount, isShort, layout, preview, shown, clamp } from '../assets/js/matephis-ui/slider-core.js';
 
 const S = (min, max, step) => ({ min, max, step });
 
@@ -132,5 +132,31 @@ describe('mp-slider: aspetto e disposizione', () => {
         expect(layout('a', 300)).toEqual({ stacked: true, bounds: 'under' });
         expect(layout('Soglia del palmo', 320)).toEqual({ stacked: true, bounds: 'under' });
         expect(layout('Soglia del palmo', 520)).toEqual({ stacked: true, bounds: 'ends' });
+    });
+});
+
+describe('mp-slider nei pannelli dei motori (#123)', () => {
+    it('decimals: le cifre mostrate sono quelle chieste, la griglia resta quella del passo', () => {
+        const spec = { min: 0, max: 1, step: 0.1, decimals: 2 };
+        expect(shown(spec)).toBe(2);
+        expect(format(0.3, spec)).toBe('0.30');
+        expect(snap(0.34, spec)).toBe(0.3);
+        expect(clean('0,345', spec)).toBe('0.34');
+        expect(shown({ min: 0, max: 1, step: 0.5, decimals: 0 })).toBe(0);
+        expect(snap(0.5, { min: 0, max: 1, step: 0.5, decimals: 0 })).toBe(0.5); // il valore resta sulla griglia
+        expect(shown({ min: 0, max: 1, step: 0.1, decimals: null })).toBe(1);   // null non è un numero di cifre
+    });
+
+    it('un minimo fuori dalla griglia del passo: 0.05 + k·0.1', () => {
+        expect(snap(0.27, { min: 0.05, max: 1, step: 0.1 })).toBe(0.25);
+    });
+
+    it('clamp tiene dentro [min, max] senza agganciare (π, il passo di un\'animazione)', () => {
+        const spec = { min: 0, max: 4, step: 0.1 };
+        expect(clamp(Math.PI, spec)).toBe(Math.PI);
+        expect(clamp(9, spec)).toBe(4);
+        expect(clamp(-1, spec)).toBe(0);
+        expect(clamp(NaN, spec)).toBe(0);
+        expect(Object.is(clamp(-0, { min: -1, max: 1, step: 0.1 }), -0)).toBe(false);
     });
 });

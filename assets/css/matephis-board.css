@@ -199,6 +199,8 @@ body.board-body {
     /* the shared components (matephis-ui.css) size from the board's unit */
     --mp-control: var(--bu);
     --mp-control-font: var(--bu-font);
+    /* the same size as a scale, for components that set their own --mp-control (plot widgets, #123) */
+    --mp-scale: calc(var(--bu-n) * var(--bu-k) / 40);
     --chrome-shadow: 0 4px 16px rgba(0, 0, 0, 0.09);
 }
 

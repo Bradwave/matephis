@@ -2,17 +2,21 @@
  * Plot toolbar: zoom, reset, fullscreen, selection modes, derivative tools
  * (mixed into MatephisPlot)
  */
-import { createButton, createSeparator, setActive } from './toolbar.js';
+import { createButton, createGroup, setActive, tidyGroups, applyToolbarTrial } from './toolbar.js';
 
 export const ToolbarMixin = {
     _initControlsOverlay() {
         const cfg = this.config;
         if (cfg.showToolbar === false) return;
+        applyToolbarTrial();
 
         const bar = document.createElement("div");
         bar.className = "matephis-plot-toolbar";
         bar.setAttribute("role", "toolbar");
-        const add = (el) => { bar.appendChild(el); return el; };
+        // buttons go into groups; a group is split from the next by a gap
+        let cur = null;
+        const group = () => { cur = createGroup(bar); return cur; };
+        const add = (el) => { (cur || group()).appendChild(el); return el; };
 
         this.toggleTrace = () => {
             this.isTracing = !this.isTracing;
@@ -37,6 +41,7 @@ export const ToolbarMixin = {
         };
 
         if (cfg.derivativeToggle) {
+            group();
             // With a derivative plot the toggle shows/hides f' there (shown by default),
             // otherwise it overlays f' on the main plot (hidden by default)
             const usesDP = !!cfg.addDerivativePlot;
@@ -55,9 +60,9 @@ export const ToolbarMixin = {
                 setActive(btnDeriv, isOn());
             }, { toggle: true }));
             setActive(btnDeriv, isOn());
-            if (cfg.interactive) add(createSeparator());
         }
 
+        if (cfg.interactive || cfg.download) group();
         if (cfg.interactive) {
             add(createButton("add", "Zoom avanti", () => zoom(0.8)));
             add(createButton("remove", "Zoom indietro", () => zoom(1.25)));
@@ -79,14 +84,15 @@ export const ToolbarMixin = {
             this.interactions.draggingSelection = null;
             if (mode !== 'tangent' && mode !== 'point') this.interactions.currentSelection = null;
             const showTrace = mode === 'tangent';
-            [this.btnTrace, this.btnClean, this.traceSep].forEach(el => el && el.classList.toggle('matephis-hidden', !showTrace));
+            [this.btnTrace, this.btnClean].forEach(el => el && el.classList.toggle('matephis-hidden', !showTrace));
+            tidyGroups(bar);
             this._updateSelectionVisuals(null);
             this.svg.classList.toggle('selecting', !!mode);
         };
         const toggleMode = (mode) => setMode(this.selectionMode === mode ? null : mode);
 
         if (cfg.pointSelection || cfg.slopeSelection || cfg.tangentSelection) {
-            add(createSeparator());
+            group();
             this.btnSnap = add(createButton("snap", "Aggancia ai punti", () => this.toggleSnapping(), { toggle: true }));
             this.btnSnap.classList.add('matephis-snap-btn');
             setActive(this.btnSnap, this.isSnapping);
@@ -100,15 +106,16 @@ export const ToolbarMixin = {
         if (cfg.tangentSelection) {
             btnTangent = add(createButton(cfg.tangentSelectionIcon || "tangent", "Retta tangente", () => toggleMode('tangent'), { toggle: true }));
             if (cfg.traceDerivative) {
-                this.traceSep = add(createSeparator());
+                group();
                 this.btnTrace = add(createButton("trace", "Traccia la derivata", () => this.toggleTrace(), { toggle: true }));
                 this.btnClean = add(createButton("eraser", "Cancella traccia", () => this.clearTrace()));
-                [this.traceSep, this.btnTrace, this.btnClean].forEach(el => el.classList.add('matephis-hidden'));
+                [this.btnTrace, this.btnClean].forEach(el => el.classList.add('matephis-hidden'));
             }
         }
         if (cfg.pointSelection === true) setMode('point');
 
-        if (bar.children.length) this.wrapper.appendChild(bar);
+        tidyGroups(bar);
+        if (bar.querySelector('.matephis-plot-btn')) this.wrapper.appendChild(bar);
         this.toolbar = bar;
     },
 };

@@ -10,11 +10,11 @@ tokens:
   css: "1.2"
 # UI components, layer 3 (mp-btn, mp-tabs, …; the board's classes alias them).
 ui:
-  css: "1.4"
-  js: "1.2"
+  css: "1.6"
+  js: "1.5"
 plot:
-  js: "2.29"
-  css: "2.5"
+  js: "2.34"
+  css: "2.13"
 physics:
   js: "1.23"
   css: "1.0"

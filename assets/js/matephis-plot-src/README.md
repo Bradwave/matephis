@@ -42,6 +42,7 @@ core/
   plot.js                     MatephisPlot: lifecycle, layout, resize, draw orchestration, lightbox, destroy
   group.js                    MatephisPlotGroup: several small plots in a row / grid ("plots": [...])
   config.js                   valid keys, palettes, validation, small helpers
+  theme.js                    chrome colours (grid, axes, numbers, halo) read from the --mp-plot-* tokens
   coordinate-system.js        linear/log transforms, pan/zoom math
 parser/
   expression-parser.js        tokenizer + Pratt parser + code generator (real & complex), compile cache
@@ -58,8 +59,8 @@ interaction/
   selection.js                point / slope / tangent selection            (mixin)
 ui/
   plot-toolbar.js             toolbar                                       (mixin)
-  toolbar.js                  button factory
-  slider-manager.js           parameter sliders + animation
+  toolbar.js                  button factory (mp-icon-btn / mp-toggle)
+  slider-manager.js           parameter sliders (the shared mp-slider) + animation
   lightbox-bridge.js          fullscreen overlay (moves the live plot, no cloning)
 ```
 

@@ -601,8 +601,8 @@
 }
 
 .mp-slider[data-touch] {
-    --tw: calc(var(--mp-control) * 0.2);
-    --th: calc(var(--mp-control) * 0.6);
+    --tw: calc(var(--mp-control) * 0.16);
+    --th: calc(var(--mp-control) * 0.5);
     --trk: calc(var(--mp-control) * 0.1);
 }
 
@@ -869,6 +869,9 @@ input.mp-slider-num.is-out { color: var(--mp-danger); }
     cursor: grab;
 }
 
+/* a drag keeps the grabbing hand wherever the pointer goes (slider.js sets the class) */
+html.mp-grabbing,
+html.mp-grabbing * { cursor: grabbing !important; }
 .mp-slider-input:active::-webkit-slider-thumb { cursor: grabbing; transform: scaleY(1.15); }
 .mp-slider-input:active::-moz-range-thumb { cursor: grabbing; transform: scaleY(1.15); }
 .mp-slider-input:focus-visible::-webkit-slider-thumb { background: var(--mp-focus); }

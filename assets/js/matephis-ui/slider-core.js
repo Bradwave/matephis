@@ -4,7 +4,9 @@
  * typing, play) goes through snap(), so the value never leaves [min, max] and always has
  * the step's decimals.
  *
- * A spec is { min, max, step, unit? } with numbers; step may be 'any' (two decimals).
+ * A spec is { min, max, step, unit?, decimals? } with numbers; step may be 'any' (two
+ * decimals). decimals, when given, is how many the value shows (the plot's "round"); the
+ * grid still comes from the step.
  */
 
 /** Decimals a step allows: 0.01 → 2, 5 → 0, 2.5 → 1, 1e-3 → 3, 'any' → 2. */
@@ -14,6 +16,19 @@ export function decimals(step) {
     const e = s.match(/e-(\d+)$/i);
     if (e) return +e[1] + ((s.split('e')[0].split('.')[1] || '').length);
     return (s.split('.')[1] || '').length;
+}
+
+/** Decimals the value shows: the spec's own, else the step's. */
+export const shown = (spec) => (typeof spec.decimals === 'number' && spec.decimals >= 0 ? Math.min(12, Math.floor(spec.decimals)) : decimals(spec.step));
+
+/**
+ * Decimals a snapped value is rounded to: enough for the step, for a min off the step's
+ * grid (0.05 + k·0.1) and for what is shown. Only removes float noise.
+ */
+function places(spec) {
+    const m = Number.isFinite(+spec.min) ? decimals(+(+spec.min).toPrecision(12)) : 0;
+    const st = spec.step === 'any' || !(+spec.step > 0) ? 2 : decimals(+(+spec.step).toPrecision(12));
+    return Math.min(12, Math.max(st, m, shown(spec)));
 }
 
 /** The step as a number ('any' moves by one hundredth). */
@@ -26,7 +41,7 @@ export const stepOf = (spec) => (spec.step === 'any' || !(+spec.step > 0) ? 0.01
  */
 export function snap(v, spec) {
     const { min, max } = spec;
-    const d = decimals(spec.step);
+    const d = places(spec);
     v = +v;
     if (Number.isNaN(v)) return min;
     v = Math.min(max, Math.max(min, v));
@@ -41,9 +56,20 @@ export function snap(v, spec) {
     return Object.is(v, -0) ? 0 : v;
 }
 
-/** The value as shown: always the step's decimals, a real minus sign, never "−0". */
+/**
+ * v kept inside [min, max] but off the grid: for values set from code that the step does
+ * not reach (an animation's own speed, a start value such as π).
+ */
+export function clamp(v, spec) {
+    v = +v;
+    if (Number.isNaN(v)) return spec.min;
+    v = Math.min(spec.max, Math.max(spec.min, v));
+    return Object.is(v, -0) ? 0 : v;
+}
+
+/** The value as shown: always the same decimals (shown()), a real minus sign, never "−0". */
 export function format(v, spec) {
-    let t = (+v).toFixed(decimals(spec.step));
+    let t = (+v).toFixed(shown(spec));
     if (/^-0(\.0*)?$/.test(t)) t = t.slice(1);
     return t.replace('-', '−');
 }
@@ -62,7 +88,7 @@ export function maxChars(spec) {
  * bound.
  */
 export function clean(t, spec, limit = maxChars(spec)) {
-    const d = decimals(spec.step);
+    const d = shown(spec);
     t = String(t).replace(/−/g, '-').replace(/,/g, '.');
     const neg = spec.min < 0 && t.trimStart().startsWith('-');
     t = t.replace(/[^0-9.]/g, '');

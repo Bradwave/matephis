@@ -38,7 +38,8 @@
     {%- else -%}
     <link href="{{ site.baseurl }}/assets/css/style.css?v=2.20" rel="stylesheet" media="all" class="default" />
     {%- endif -%}
-    {%- if page.ui -%}
+    {%- comment -%} The shared components: the /ui/ page, and the engines' toolbars and sliders (#123) {%- endcomment -%}
+    {%- if page.ui or page.plot or page.physics or page.sets -%}
     <link href="{{ site.baseurl }}/assets/css/matephis-ui.css?v={{ site.data.engines.ui.css }}" rel="stylesheet" />
     {%- endif -%}
     {%- if page.plot or page.physics or page.sets -%}

@@ -1,6 +1,7 @@
 /**
  * Point / Slope / Tangent Selection (mixed into MatephisPlot)
  */
+import { chromeColors } from '../core/theme.js';
 import { SVG_NS } from '../renderers/svg-factory.js';
 import { closestOnPolylines } from '../renderers/curve-sampler.js';
 
@@ -191,7 +192,7 @@ export const SelectionMixin = {
         const selColor = cfg.selectionColor;
         const defaultColor = this._adaptColorForTheme(selColor || "#B01A00");
         const selRadius = cfg.selectionRadius || 5;
-        const selOutline = cfg.selectionOutlineColor || (this._isDark() ? "#181818" : "white");
+        const selOutline = cfg.selectionOutlineColor || chromeColors(this).halo;
         const selOutlineWidth = cfg.selectionOutlineWidth || 2;
         const xName = (cfg.axisLabels && cfg.axisLabels[0]) || "x";
         const yName = (cfg.axisLabels && cfg.axisLabels[1]) || "y";

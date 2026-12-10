@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SliderManager, paramScale, snapToStep, formatValue, valueWidth } from '../assets/js/matephis-plot-src/ui/slider-manager.js';
+import { SliderManager, paramScale, snapToStep, formatValue, valueWidth, texLength } from '../assets/js/matephis-plot-src/ui/slider-manager.js';
 import { ExpressionCompiler } from '../assets/js/matephis-plot-src/parser/expression-parser.js';
 
 const initParams = (defs) => {
@@ -92,5 +92,15 @@ describe('Valore iniziale fuori intervallo (#32)', () => {
         const { params } = initParams({ t: { min: 0, max: 4, step: 0.1, val: 'pi' }, h: { slider: false, val: 50 } });
         expect(params.t).toBeCloseTo(Math.PI, 15);
         expect(params.h).toBe(50);
+    });
+});
+
+describe('Etichette corte: lunghezza letta (#123)', () => {
+    it('un comando TeX conta come un carattere; $, graffe, ^ e _ non contano', () => {
+        expect(texLength('a')).toBe(1);
+        expect(texLength('$\\theta_0$')).toBe(2);
+        expect(texLength('$v_{0}$')).toBe(2);
+        expect(texLength('speed')).toBe(5);
+        expect(texLength('Ampiezza $A$')).toBe(9);
     });
 });
