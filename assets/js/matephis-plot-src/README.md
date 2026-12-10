@@ -59,7 +59,7 @@ interaction/
   selection.js                point / slope / tangent selection            (mixin)
 ui/
   plot-toolbar.js             toolbar                                       (mixin)
-  toolbar.js                  button factory (mp-icon-btn / mp-toggle)
+  toolbar.js                  button factory (mp-icon-btn / mp-toggle), button groups
   slider-manager.js           parameter sliders (the shared mp-slider) + animation
   lightbox-bridge.js          fullscreen overlay (moves the live plot, no cloning)
 ```

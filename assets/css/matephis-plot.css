@@ -474,10 +474,6 @@
    Toolbar: groups of mp-icon-btn (on/off ones are mp-toggle, ink when on). Inside a group
    2 px between buttons, so two selected toggles side by side stay two squares; between
    groups a quarter control. toolbar.js hides a group with no visible button.
-
-   TRIAL (#124 review, remove before merge): [data-plot-toolbar] on <html> or on any
-   container (the showcase page /ui/barra/ sets it per column) picks how the groups are drawn — strip (default: one frame), d (a frame per group), f (a tinted tile per
-   group), g (corner marks per group). toolbar.js sets it from ?toolbar= and a picker.
    ========================================================================== */
 
 .matephis-plot-toolbar {
@@ -502,85 +498,6 @@
 
 .matephis-plot-btn {
   touch-action: manipulation;
-}
-
-/* d: a frame per group */
-[data-plot-toolbar="d"] .matephis-plot-toolbar,
-[data-plot-toolbar="f"] .matephis-plot-toolbar,
-[data-plot-toolbar="g"] .matephis-plot-toolbar {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-[data-plot-toolbar="d"] .matephis-plot-toolgroup {
-  padding: 2px;
-  border: 1px solid var(--mp-line);
-  background: var(--mp-plot-bg);
-}
-
-/* f: a tinted tile per group; hover inside a tile lifts to the plot background */
-[data-plot-toolbar="f"] .matephis-plot-toolgroup {
-  padding: 2px;
-  background: var(--mp-surface-2);
-}
-
-@media (hover: hover) {
-  [data-plot-toolbar="f"] .matephis-plot-toolgroup .mp-icon-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]) {
-    background: var(--mp-plot-bg);
-  }
-}
-
-/* g: corner marks per group, close to the buttons: a mark sits 3 px from them (a pixel
-   more than between buttons); marks are drawn like the collapsible panels' brackets, and
-   the next group's marks are a quarter control away */
-[data-plot-toolbar="g"] .matephis-plot-toolbar {
-  gap: var(--tb-q);
-}
-
-[data-plot-toolbar="g"] .matephis-plot-toolgroup {
-  /* the collapsible panels' brackets (style.css, details): same rule colour, 5 px ticks */
-  --c: var(--mp-line-strong);
-  --l: calc(5px * var(--mp-scale, 1));
-  padding: 3px;
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) left top / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l) no-repeat;
-}
-
-/* the trial picker (#124 review, remove before merge) */
-.matephis-toolbar-trial {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 4px 4px 10px;
-  border: 1px solid var(--mp-line);
-  background: var(--mp-surface);
-  color: var(--mp-text);
-  font: 13px/1 var(--mp-font-plot);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.13);
-}
-
-[data-theme="dark"] .matephis-toolbar-trial { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48); }
-
-.matephis-toolbar-trial > span { margin-right: 6px; color: var(--mp-muted); }
-
-.matephis-toolbar-trial button {
-  --mp-control: 32px;
-  width: auto;
-  min-width: 32px;
-  padding: 0 8px;
-  font: inherit;
 }
 
 .matephis-hidden {

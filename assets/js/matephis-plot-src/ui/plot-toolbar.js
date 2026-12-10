@@ -2,13 +2,12 @@
  * Plot toolbar: zoom, reset, fullscreen, selection modes, derivative tools
  * (mixed into MatephisPlot)
  */
-import { createButton, createGroup, setActive, tidyGroups, applyToolbarTrial } from './toolbar.js';
+import { createButton, createGroup, setActive, tidyGroups } from './toolbar.js';
 
 export const ToolbarMixin = {
     _initControlsOverlay() {
         const cfg = this.config;
         if (cfg.showToolbar === false) return;
-        applyToolbarTrial();
 
         const bar = document.createElement("div");
         bar.className = "matephis-plot-toolbar";
