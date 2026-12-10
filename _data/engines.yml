@@ -14,7 +14,7 @@ ui:
   js: "1.5"
 plot:
   js: "2.34"
-  css: "2.12"
+  css: "2.13"
 physics:
   js: "1.23"
   css: "1.0"

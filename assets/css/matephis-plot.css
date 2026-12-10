@@ -532,15 +532,16 @@
 }
 
 /* g: corner marks per group, close to the buttons: a mark sits 3 px from them (a pixel
-   more than between buttons); marks are a quarter control long, and the next group's marks a
-   quarter control away */
+   more than between buttons); marks are drawn like the collapsible panels' brackets, and
+   the next group's marks are a quarter control away */
 [data-plot-toolbar="g"] .matephis-plot-toolbar {
   gap: var(--tb-q);
 }
 
 [data-plot-toolbar="g"] .matephis-plot-toolgroup {
-  --c: var(--mp-muted);
-  --l: var(--tb-q);
+  /* the collapsible panels' brackets (style.css, details): same rule colour, 5 px ticks */
+  --c: var(--mp-line-strong);
+  --l: calc(5px * var(--mp-scale, 1));
   padding: 3px;
   background:
     linear-gradient(var(--c), var(--c)) left top / var(--l) 1px no-repeat,
