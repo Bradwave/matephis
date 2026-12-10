@@ -531,8 +531,9 @@
   }
 }
 
-/* g: corner marks per group. One unit everywhere: button → its mark, mark → the next
-   group's mark, and the mark's length are all a quarter control */
+/* g: corner marks per group, close to the buttons: a mark sits 2 px from them, as the
+   buttons sit 2 px from each other; marks are a quarter control long, and the next group's
+   marks a quarter control away */
 [data-plot-toolbar="g"] .matephis-plot-toolbar {
   gap: var(--tb-q);
 }
@@ -540,7 +541,7 @@
 [data-plot-toolbar="g"] .matephis-plot-toolgroup {
   --c: var(--mp-muted);
   --l: var(--tb-q);
-  padding: var(--tb-q);
+  padding: 2px;
   background:
     linear-gradient(var(--c), var(--c)) left top / var(--l) 1px no-repeat,
     linear-gradient(var(--c), var(--c)) left top / 1px var(--l) no-repeat,

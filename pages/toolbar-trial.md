@@ -109,7 +109,7 @@ one per toolbar look: each cell sets data-plot-toolbar, so the four sit side by 
   <div><b>Ora</b> · one framed strip; groups split by a gap inside it.</div>
   <div><b>D</b> · a frame per group.</div>
   <div><b>F</b> · a tinted tile per group, no lines.</div>
-  <div><b>G</b> · corner marks per group, one spacing unit (a quarter of a button).</div>
+  <div><b>G</b> · corner marks per group, 2 px from the buttons.</div>
 </div>
 
 {%- assign looks = "strip|Ora,d|D,f|F,g|G" | split: "," -%}
