@@ -9,8 +9,8 @@
 .matephis-physics + pre + p:has(> em:only-child) {
   text-align: left;
   font-size: 0.85rem;
-  color: #888;
-  font-family: var(--font);
+  color: var(--mp-muted);
+  font-family: var(--mp-font);
   font-style: normal;
   margin-top: calc(-1 * var(--space-sm, 1rem));
   margin-bottom: var(--space-lg);
@@ -35,28 +35,18 @@
 
 /* ==========================================================================
    Base look of objects. A colour set in the JSON is an inline style and wins.
+   The roles are tokens (--mp-physics-*, matephis-tokens.css), light and dark.
    ========================================================================== */
 
 .matephis-physics-svg {
-  --physics-ink: #1f1f1f;
-  --physics-body: #f4f4f4;
-  --physics-surface: #e6e6e6;
-  --physics-hatch: #6b6b6b;
-  --physics-rope: #3a3a3a;
-  --physics-road: #d9d9d9;
-  --physics-road-line: #ffffff;
-  --physics-window: #d5e3ee;
-}
-
-[data-theme="dark"] .matephis-physics-svg {
-  --physics-ink: #e2e8f0;
-  --physics-body: #262626;
-  --physics-surface: #303030;
-  --physics-hatch: #9a9a9a;
-  --physics-rope: #cbd5e1;
-  --physics-road: #3a3a3a;
-  --physics-road-line: #a3a3a3;
-  --physics-window: #33414d;
+  --physics-ink: var(--mp-physics-ink);
+  --physics-body: var(--mp-physics-body);
+  --physics-surface: var(--mp-physics-surface);
+  --physics-hatch: var(--mp-physics-hatch);
+  --physics-rope: var(--mp-physics-rope);
+  --physics-road: var(--mp-physics-road);
+  --physics-road-line: var(--mp-physics-road-line);
+  --physics-window: var(--mp-physics-window);
 }
 
 .matephis-physics-svg .mp-ink {
@@ -147,28 +137,15 @@
 .matephis-physics-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs, 0.5rem);
+  justify-content: center;
+  gap: calc(var(--mp-control) * 0.25);
   margin: var(--space-xs, 0.5rem) 0;
 }
 
+/* Reveal, toggle, frame and "Nuovi valori" buttons are mp-btn (on/off ones mp-toggle: ink
+   while on, D2); here only their size in a scene */
 .matephis-physics-button {
-  font: inherit;
-  font-size: var(--scale-sm, 0.9rem);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.7rem;
-  cursor: pointer;
-}
-
-.matephis-physics-button:hover,
-.matephis-physics-button:focus-visible {
-  border-color: var(--accent);
-}
-
-.matephis-physics-button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  font-size: var(--mp-fs-sm);
 }
 
 .matephis-physics-panels {
@@ -185,7 +162,7 @@
 .matephis-physics-fbd {
   margin: 0;
   text-align: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mp-line);
 }
 
 /* Only the panel's own SVG: the formulas inside are nested SVGs too */
@@ -196,8 +173,8 @@
 }
 
 .matephis-physics-fbd figcaption {
-  font-size: var(--scale-xs, 0.8rem);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
   padding: 0 var(--space-xs, 0.5rem) var(--space-xs, 0.5rem);
 }
 
@@ -205,59 +182,70 @@
    Time: readouts and graphs under the scene, energy charts
    ========================================================================== */
 
-/* Speed stepper in the clock row: ‹ 1× › */
+/* The clock row (clock.js): play and back to the start (mp-icon-btn), the time (mp-slider:
+   "t = 1.23 s", then the track) and the speed (mp-stepper: ‹ 1× ›). Sizes follow the
+   control, so the board's --mp-scale scales the row. */
+.matephis-physics-clock {
+  /* As wide as the slider panel below, with its side padding */
+  align-self: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px calc(var(--mp-control) * 0.2);
+  margin: 6px 0 0;
+  font-family: var(--mp-font-plot);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.matephis-physics-clock .matephis-plot-play-btn {
+  width: calc(var(--mp-control) * 0.85);
+  height: calc(var(--mp-control) * 0.85);
+}
+
+/* The time slider: the plot panels' proportions (#123), no bounds (the time runs from 0) */
+.matephis-physics-clock .mp-slider {
+  --tw: calc(var(--mp-control) * 0.16);
+  --th: calc(var(--mp-control) * 0.5);
+  --trk: max(3px, calc(var(--mp-control) * 0.1));
+  /* Room for "t = 0.00 s" and a usable track; when the row is narrower the speed
+     stepper goes to a second line, at the right */
+  flex: 1 1 13rem;
+  min-width: 0;
+  grid-template-columns: auto auto minmax(4rem, 1fr);
+  padding-left: calc(var(--mp-control) * 0.1);
+}
+
+.matephis-physics-clock .mp-slider-min,
+.matephis-physics-clock .mp-slider-max {
+  display: none;
+}
+
 .matephis-physics-speed {
   flex: none;
-  display: inline-flex;
-  align-items: stretch;
-  height: 26px;
-  border: 1px solid var(--border, #e1e1e1);
-  font-family: var(--font-plot, monospace);
-  font-size: 0.85rem;
-  background: var(--plot-bg, #fff);
+  margin-left: auto;
+  grid-template-columns: auto auto auto;
+  background: var(--mp-plot-bg);
 }
 
-.matephis-physics-speed-btn {
+.matephis-physics-speed .mp-stepper-btn {
+  width: calc(var(--mp-control) * 0.85);
+  height: calc(var(--mp-control) * 0.85);
+}
+
+.matephis-physics-speed .mp-stepper-value {
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 0;
-  background: none;
-  /* Same tone as the play / replay icons beside it */
-  color: var(--text, #0d0d0d);
-  opacity: 0.7;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.matephis-physics-speed-btn:hover:not(:disabled) {
-  background: var(--bg2, #f7f5f5);
-  opacity: 1;
-}
-
-.matephis-physics-speed-btn:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-.matephis-physics-speed-val {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 1px solid var(--border, #e1e1e1);
-  border-right: 1px solid var(--border, #e1e1e1);
   padding: 0 4px;
-  font-variant-numeric: tabular-nums;
+  border-inline: 1px solid var(--mp-line);
+  font-size: 1em;
   box-sizing: content-box;
-}
-
-@media (pointer: coarse) {
-  .matephis-physics-speed { height: 34px; }
-  .matephis-physics-speed-btn { width: 32px; }
 }
 
 .matephis-physics-readouts {
@@ -266,7 +254,7 @@
   justify-content: center;
   gap: 0.3rem 1.4rem;
   margin: var(--space-xs, 0.5rem) 0;
-  font-family: var(--font-plot, monospace);
+  font-family: var(--mp-font-plot);
   font-size: 0.85rem;
 }
 
@@ -279,7 +267,7 @@
 }
 
 .matephis-physics-readout-value {
-  color: var(--accent, #B01A00);
+  color: var(--mp-accent);
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }
@@ -301,8 +289,8 @@
 }
 
 .matephis-physics-graph figcaption {
-  font-size: var(--scale-xs, 0.8rem);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
   text-align: center;
 }
 
@@ -339,34 +327,11 @@
   flex-direction: column;
 }
 
-/* Graphs in tabs: one at a time */
+/* Graphs in tabs, one at a time: mp-tabs (underline, the open one in accent), centred
+   over the graph while they fit */
 .matephis-physics-tablist {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-xs, 0.5rem);
+  justify-content: safe center;
   margin-bottom: var(--space-xs, 0.5rem);
-}
-
-.matephis-physics-tab {
-  font: inherit;
-  font-size: var(--scale-sm, 0.9rem);
-  color: var(--secondary-text, var(--text));
-  background: var(--bg);
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 0.2rem 0.6rem;
-  cursor: pointer;
-}
-
-.matephis-physics-tab:hover,
-.matephis-physics-tab:focus-visible {
-  color: var(--text);
-}
-
-.matephis-physics-tab[aria-selected="true"] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
 }
 
 .matephis-physics-graph[hidden] {
@@ -378,7 +343,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.2rem 1rem;
-  font-family: var(--font-plot, monospace);
+  font-family: var(--mp-font-plot);
   font-size: 0.8rem;
 }
 
@@ -392,8 +357,8 @@
 
 /* "outOfPlane": "note": forces perpendicular to the drawing, listed under it */
 .matephis-physics-note {
-  font-size: var(--scale-xs, 0.8rem);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
   text-align: center;
   margin-top: var(--space-xs, 0.5rem);
 }
@@ -425,8 +390,8 @@
 }
 
 .matephis-physics-view figcaption {
-  font-size: var(--scale-xs, 0.8rem);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
   text-align: center;
 }
 
@@ -436,7 +401,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-xs, 0.5rem);
-  font-size: var(--scale-xs, 0.8rem);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
   margin-top: var(--space-xs, 0.5rem);
 }

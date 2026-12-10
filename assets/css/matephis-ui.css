@@ -159,7 +159,7 @@
 }
 
 @media (hover: hover) {
-.mp-btn:hover:not(:disabled),
+.mp-btn:hover:not(:disabled):not(.active):not([aria-pressed="true"]),
 .board-action-btn:hover:not(:disabled) {
     border-color: var(--mp-ink);
     color: var(--mp-ink);
@@ -316,10 +316,16 @@
 }
 
 @media (hover: hover) {
-.mp-stepper-btn:hover,
-.board-stepper-btn:hover {
+.mp-stepper-btn:hover:not(:disabled),
+.board-stepper-btn:hover:not(:disabled) {
     background: var(--mp-surface);
 }
+}
+
+.mp-stepper-btn:disabled,
+.board-stepper-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
 }
 
 .mp-stepper-value,

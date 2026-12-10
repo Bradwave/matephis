@@ -61,7 +61,8 @@ export class Controls {
         const label = def.label || (def.type === 'reveal' ? 'Mostra' : def.param);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'matephis-physics-button';
+        // An on/off text button: mp-btn that turns ink while on (mp-toggle, #128)
+        btn.className = 'mp-btn mp-toggle matephis-physics-button';
         btn.textContent = label;
         btn.setAttribute('aria-pressed', 'false');
         this.el.appendChild(btn);
@@ -109,7 +110,7 @@ export class Controls {
         if (scene.viewDefs) scene._addWarning(`controls[${i}]: with "views" each view has its own frame; the button is not needed`);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'matephis-physics-button';
+        btn.className = 'mp-btn matephis-physics-button';
         const text = () => `${def.label || 'Riferimento'}: ${frames[scene.frameIndex].label}`;
         btn.textContent = text();
         btn.addEventListener('click', () => {

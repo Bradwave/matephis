@@ -23,6 +23,8 @@
  */
 import { icon } from '../../matephis-ui/icons.js';
 import { createSlider } from '../../matephis-ui/slider.js';
+// For the physics clock (#128): one copy of slider.js on the page, so slider ids stay unique
+export { createSlider };
 import { typesetElements } from '../renderers/mathjax-bridge.js';
 
 /** An animation step is due this much before its time (frames arrive with a little jitter). */
@@ -93,13 +95,6 @@ function plainText(s) {
 /** Length of a label as read: a TeX command ("\\theta") counts as one character, "$", braces, "^" and "_" as none. */
 export function texLength(s) {
     return [...String(s).replace(/\\[a-zA-Z]+\s*/g, '·').replace(/[$\{\}^_\s]/g, '')].length;
-}
-
-/** Range fill (min to thumb) as a CSS variable read by the track's gradient: the physics clock's time slider. */
-export function paintRange(input) {
-    const lo = parseFloat(input.min), hi = parseFloat(input.max), v = parseFloat(input.value);
-    const f = hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0;
-    input.style.setProperty('--fill', `${(f * 100).toFixed(3)}%`);
 }
 
 /**
