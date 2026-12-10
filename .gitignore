@@ -21,3 +21,6 @@ _site/
 
 # Node modules
 node_modules/
+
+# Local UI audit scratch (mockups, captures, CDP scripts)
+docs/ui-audit/

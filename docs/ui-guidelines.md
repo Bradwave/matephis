@@ -2,13 +2,10 @@
 
 These rules apply to every control on the site, in the engines (plot, physics, sets, circuit, draw, exam) and on the board. Read them before adding or changing UI, and check every UI PR against the checklist in §6.
 
-There are two companions to this document:
-- **[`/ui/`](../pages/ui.md)**, an unlisted page that renders today's controls in both themes. It is the visual baseline for before/after captures, and it grows into the reference for the `mp-*` components as they land.
-- **[`docs/ui-audit/`](ui-audit/)**, the audit these rules come from:
-  - the [audit](ui-audit/audit.md);
-  - the [implementation plan](ui-audit/implementation-plan.md);
-  - the mockups, [components and states](ui-audit/mockup/ui-options.html) and [sliders](ui-audit/mockup/sliders.html).
-  Open the mockups through a local server so the site fonts load, for example `python3 -m http.server` from the repo root.
+There is one tracked companion to this document:
+- **[`/ui/`](../pages/ui.md)**, an unlisted page that renders the live `mp-*` components and board aliases in both themes.
+
+*(Local scratch mockups, audit notes, and capture scripts live in `docs/ui-audit/`, which is gitignored.)*
 
 > **Status.** The palette (`_data/palette.json`, #40), layer-2 tokens (`assets/css/matephis-tokens.css`, #96/#102), focus style (#97), shared components (`assets/css/matephis-ui.css`, loaded on every page), icon registry (#105/#115), and engine/site migrations (board, plot, physics, sets, circuit, exam, playground, unified lightbox) are all live on `main`. Open follow-ups: the icon visual swap (#52) and the Obsidian plugin sync (#45).
 
@@ -29,7 +26,7 @@ These are taken from what already works on the site, in the aids and on the boar
    - Copy is in Italian, in sentence case, with imperative verbs ("Inserisci", "Annulla") and no full stop in labels.
 8. **Accessible by default.**
    - A visible focus mark (§3).
-   - Contrast of 4.5 : 1 for text and 3 : 1 for control edges, in both themes.
+   - Contrast of 4.5 : 1 for text in both themes (including status titles on washes); control outlines use `--mp-line-strong` (`--grey-rule`) for quiet, legible edges while switches/checkboxes use `--mp-muted` (≥ 4.5 : 1).
    - State is never shown by colour alone: a fill, weight or icon change too.
    - Everything is reachable from the keyboard, and `prefers-reduced-motion` is respected.
 9. **Motion only when it explains.** No decorative animation. State feedback takes at most ~120 ms, and there is none under reduced motion. The board already disables UI transitions.
@@ -41,7 +38,7 @@ These are taken from what already works on the site, in the aids and on the boar
 |---|---|---|
 | Type | Four roles, no others: <br>• `--font-title` (Space Grotesk) for headings and panel titles; <br>• `--font` (Noto Sans) for text and control labels; <br>• `--font-plot` (Space Mono) for values, coordinates and numbers in engines; <br>• `--font-code` (Fira Code) for code only. <br>Font sizes come from the five-step scale; no new sizes. | `--mp-font`, `--mp-font-title`, `--mp-font-plot`, `--mp-font-code`; `--mp-fs-xs … -xl` |
 | Space | 4 px steps | `--mp-space-1 … -8` |
-| Colour | UI roles only (§7); components never name a palette colour or a hex value | `--mp-surface`, `--mp-ink`, `--mp-line`, `--mp-accent`, `--mp-focus`, status roles |
+| Colour | UI roles only (§7); components never name a palette colour or a hex value | `--mp-surface`, `--mp-ink`, `--mp-line`, `--mp-line-strong`, `--mp-accent`, `--mp-focus`, status roles |
 | Lines | 1 px normal, 2 px selected or rail | `--mp-line-w`, `--mp-line-w-strong` |
 | Size | Starts from the board's 40 px base, × scale; the board sets `--mp-control` from its own unit (`--bu`) | `--mp-control`, `--mp-control-font`, `--mp-scale` (live, #98); `--mp-icon`, `--mp-thumb` with their first use |
 | Layers | One z-index ladder; local layers inside `.board-root` | `--mp-z-*` |
@@ -102,7 +99,7 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 | `mp-swatch` | choosing an ink or plot colour. Square; selected = one 2 px ink frame on the button; focus turns that frame red | UI state (colours never style controls) | **live**: `board-quick-dot` and the quick menu colours alias it; `plot-editor.js` swatches, `board-fn-swatch` later |
 | `mp-popover` / `mp-sheet` | anchored menus / larger editors | confirmations that block everything | `board-popover` / `-sheet` + `floating.js` |
 | `mp-tooltip` | naming icon buttons; shown after ~500 ms of hover, at once on keyboard focus, and after a ~500 ms long-press | long help (use an aid or a popover) | **live** (`installTooltips(root)`); takes over `title=` |
-| `mp-message` | info, success, warning and error boxes | – | the error box, `.matephis-message` |
+| `mp-message` | info, success, warning and error boxes | – | **live** in `matephis-ui.css` (`--info`, `--success`, `--warning`, `--error`, 2 px status rail + `--mp-*-text` heading + `--mp-text` body) and `/ui/` |
 | `matephis-lightbox` | full-screen view of a live plot, image, or circuit | dialogs with forms | **live** (#132): `assets/js/matephis-ui/lightbox.js` + `_includes/Lightbox.html` |
 
 **Choosing a control:**
@@ -112,7 +109,7 @@ Each component has one entry: when to use it, its anatomy, its states, its acces
 
 ### 4.1 Slider ("Righello")
 
-The behaviour reference is the Righello and Lavagna cards in the [slider mockup](ui-audit/mockup/sliders.html).
+The behaviour rules for `mp-slider` (`assets/js/matephis-ui/slider.js` and `slider-core.js`):
 
 - **Look.**
   - An upright ink bar thumb on a 2 px track.
@@ -166,7 +163,7 @@ The principles and the open decisions belong to the site owner. A change to them
    - write its entry in §4;
    - add it to `/ui/`.
 4. **Fill in the UI checklist** in the PR template on every PR that touches UI.
-5. **Captures.** Take before/after captures of `/ui/` and the board with `docs/ui-audit/tools/cdp.mjs`:
+5. **Captures.** Take before/after captures of `/ui/` and the board (for example with the local `docs/ui-audit/tools/cdp.mjs` script, attached to the PR rather than committed):
    - 1280×800;
    - 1920×1080 with touch;
    - dark mode;
