@@ -38,12 +38,14 @@
 
 /* --- mp-icon-btn, mp-toggle (board-tool-btn and its siblings) ------------------------ */
 
-.mp-icon-btn,
+/* Base control rules live in :where() (specificity 0,0,0) so state rules and engine/board
+   overrides always win by construction (docs/ui-guidelines.md §3). */
+:where(.mp-icon-btn,
 .board-tool-btn,
 .board-icon-btn,
 .board-tray-btn,
 .board-page-btn,
-.board-dock-mono-btn {
+.board-dock-mono-btn) {
     appearance: none;
     background: transparent;
     border: 1px solid transparent;
@@ -150,8 +152,8 @@
 
 /* --- mp-btn, mp-btn--primary (board-action-btn, board-action-primary) ---------------- */
 
-.mp-btn,
-.board-action-btn {
+:where(.mp-btn,
+.board-action-btn) {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -160,7 +162,7 @@
     min-height: max(2.3em, calc(var(--mp-control) * 0.8));
     padding: 0.3em 0.65em;
     background: var(--mp-surface-2);
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     color: var(--mp-text);
     font-family: var(--mp-font);
     font-size: 0.96em;
@@ -204,11 +206,11 @@
     margin-bottom: 0.65em;
 }
 
-.mp-seg-btn,
-.board-tab-btn {
+:where(.mp-seg-btn,
+.board-tab-btn) {
     appearance: none;
     background: transparent;
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     color: var(--mp-text);
     font-family: var(--mp-font);
     font-size: 0.96em;
@@ -262,19 +264,31 @@
     height: max(2.3em, calc(var(--mp-control) * 0.75));
     padding: 0 0.5em;
     background: var(--mp-surface-2);
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     color: var(--mp-ink);
     font-family: var(--mp-font-plot);
     font-size: 1.2em;
 }
 
+.mp-field.is-error input,
+.board-field.is-error input {
+    border-color: var(--mp-danger);
+}
+
+.mp-field-error {
+    color: var(--mp-danger);
+    font-family: var(--mp-font);
+    font-size: var(--mp-fs-xs);
+    line-height: 1.35;
+}
+
 /* --- mp-chip (board-chip) ------------------------------------------------------------ */
 
-.mp-chip,
-.board-chip {
+:where(.mp-chip,
+.board-chip) {
     appearance: none;
     background: transparent;
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     color: var(--mp-text);
     font-family: var(--mp-font);
     font-size: 0.92em;
@@ -346,7 +360,7 @@
     display: grid;
     grid-template-columns: auto auto 1fr auto;
     align-items: center;
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     background: var(--mp-surface-2);
 }
 
@@ -359,8 +373,8 @@
     color: var(--mp-muted);
 }
 
-.mp-stepper-btn,
-.board-stepper-btn {
+:where(.mp-stepper-btn,
+.board-stepper-btn) {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -429,8 +443,8 @@
     display: none;
 }
 
-.mp-tab,
-.board-seg-btn {
+:where(.mp-tab,
+.board-seg-btn) {
     appearance: none;
     flex: 0 0 auto;
     min-height: max(2.2em, calc(var(--mp-control) * 0.72));
@@ -542,8 +556,8 @@
 /* --- mp-switch (board options): square track and knob (D4); on = inverted ink (D2) ------ */
 /* A styled native checkbox: keyboard, label clicks and forms come for free. */
 
-.mp-switch,
-.board-opt-row input[type="checkbox"] {
+:where(.mp-switch,
+.board-opt-row input[type="checkbox"]) {
     appearance: none;
     -webkit-appearance: none;
     position: relative;
@@ -582,8 +596,8 @@
 
 /* --- mp-checkbox (exercise menu): square box; checked = inverted ink with a tick --------- */
 
-.mp-checkbox,
-.board-inline-check input[type="checkbox"] {
+:where(.mp-checkbox,
+.board-inline-check input[type="checkbox"]) {
     appearance: none;
     -webkit-appearance: none;
     position: relative;
@@ -1013,7 +1027,7 @@ select.mp-select-native {
     min-height: max(2.3em, calc(var(--mp-control) * 0.8));
     padding: 0.3em 0.6em 0.3em 0.65em;
     background: var(--mp-surface);
-    border: 1px solid var(--mp-line);
+    border: 1px solid var(--mp-line-strong);
     border-radius: 0;
     color: var(--mp-text);
     font-family: var(--mp-font);
@@ -1142,6 +1156,39 @@ select.mp-select-native {
     color: var(--mp-muted);
     font-size: 0.85em;
 }
+
+/* --- mp-message (docs/ui-guidelines.md §4): info, success, warning, error boxes -------- */
+
+.mp-message {
+    --msg-accent: var(--mp-info);
+    --msg-text: var(--mp-info-text);
+    --msg-wash: var(--mp-info-wash);
+    padding: 0.65rem 0.85rem;
+    font-family: var(--mp-font);
+    font-size: var(--mp-fs-sm);
+    line-height: 1.45;
+    color: var(--mp-text);
+    background: var(--msg-wash);
+    border: 1px solid var(--mp-line);
+    border-left: 2px solid var(--msg-accent);
+}
+
+.mp-message-title {
+    font-family: var(--mp-font-title);
+    font-weight: 600;
+    font-size: var(--mp-fs-sm);
+    line-height: 1.3;
+    color: var(--msg-text);
+    margin: 0 0 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+}
+
+.mp-message--info    { --msg-accent: var(--mp-info);    --msg-text: var(--mp-info-text);    --msg-wash: var(--mp-info-wash); }
+.mp-message--success { --msg-accent: var(--mp-success); --msg-text: var(--mp-success-text); --msg-wash: var(--mp-success-wash); }
+.mp-message--warning { --msg-accent: var(--mp-warning); --msg-text: var(--mp-warning-text); --msg-wash: var(--mp-warning-wash); }
+.mp-message--error   { --msg-accent: var(--mp-danger);  --msg-text: var(--mp-danger-text);  --msg-wash: var(--mp-danger-wash); }
 
 /* --- matephis-lightbox (assets/js/matephis-ui/lightbox.js, #132): the one full-screen overlay.
    Plots move in live (the plot engine), images and circuits come from the page

@@ -24,7 +24,7 @@ the one plot bundle + module at the end mount the mp-slider and mp-select demos.
 <link href="{{ site.baseurl }}/assets/css/matephis-sets.css?v={{ site.data.engines.sets.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-draw.css?v={{ site.data.engines.draw.css }}" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-exam.css?v={{ site.data.engines.exam.css }}" rel="stylesheet" />
-<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.3" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.4" rel="stylesheet" />
 <link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.30" rel="stylesheet" />
 
 <style>
@@ -183,7 +183,13 @@ the one plot bundle + module at the end mount the mp-slider and mp-select demos.
   <div class="cell"><button type="button" class="mp-btn" data-tip="Inserisce il grafico nella lavagna">Inserisci</button><div class="cap">data-tip</div></div>
 </div>
 
-<h2>Messages <small>→ mp-message</small></h2>
+<h2>Messages <small>mp-message</small></h2>
+<div class="row" style="align-items:stretch">
+  <div class="cell" style="width:240px;align-items:stretch"><div class="mp-message mp-message--info"><div class="mp-message-title">Nota</div>Dominio calcolato su [−5, 5].</div><div class="cap">mp-message--info</div></div>
+  <div class="cell" style="width:240px;align-items:stretch"><div class="mp-message mp-message--success"><div class="mp-message-title">Salvato</div>Lavagna aggiornata in locale.</div><div class="cap">mp-message--success</div></div>
+  <div class="cell" style="width:240px;align-items:stretch"><div class="mp-message mp-message--warning"><div class="mp-message-title">Attenzione</div>Dominio troncato a [−10, 10].</div><div class="cap">mp-message--warning</div></div>
+  <div class="cell" style="width:240px;align-items:stretch"><div class="mp-message mp-message--error"><div class="mp-message-title">✕ Errore</div>Funzione non valida alla riga 2.</div><div class="cap">mp-message--error</div></div>
+</div>
 <div class="row">
   <div class="cell"><div class="matephis-plot-error">Errore: funzione non valida alla riga 2</div><div class="cap">plot error</div></div>
   <div class="cell"><div class="matephis-plot-warnings" style="width:320px">Attenzione: dominio troncato a [−10, 10]</div><div class="cap">plot warning</div></div>

@@ -21,7 +21,7 @@
     "red":      { "deep": ["#801202", "#FD9685"], "base": ["#B01A00", "#FF523D"], "soft": ["#D65C47", "#CB3322"], "tint": ["#FED2C9", "#5A1A12"], "wash": ["#FFEDEA", "#3B130E"] },
     "lake":     { "deep": ["#003D65", "#65A4E3"], "base": ["#00598F", "#3D85C9"], "soft": ["#4882B2", "#20619B"], "tint": ["#C9E1F7", "#1A354F"], "wash": ["#E9F3FD", "#132333"] },
     "pine":     { "deep": ["#3C615A", "#99CBBF"], "base": ["#587E76", "#75ACA0"], "soft": ["#86A7A0", "#56867C"], "tint": ["#D4E2DE", "#233833"], "wash": ["#EDF3F2", "#182522"] },
-    "sunrise":  { "deep": ["#B65F04", "#FFD4AB"], "base": ["#E27704", "#FFA63E"], "soft": ["#FFAF75", "#D08324"], "tint": ["#FDD5BA", "#4A2A02"], "wash": ["#FFEEE4", "#311D06"] },
+    "sunrise":  { "deep": ["#9E4F00", "#FFD4AB"], "base": ["#E27704", "#FFA63E"], "soft": ["#FFAF75", "#D08324"], "tint": ["#FDD5BA", "#4A2A02"], "wash": ["#FFEEE4", "#311D06"] },
     "lavender": { "deep": ["#6D4B8A", "#D2C0FE"], "base": ["#8A68A9", "#B895FF"], "soft": ["#B395CF", "#9273CF"], "tint": ["#E4D8F1", "#372A51"], "wash": ["#F4EFFA", "#241D35"] }
   },
 

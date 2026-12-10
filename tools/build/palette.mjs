@@ -30,6 +30,9 @@ const strip = (v) => Array.isArray(v) ? v.map(strip)
 export function tokens(palette) {
     const out = [];
     const add = (name, pair) => {
+        if (Array.isArray(pair) && pair.length !== 2) {
+            throw new Error(`palette: ${name} pair must have length 2, got ${pair.length}`);
+        }
         const [light, dark] = Array.isArray(pair) ? pair : [pair, pair];
         out.push({ name, light: parse(light), dark: parse(dark) });
     };
@@ -38,8 +41,12 @@ export function tokens(palette) {
         return HEX.test(v) ? v.toUpperCase() : { ref: refName(v) };
     };
 
+    const stepSet = new Set(STEPS);
     for (const [step, pair] of entries(palette.greys)) add(`grey-${step}`, pair);
     for (const [hue, ramp] of entries(palette.accents)) {
+        for (const [key] of entries(ramp)) {
+            if (!stepSet.has(key)) throw new Error(`palette: ${hue} has unknown step ${key}`);
+        }
         for (const step of STEPS) {
             if (!ramp[step]) throw new Error(`palette: ${hue} has no ${step} step`);
             add(step === 'base' ? hue : `${hue}-${step}`, ramp[step]);
@@ -62,6 +69,14 @@ export function tokens(palette) {
         ...(data.boardHighlighters || []).flatMap((h) => [h.light[0], h.dark[0]])];
     for (const n of names) if (!known.has(refName(n))) throw new Error(`palette: unknown colour ${n}`);
     for (const c of data.plotCycle) if (!(c.style in data.lineStyles)) throw new Error(`palette: unknown line style ${c.style}`);
+    for (const h of data.boardHighlighters || []) {
+        for (const th of THEMES) {
+            const op = h[th]?.[1];
+            if (typeof op !== 'number' || !Number.isFinite(op) || op < 0 || op > 1) {
+                throw new Error(`palette: bad highlighter opacity for ${h.id}.${th}: ${op}`);
+            }
+        }
+    }
     const penIds = [...data.boardPens, ...(data.boardPensLegacy || [])].map((p) => p.id);
     if (new Set(penIds).size !== penIds.length) throw new Error('palette: duplicate board pen id');
     return out;
@@ -120,18 +135,22 @@ export function buildJs(palette) {
 // Layer-1 colours resolved to hex for both themes, and the data palettes, for canvas and SVG code.
 // Colour names in DATA are palette names: resolve them with paletteColor(). See docs/palette.md.
 
-export const COLORS = ${JSON.stringify(colors, null, 4)};
+export const COLORS = Object.freeze({
+    light: Object.freeze(${JSON.stringify(colors.light, null, 4).replace(/\n/g, '\n    ')}),
+    dark: Object.freeze(${JSON.stringify(colors.dark, null, 4).replace(/\n/g, '\n    ')}),
+});
 
-export const DATA = ${JSON.stringify(data, null, 4)};
+export const DATA = Object.freeze(${JSON.stringify(data, null, 4)});
 
 /**
  * Hex for a palette name ("red", "lake-deep", "grey-muted") or a colour name notes may write
  * ("blue", "black"), in the given theme. Returns null for anything else.
  */
 export function paletteColor(name, theme = 'light') {
-    const table = COLORS[theme === 'dark' ? 'dark' : 'light'];
+    const isDark = theme === true || (typeof theme === 'string' && theme.trim().toLowerCase() === 'dark');
+    const table = COLORS[isDark ? 'dark' : 'light'];
     if (typeof name !== 'string') return null;
-    const key = name.trim().toLowerCase();
+    const key = name.trim().toLowerCase().replace(/-base$/, '');
     const alias = Object.prototype.hasOwnProperty.call(DATA.names, key) ? DATA.names[key] : key;
     return Object.prototype.hasOwnProperty.call(table, alias) ? table[alias] : null;
 }

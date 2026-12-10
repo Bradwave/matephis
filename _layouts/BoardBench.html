@@ -13,9 +13,9 @@
     <link href="{{ site.baseurl }}/assets/css/matephis-palette.css?v={{ site.data.engines.palette.css }}" rel="stylesheet" />
     <link href="{{ site.baseurl }}/assets/css/matephis-tokens.css?v={{ site.data.engines.tokens.css }}" rel="stylesheet" />
     {%- if site.css_file -%}
-    <link href="{{ site.baseurl }}{{ site.css_file }}?v=2.23" rel="stylesheet" media="all" class="default" />
+    <link href="{{ site.baseurl }}{{ site.css_file }}?v=2.24" rel="stylesheet" media="all" class="default" />
     {%- else -%}
-    <link href="{{ site.baseurl }}/assets/css/style.css?v=2.23" rel="stylesheet" media="all" class="default" />
+    <link href="{{ site.baseurl }}/assets/css/style.css?v=2.24" rel="stylesheet" media="all" class="default" />
     {%- endif -%}
     <link href="{{ site.baseurl }}/assets/css/matephis-ui.css?v={{ site.data.engines.ui.css }}" rel="stylesheet" />
     <link href="{{ site.baseurl }}/assets/css/matephis-board.css?v=0.30" rel="stylesheet" />
@@ -26,7 +26,7 @@
     {%- comment -%} Engine cache versions for the board's engine loader (_data/engines.yml), as data:
     a JSON block never runs, so the board's CSP needs no inline script for it {%- endcomment -%}
     <script type="application/json" id="matephis-engine-versions">{{ site.data.engines | jsonify }}</script>
-    <script src="{{ site.baseurl }}/assets/js/matephis-board-bench.js?v=14"></script>
+    <script src="{{ site.baseurl }}/assets/js/matephis-board-bench.js?v=15"></script>
 </body>
 
 </html>

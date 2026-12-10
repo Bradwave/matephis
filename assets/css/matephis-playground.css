@@ -45,7 +45,7 @@
   tab-size: 2;
   color: var(--mp-text);
   background: var(--mp-surface);
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-line-strong);
   padding: var(--space-xs);
 }
 

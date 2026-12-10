@@ -31,7 +31,7 @@
   padding: 0 0.75rem;
   height: var(--mp-control);
   box-sizing: border-box;
-  border: 1px solid var(--mp-line);
+  border: 1px solid var(--mp-line-strong);
   border-radius: 0;
   background: var(--mp-surface);
   color: var(--mp-text);

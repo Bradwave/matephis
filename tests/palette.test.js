@@ -52,20 +52,38 @@ describe('palette (#101)', () => {
         expect(Object.keys(COLORS.light)).toEqual(names);
     });
 
-    it('rejects unknown references', () => {
+    it('rejects unknown references, bad pairs, unknown accent steps, and invalid highlighter opacity', () => {
         const bad = structuredClone(palette);
         bad.status.success = 'teal';
         expect(() => tokens(bad)).toThrow(/unknown teal/);
+
+        const badPair = structuredClone(palette);
+        badPair.greys.bg = ['#FFFFFF', '#0F1114', '#000000'];
+        expect(() => tokens(badPair)).toThrow(/length 2/);
+
+        const badStep = structuredClone(palette);
+        badStep.accents.red.ultra = ['#111111', '#222222'];
+        expect(() => tokens(badStep)).toThrow(/unknown step ultra/);
+
+        const badOp = structuredClone(palette);
+        badOp.data.boardHighlighters[0].light[1] = 1.5;
+        expect(() => tokens(badOp)).toThrow(/highlighter opacity/);
     });
 
-    it('resolves palette names and the names notes write', () => {
+    it('resolves palette names, -base aliases, case-insensitive themes, and freezes exports', () => {
         expect(paletteColor('lake')).toBe(COLORS.light.lake);
+        expect(paletteColor('red-base')).toBe(COLORS.light.red);
         expect(paletteColor('blue', 'dark')).toBe(COLORS.dark.lake);
+        expect(paletteColor('blue', 'DARK')).toBe(COLORS.dark.lake);
+        expect(paletteColor('blue', true)).toBe(COLORS.dark.lake);
         expect(paletteColor('Black')).toBe(COLORS.light['grey-title']);
         expect(paletteColor('lake-deep', 'dark')).toBe(COLORS.dark['lake-deep']);
         expect(paletteColor('#ff0000')).toBeNull();
         expect(paletteColor('teal')).toBeNull();
         expect(cssVar('pine-tint')).toBe('var(--pine-tint)');
+        expect(Object.isFrozen(COLORS)).toBe(true);
+        expect(Object.isFrozen(COLORS.light)).toBe(true);
+        expect(Object.isFrozen(DATA)).toBe(true);
     });
 
     it('keeps text greys and line colours legible', () => {
@@ -138,6 +156,9 @@ describe('palette (#101)', () => {
             const literals = theme === 'dark' ? ['lake-deep'] : ['lake', 'lake-deep'];
             for (const name of ['red', 'red-deep', 'grey-muted', 'grey-soft', 'grey-title', ...literals]) {
                 expect(contrast(c[name], code), `${theme} ${name}`).toBeGreaterThanOrEqual(4.5);
+            }
+            for (const [fg, bg] of [['lake-deep', 'lake-wash'], ['pine-deep', 'pine-wash'], ['sunrise-deep', 'sunrise-wash'], ['red-deep', 'red-wash']]) {
+                expect(contrast(c[fg], c[bg]), `${theme} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
             }
         }
     });

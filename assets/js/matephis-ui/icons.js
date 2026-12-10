@@ -54,9 +54,7 @@ import i_lock_open from './icons/lock-open.svg';
 import i_logo from './icons/logo.svg';
 import i_menu_line from './icons/menu-line.svg';
 import i_moon from './icons/moon.svg';
-import i_more from './icons/more.svg';
 import i_next_line from './icons/next-line.svg';
-import i_overview from './icons/overview.svg';
 import i_palette from './icons/palette.svg';
 import i_pan from './icons/pan.svg';
 import i_pause from './icons/pause.svg';
@@ -74,7 +72,6 @@ import i_refresh from './icons/refresh.svg';
 import i_remove from './icons/remove.svg';
 import i_replay from './icons/replay.svg';
 import i_reset from './icons/reset.svg';
-import i_search from './icons/search.svg';
 import i_shape_arrow from './icons/shape-arrow.svg';
 import i_shape_ellipse from './icons/shape-ellipse.svg';
 import i_shape_line from './icons/shape-line.svg';
@@ -144,9 +141,7 @@ const ICONS = {
     'logo': i_logo,
     'menu-line': i_menu_line,
     'moon': i_moon,
-    'more': i_more,
     'next-line': i_next_line,
-    'overview': i_overview,
     'palette': i_palette,
     'pan': i_pan,
     'pause': i_pause,
@@ -164,7 +159,6 @@ const ICONS = {
     'remove': i_remove,
     'replay': i_replay,
     'reset': i_reset,
-    'search': i_search,
     'shape-arrow': i_shape_arrow,
     'shape-ellipse': i_shape_ellipse,
     'shape-line': i_shape_line,

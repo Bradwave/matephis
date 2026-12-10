@@ -24,10 +24,10 @@
     </div>
     {%- endif -%}
     <div class="dropdown">
-      <div class="hamburger">
+      <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-dropdown-menu">
         {% icon menu-line %}
-      </div>
-      <div class="dropdown-menu">
+      </button>
+      <div class="dropdown-menu" id="nav-dropdown-menu">
         {%- if site.menu -%}
         {%- for item in site.menu -%}
         <a href="{{ site.baseurl }}{{ item.url }}">{{ item.title }}</a>
@@ -79,16 +79,27 @@
     });
   }
 
+  function setMenuOpen(open) {
+    hamburger.classList.toggle('active', open);
+    dropdown.classList.toggle('active', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+  }
+
   hamburger.addEventListener('click', function (e) {
     e.stopPropagation();
-    this.classList.toggle('active');
-    dropdown.classList.toggle('active');
+    setMenuOpen(!dropdown.classList.contains('active'));
   });
 
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('.dropdown')) {
-      hamburger.classList.remove('active');
-      dropdown.classList.remove('active');
+    if (!e.target.closest('.dropdown') && dropdown.classList.contains('active')) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dropdown.classList.contains('active')) {
+      setMenuOpen(false);
+      hamburger.focus();
     }
   });
 </script>

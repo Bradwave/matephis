@@ -35,9 +35,9 @@
     <link href="{{ site.baseurl }}/assets/css/matephis-palette.css?v={{ site.data.engines.palette.css }}" rel="stylesheet" />
     <link href="{{ site.baseurl }}/assets/css/matephis-tokens.css?v={{ site.data.engines.tokens.css }}" rel="stylesheet" />
     {%- if site.css_file -%}
-    <link href="{{ site.baseurl }}{{ site.css_file }}?v=2.23" rel="stylesheet" media="all" class="default" />
+    <link href="{{ site.baseurl }}{{ site.css_file }}?v=2.24" rel="stylesheet" media="all" class="default" />
     {%- else -%}
-    <link href="{{ site.baseurl }}/assets/css/style.css?v=2.23" rel="stylesheet" media="all" class="default" />
+    <link href="{{ site.baseurl }}/assets/css/style.css?v=2.24" rel="stylesheet" media="all" class="default" />
     {%- endif -%}
     {%- comment -%} The shared components, on every page: the engines' controls, the exam, the lightbox (#123, #132) {%- endcomment -%}
     <link href="{{ site.baseurl }}/assets/css/matephis-ui.css?v={{ site.data.engines.ui.css }}" rel="stylesheet" />
@@ -93,7 +93,7 @@
 
     <link rel="alternate" type="application/rss+xml" href="{{ site.url }}/feed.xml">
     {%- if page.code -%}
-    <link rel="stylesheet" href="{{ '/assets/css/syntax.css' | relative_url }}?v=3">
+    <link rel="stylesheet" href="{{ '/assets/css/syntax.css' | relative_url }}?v=4">
     {%- endif -%}
 </head>
 

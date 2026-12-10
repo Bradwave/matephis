@@ -24,16 +24,12 @@ td.linenos .special {
   padding-left: 5px;
   padding-right: 5px;
 }
-
-/* Greyscale background for special line numbers */
 span.linenos.special {
   color: var(--mp-code-text);
   background-color: var(--mp-code-line);
   padding-left: 5px;
   padding-right: 5px;
 }
-
-/* Greyscale background for special line numbers */
 .highlight .hll {
   background-color: var(--mp-code-line)
 }
@@ -42,315 +38,198 @@ span.linenos.special {
 .highlight {
   background: var(--mp-code-bg);
 }
-
-/* Background: white */
 .highlight .-ChordModifier {
   color: var(--mp-code-number)
 }
-
-/* ChordModifier: Medium Red-Brown */
 .highlight .c {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment: Light grey (Greyscale) */
 .highlight .k {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword: Vibrant Red-Brown (Primary Accent) */
 .highlight .ch {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.Hashbang: Light grey (Greyscale) */
 .highlight .cm {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.Multiline: Light grey (Greyscale) */
 .highlight .cp {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.Preproc: Light grey (Greyscale) */
 .highlight .cpf {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.PreprocFile: Light grey (Greyscale) */
 .highlight .c1 {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.Single: Light grey (Greyscale) */
 .highlight .cs {
   color: var(--mp-code-comment);
   font-style: italic
 }
-
-/* Comment.Special: Light grey (Greyscale) */
 .highlight .kc {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Constant: Vibrant Red-Brown */
 .highlight .kd {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Declaration: Vibrant Red-Brown */
 .highlight .kn {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Namespace: Vibrant Red-Brown */
 .highlight .kp {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Pseudo: Vibrant Red-Brown */
 .highlight .kr {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Reserved: Vibrant Red-Brown */
 .highlight .kt {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Keyword.Type: Vibrant Red-Brown */
 .highlight .m {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number: Medium Red-Brown */
 .highlight .s {
   color: var(--mp-code-string)
 }
-
-/* Literal.String: Deepest Red-Brown */
 .highlight .n-BackslashReference {
   color: var(--mp-code-name)
 }
-
-/* Name.BackslashReference: Dark grey (Greyscale) */
 .highlight .n-Lvalue {
   color: var(--mp-code-name)
 }
-
-/* Name.Lvalue: Dark grey (Greyscale) */
 .highlight .mb {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Bin: Medium Red-Brown */
 .highlight .mf {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Float: Medium Red-Brown */
 .highlight .mh {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Hex: Medium Red-Brown */
 .highlight .mi {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Integer: Medium Red-Brown */
 .highlight .mo {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Oct: Medium Red-Brown */
 .highlight .sa {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Affix: Deepest Red-Brown */
 .highlight .sb {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Backtick: Deepest Red-Brown */
 .highlight .sc {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Char: Deepest Red-Brown */
 .highlight .dl {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Delimiter: Deepest Red-Brown */
 .highlight .sd {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Doc: Deepest Red-Brown */
 .highlight .s2 {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Double: Deepest Red-Brown */
 .highlight .se {
   color: var(--mp-code-keyword)
 }
-
-/* Literal.String.Escape: Vibrant Red-Brown */
 .highlight .sh {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Heredoc: Deepest Red-Brown */
 .highlight .si {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Interpol: Deepest Red-Brown */
 .highlight .sx {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Other: Deepest Red-Brown */
 .highlight .sr {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Regex: Deepest Red-Brown */
 .highlight .s1 {
   color: var(--mp-code-string)
 }
-
-/* Literal.String.Single: Deepest Red-Brown */
 .highlight .nb-Articulation {
   color: var(--mp-code-punct)
 }
-
-/* Name.Builtin.Articulation: Medium grey (Greyscale) */
 .highlight .nb-Clef {
   color: var(--mp-code-name);
   font-weight: bold
 }
-
-/* Name.Builtin.Clef: Dark grey, bold (Greyscale) */
 .highlight .nb-Context {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Name.Builtin.Context: Vibrant Red-Brown, bold */
 .highlight .nb-ContextProperty {
   color: var(--mp-code-number)
 }
-
-/* Name.Builtin.ContextProperty: Medium Red-Brown */
 .highlight .nb-Dynamic {
   color: var(--mp-code-punct)
 }
-
-/* Name.Builtin.Dynamic: Medium grey (Greyscale) */
 .highlight .nb-Grob {
   color: var(--mp-code-name);
   font-weight: bold
 }
-
-/* Name.Builtin.Grob: Dark grey, bold (Greyscale) */
 .highlight .nb-GrobProperty {
   color: var(--mp-code-number)
 }
-
-/* Name.Builtin.GrobProperty: Medium Red-Brown */
 .highlight .nb-HeaderVariable {
   color: var(--mp-code-number);
   font-weight: bold
 }
-
-/* Name.Builtin.HeaderVariable: Medium Red-Brown, bold */
 .highlight .nb-MarkupCommand {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Name.Builtin.MarkupCommand: Vibrant Red-Brown, bold */
 .highlight .nb-MusicCommand {
   color: var(--mp-code-name);
   font-weight: bold
 }
-
-/* Name.Builtin.MusicCommand: Dark grey, bold (Greyscale) */
 .highlight .nb-MusicFunction {
   color: var(--mp-code-name);
   font-weight: bold
 }
-
-/* Name.Builtin.MusicFunction: Dark grey, bold (Greyscale) */
 .highlight .nb-PaperVariable {
   color: var(--mp-code-number);
   font-weight: bold
 }
-
-/* Name.Builtin.PaperVariable: Medium Red-Brown, bold */
 .highlight .nb-RepeatType {
   color: var(--mp-code-punct)
 }
-
-/* Name.Builtin.RepeatType: Medium grey (Greyscale) */
 .highlight .nb-Scale {
   color: var(--mp-code-name);
   font-weight: bold
 }
-
-/* Name.Builtin.Scale: Dark grey, bold (Greyscale) */
 .highlight .nb-SchemeBuiltin {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Name.Builtin.SchemeBuiltin: Vibrant Red-Brown, bold */
 .highlight .nb-SchemeFunction {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Name.Builtin.SchemeFunction: Vibrant Red-Brown, bold */
 .highlight .nb-Translator {
   color: var(--mp-code-keyword);
   font-weight: bold
 }
-
-/* Name.Builtin.Translator: Vibrant Red-Brown, bold */
 .highlight .il {
   color: var(--mp-code-number)
 }
-
-/* Literal.Number.Integer.Long: Medium Red-Brown */
-/* WHERE IS THIS? */
-
-/* Add this rule to control the width of a Tab character */
 .highlight pre {
   tab-size: 3;
-  /* Render each tab character as 3 spaces wide */
   -moz-tab-size: 3;
-  /* For older Firefox support */
 }
-
-/* Names, built-ins and punctuation (not in the lilypond style) */
 .highlight .nf,
 .highlight .na,
 .highlight .nl {

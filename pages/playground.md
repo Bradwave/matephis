@@ -8,7 +8,7 @@ physics: true
 sets: true
 ---
 
-<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.3" rel="stylesheet" />
+<link href="{{ site.baseurl }}/assets/css/matephis-playground.css?v=0.4" rel="stylesheet" />
 
 <div class="playground" id="playground">
 <div class="playground-bar">

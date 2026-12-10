@@ -2,8 +2,8 @@
 // Layer-1 colours resolved to hex for both themes, and the data palettes, for canvas and SVG code.
 // Colour names in DATA are palette names: resolve them with paletteColor(). See docs/palette.md.
 
-export const COLORS = {
-    "light": {
+export const COLORS = Object.freeze({
+    light: Object.freeze({
         "grey-bg": "#FFFFFF",
         "grey-bg2": "#F5F7F8",
         "grey-surface": "#EFF0F2",
@@ -29,7 +29,7 @@ export const COLORS = {
         "pine-soft": "#86A7A0",
         "pine-tint": "#D4E2DE",
         "pine-wash": "#EDF3F2",
-        "sunrise-deep": "#B65F04",
+        "sunrise-deep": "#9E4F00",
         "sunrise": "#E27704",
         "sunrise-soft": "#FFAF75",
         "sunrise-tint": "#FDD5BA",
@@ -79,8 +79,8 @@ export const COLORS = {
         "data-sets-preimage": "#00598F",
         "data-sets-collision": "#B01A00",
         "data-sets-probe": "#E27704"
-    },
-    "dark": {
+    }),
+    dark: Object.freeze({
         "grey-bg": "#0F1114",
         "grey-bg2": "#171A1C",
         "grey-surface": "#1E2123",
@@ -156,10 +156,10 @@ export const COLORS = {
         "data-sets-preimage": "#3D85C9",
         "data-sets-collision": "#FF523D",
         "data-sets-probe": "#FFA63E"
-    }
-};
+    }),
+});
 
-export const DATA = {
+export const DATA = Object.freeze({
     "names": {
         "red": "red",
         "lake": "lake",
@@ -363,16 +363,17 @@ export const DATA = {
             ]
         }
     ]
-};
+});
 
 /**
  * Hex for a palette name ("red", "lake-deep", "grey-muted") or a colour name notes may write
  * ("blue", "black"), in the given theme. Returns null for anything else.
  */
 export function paletteColor(name, theme = 'light') {
-    const table = COLORS[theme === 'dark' ? 'dark' : 'light'];
+    const isDark = theme === true || (typeof theme === 'string' && theme.trim().toLowerCase() === 'dark');
+    const table = COLORS[isDark ? 'dark' : 'light'];
     if (typeof name !== 'string') return null;
-    const key = name.trim().toLowerCase();
+    const key = name.trim().toLowerCase().replace(/-base$/, '');
     const alias = Object.prototype.hasOwnProperty.call(DATA.names, key) ? DATA.names[key] : key;
     return Object.prototype.hasOwnProperty.call(table, alias) ? table[alias] : null;
 }

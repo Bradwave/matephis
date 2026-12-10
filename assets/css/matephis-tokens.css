@@ -47,12 +47,16 @@
 
   /* status: names, not new hues (docs/ui-guidelines.md). Error always comes with a mark. */
   --mp-info: var(--status-info);
+  --mp-info-text: var(--lake-deep);
   --mp-info-wash: var(--lake-wash);
   --mp-success: var(--status-success);
+  --mp-success-text: var(--pine-deep);
   --mp-success-wash: var(--pine-wash);
   --mp-warning: var(--status-warning);
+  --mp-warning-text: var(--sunrise-deep);
   --mp-warning-wash: var(--sunrise-wash);
   --mp-danger: var(--status-error);
+  --mp-danger-text: var(--red-deep);
   --mp-danger-wash: var(--red-wash);
 
   /* code: red, lake and grey only */

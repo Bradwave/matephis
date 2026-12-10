@@ -19,8 +19,8 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
-  /* One control: 32 px on desktop, 40 px on touch via --mp-scale: 1.25 (or board's --mp-scale) */
-  --mp-control: calc(32px * var(--mp-scale, 1));
+  /* One control: 32 px floor on desktop (even inside board Normale/Piccola), 40 px+ on touch/Grande */
+  --mp-control: max(32px, calc(32px * var(--mp-scale, 1)));
 }
 
 .matephis-plot-container.bordered {
