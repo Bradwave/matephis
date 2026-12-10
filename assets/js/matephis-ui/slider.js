@@ -144,8 +144,9 @@ export function createSlider(spec0, opts = {}) {
         if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); step((e.key === 'PageUp' ? 1 : -1) * 10, true); }
     });
     // is-drag shows the bubble (touch) while a pointer holds the track. A mouse or pen drag
-    // keeps the grabbing hand over the whole page (html.mp-grabbing) and the pointer on the
-    // input, so the cursor does not switch as it leaves the thumb.
+    // keeps the grabbing hand over the whole page (html.mp-grabbing) until the pointer is
+    // released anywhere. No setPointerCapture on the input: in WebKit it stops the range's
+    // own drag, and the browsers already keep a range drag going outside the thumb.
     const root0 = typeof document !== 'undefined' ? document.documentElement : null;
     const endDrag = () => {
         track.classList.remove('is-drag');
@@ -154,10 +155,7 @@ export function createSlider(spec0, opts = {}) {
     };
     track.addEventListener('pointerdown', (e) => {
         track.classList.add('is-drag');
-        if (e.pointerType !== 'touch' && root0) {
-            root0.classList.add('mp-grabbing');
-            try { input.setPointerCapture(e.pointerId); } catch (_) { /* not capturable: the class still holds the cursor */ }
-        }
+        if (e.pointerType !== 'touch' && root0) root0.classList.add('mp-grabbing');
         addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
     });
 
