@@ -75,10 +75,10 @@ mp-slider demos, the mp-tooltip (#99) and the mp-select dropdowns (#100).
 
 <h2>Buttons <small>→ mp-btn, mp-btn--primary</small></h2>
 <div class="row">
-  <div class="cell"><a class="btn" href="#ui-buttons">Leggi</a><div class="cap">site .btn</div></div>
+  <div class="cell"><button type="button" class="mp-btn">Annulla</button><div class="cap">mp-btn</div></div>
+  <div class="cell"><button type="button" class="mp-btn mp-btn--primary">Estrai</button><div class="cap">mp-btn--primary (exam draw; the site .btn, #132)</div></div>
   <div class="cell"><button type="button" class="matephis-physics-button">Avvia</button><div class="cap">physics / sets button</div></div>
   <div class="cell"><div class="playground-bar"><button type="button">Copia blocco</button></div><div class="cap">playground (browser default)</div></div>
-  <div class="cell"><div class="exam-actions"><button type="button" class="btn">Estrai</button></div><div class="cap">exam .btn</div></div>
   <div class="cell"><div class="board-root"><button type="button" class="board-action-btn">Annulla</button></div><div class="cap">board action</div></div>
   <div class="cell"><div class="board-root"><button type="button" class="board-action-btn board-action-primary">Inserisci</button></div><div class="cap">board primary</div></div>
   <div class="cell"><div class="board-root"><button type="button" class="board-action-btn is-danger">Cancella</button></div><div class="cap">board danger</div></div>

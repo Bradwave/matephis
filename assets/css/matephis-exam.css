@@ -2,10 +2,11 @@
 
 /*
  * Between two horizontal brackets, ticks pointing inward, like the site's collapsible blocks
- * (details). --rule comes from style.css; the fallbacks are the same greys.
+ * (details). Controls are the shared ones (#132): the draw button is mp-btn--primary, the icon
+ * buttons mp-icon-btn; colours and sizes are --mp-* tokens.
  */
 .exam-panel {
-  --exam-rule: var(--rule, #c4c4c4);
+  --exam-rule: var(--mp-line-strong);
   --exam-bracket: linear-gradient(var(--exam-rule), var(--exam-rule));
   margin: var(--space-md) 0;
   padding: var(--space-sm) 0.75rem;
@@ -18,10 +19,6 @@
     var(--exam-bracket) right bottom / 1px 5px no-repeat;
 }
 
-[data-theme="dark"] .exam-panel {
-  --exam-rule: var(--rule, #3c3c3c);
-}
-
 .exam-actions {
   display: flex;
   align-items: stretch;
@@ -30,14 +27,14 @@
 
 .exam-name {
   font: inherit;
-  font-size: var(--scale-sm);
+  font-size: var(--mp-fs-sm);
   padding: 0 0.75rem;
-  height: 2.5rem;
+  height: var(--mp-control);
   box-sizing: border-box;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mp-line);
   border-radius: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--mp-surface);
+  color: var(--mp-text);
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -54,52 +51,29 @@
   height: 100%;
 }
 
-.exam-actions .btn {
-  display: inline-flex;
-  align-items: center;
+.exam-actions .exam-draw {
+  height: var(--mp-control);
   gap: 0.5rem;
-  height: 2.5rem;
   padding: 0 1rem;
   margin: 0 0.25rem 0 0;
-  cursor: pointer;
+  font-size: var(--mp-fs-sm);
 }
 
-.exam-actions .btn:disabled {
-  background: var(--secondary-text);
-  cursor: not-allowed;
-}
-
-/* Square icon buttons: undo, history, new session, close */
+/* Icon buttons (mp-icon-btn): undo, history, new session, close. The history one stays
+   accent while its list is open. */
 .exam-icon {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
 }
 
-.exam-icon:hover:not(:disabled),
 .exam-icon[aria-expanded="true"] {
-  color: var(--accent);
-}
-
-.exam-icon:disabled {
-  color: var(--border);
-  cursor: default;
+  color: var(--mp-accent);
 }
 
 .exam-count {
   position: absolute;
   top: 0.2rem;
   right: 0.1rem;
-  font-family: var(--font-title);
+  font-family: var(--mp-font-title);
   font-size: 0.7rem;
   font-weight: var(--weight-bold);
   line-height: 1;
@@ -110,24 +84,24 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-size: var(--scale-sm);
-  color: var(--text);
+  font-size: var(--mp-fs-sm);
+  color: var(--mp-text);
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: var(--mp-line);
   text-underline-offset: 0.2em;
   text-align: left;
   cursor: pointer;
 }
 
 .exam-link:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
+  color: var(--mp-accent);
+  text-decoration-color: var(--mp-accent);
 }
 
 .exam-notice {
   margin: var(--space-xs) 0 0;
-  font-size: var(--scale-sm);
-  color: var(--text);
+  font-size: var(--mp-fs-sm);
+  color: var(--mp-text);
 }
 
 .exam-notice[hidden] {
@@ -136,8 +110,8 @@
 
 .exam-info {
   margin: var(--space-xs) 0 0;
-  font-size: var(--scale-xs);
-  color: var(--secondary-text);
+  font-size: var(--mp-fs-xs);
+  color: var(--mp-muted);
 }
 
 /* List of the draws: one row per student, newest first */
@@ -146,8 +120,8 @@
   list-style: none;
   margin: var(--space-sm) 0 0;
   padding: 0;
-  font-size: var(--scale-sm);
-  border-top: 1px solid var(--border);
+  font-size: var(--mp-fs-sm);
+  border-top: 1px solid var(--mp-line);
   /* Flush with the panel's bottom bracket, which closes the list: one line, not two */
   margin-bottom: calc(-1 * var(--space-sm) + 1px);
   max-height: min(24rem, 50vh);
@@ -164,7 +138,7 @@
   align-items: center;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--mp-line);
 }
 
 .exam-entry-open {
@@ -177,19 +151,19 @@
   padding: 0.55rem 0.25rem;
   border: none;
   background: none;
-  color: var(--text);
+  color: var(--mp-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .exam-entry-open:hover {
-  background: var(--bg2);
+  background: var(--mp-surface-2);
 }
 
 .exam-entry-name {
   flex: 0 0 9rem;
-  font-family: var(--font-title);
+  font-family: var(--mp-font-title);
   font-weight: var(--weight-bold);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -229,16 +203,16 @@
 }
 
 .exam-chip-n {
-  font-family: var(--font-title);
+  font-family: var(--mp-font-title);
   font-weight: var(--weight-bold);
 }
 
 .exam-chip .exam-chip-topic {
-  color: var(--secondary-text);
+  color: var(--mp-muted);
 }
 
 .exam-entry-delete {
-  color: var(--secondary-text);
+  color: var(--mp-muted);
 }
 
 .exam-entry-delete .exam-svg {
@@ -256,7 +230,7 @@
 }
 
 .content li.exam-drawn::marker {
-  color: var(--accent);
+  color: var(--mp-accent);
 }
 
 /* Who got the question: at its end, aligned right like the solutions */
@@ -264,9 +238,9 @@
   display: block;
   text-align: right;
   margin: 0.25em 10px 0 0;
-  font-family: var(--font-title);
+  font-family: var(--mp-font-title);
   font-size: 0.9em;
-  color: var(--accent);
+  color: var(--mp-accent);
 }
 
 .exam-mark .exam-svg {
@@ -285,7 +259,7 @@
     flex-basis: 100%;
   }
 
-  .exam-actions .btn {
+  .exam-actions .exam-draw {
     flex: 1 1 auto;
     justify-content: center;
   }
@@ -301,7 +275,7 @@ html.exam-open {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: var(--bg);
+  background: var(--mp-surface);
   overflow-y: auto;
   padding: var(--space-lg) var(--space-sm);
 }
@@ -322,7 +296,7 @@ html.exam-open {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-sm);
-  border-bottom: 2px solid var(--border);
+  border-bottom: 2px solid var(--mp-line);
   padding-bottom: 0.5rem;
   margin-bottom: var(--space-md);
 }
@@ -351,11 +325,11 @@ html.exam-open {
 
 .exam-topic {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--mp-font-title);
   font-size: 0.65em;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--secondary-text);
+  color: var(--mp-muted);
 }
 
 /*

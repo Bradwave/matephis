@@ -1,169 +1,26 @@
-<!-- Lightbox Structure -->
-<div id="lightbox" class="lightbox">
-    <span class="lightbox-close">&times;</span>
-    <img class="lightbox-content" id="lightbox-img">
-    <div id="lightbox-svg" class="lightbox-content" style="display:none; justify-content:center; align-items:center;"></div>
-    <div id="lightbox-caption"></div>
+<!-- The one lightbox (#132): assets/js/matephis-ui/lightbox.js, styles in matephis-ui.css.
+     The plot engine moves live plots into this same overlay; here the page's images open in it,
+     and window.MatephisLightbox lets the plain-script engines (circuit) use it. -->
+<div class="matephis-lightbox" role="dialog" aria-modal="true" hidden>
+    <button type="button" class="matephis-lightbox-close" aria-label="Chiudi" title="Chiudi (Esc)">{% icon close %}</button>
+    <div class="matephis-lightbox-stage"></div>
+    <div class="matephis-lightbox-caption" hidden></div>
 </div>
 
-<style>
-    /* Lightbox CSS */
-    .lightbox {
-        display: none;
-        position: fixed;
-        z-index: 9999;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden; /* Prevent scrolling behind */
-        background-color: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        align-items: center;
-        justify-content: center;
-        flex-direction: column; /* Stack image and caption vertically */
-        user-select: none;
-        overflow: hidden;
-    }
+<script type="module">
+    import { openLightbox } from '{{ site.baseurl }}/assets/js/matephis-ui/lightbox.js?v={{ site.data.engines.ui.js }}';
 
-    [data-theme="dark"] .lightbox {
-        background-color: rgba(10, 10, 12, 0.88);
-    }
+    window.MatephisLightbox = { open: openLightbox };
 
-    .lightbox-content {
-        margin: auto;
-        margin-bottom: 5px;
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 90%;
-        max-height: 85vh;
-        object-fit: contain;
-        border-radius: 0;
-        box-shadow: none;
-        border: 1px solid var(--border, #e1e1e1);
-        background: var(--bg, #fff); /* Ensure background matches theme */
-    }
-
-    [data-theme="dark"] .lightbox-content {
-        background: var(--bg);
-        border-color: var(--border);
-    }
-    
-    /* Ensure SVG fills container */
-    #lightbox-svg svg {
-        display: block;
-    }
-
-    .lightbox-close {
-        position: absolute;
-        top: 10px;
-        right: 15px;
-        color: #333;
-        font-size: 30px;
-        font-weight: 300;
-        cursor: pointer;
-        transition: color 0.15s ease;
-        z-index: 10000;
-        line-height: 1;
-    }
-
-    [data-theme="dark"] .lightbox-close {
-        color: var(--title, #ebebeb);
-    }
-
-    .lightbox-close:hover {
-        color: var(--accent);
-    }
-
-    #lightbox-caption {
-        margin: auto;
-        display: block;
-        width: 80%;
-        max-width: 700px;
-        text-align: center;
-        color: #888; /* Softer text */
-        padding: 5px 0;
-        height: auto;
-        margin-top: 4px; /* Reduced gap */
-        font-family: var(--font-title);
-        font-size: 0.9rem;
-        letter-spacing: 0.02em;
-    }
-
-    [data-theme="dark"] #lightbox-caption {
-        color: var(--secondary-text, #8e95a0);
-    }
-    
-    /* Make content images clickable effectively */
-    main img {
-        cursor: zoom-in;
-    }
-</style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
-        const lightboxSvg = document.getElementById('lightbox-svg');
-        const captionText = document.getElementById('lightbox-caption');
-        const closeBtn = document.querySelector('.lightbox-close');
-
-        // Select all images in the main content area (adjust selector if needed)
-        // We exclude the logo or icons
-        const images = document.querySelectorAll('img:not(.logo):not(.icon):not(.lightbox-content)');
-
-        images.forEach(img => {
-            img.onclick = () => {
-                lightbox.style.display = "flex";
-                
-                // Reset SVG
-                if (lightboxSvg) lightboxSvg.style.display = 'none';
-                
-                // Show Image
-                lightboxImg.style.display = 'block';
-                lightboxImg.src = img.src;
-                // Use alt text as caption, or filename if alt is empty (simulating 'image name')
-                // User requested to use image name as caption (small and grey)
-                const imageName = img.src.split('/').pop().split('.')[0];
-                captionText.innerHTML = imageName; // Always showing image name as requested
-            };
-        });
-
-        // Close functions
-        const closeLightbox = () => {
-            lightbox.style.display = "none";
-            // Clear contents
-            lightboxImg.src = "";
-            if (lightboxSvg) {
-                lightboxSvg.innerHTML = "";
-                lightboxSvg.style.display = 'none';
-            }
-        };
-
-        closeBtn.onclick = closeLightbox;
-
-        // Close ONLY when clicking on backdrop or close button, never when clicking inside content
-        lightbox.onclick = (e) => {
-            if (e.target === lightbox || e.target === closeBtn) {
-                closeLightbox();
-            }
-        };
-
-        // Prevent click bubbling from inside the SVG or Image containers
-        if (lightboxSvg) {
-            lightboxSvg.onclick = (e) => e.stopPropagation();
-        }
-        if (lightboxImg) {
-            lightboxImg.onclick = (e) => e.stopPropagation();
-        }
-
-        // Close on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === "Escape" && lightbox.style.display === "flex") {
-                closeLightbox();
-            }
+    // The page's images, but not the logo or icons
+    document.querySelectorAll('img:not(.logo):not(.icon)').forEach((img) => {
+        img.addEventListener('click', () => {
+            const big = new Image();
+            big.className = 'matephis-lightbox-figure';
+            big.src = img.currentSrc || img.src;
+            big.alt = img.alt;
+            // The file name, small and grey
+            openLightbox(big, { caption: img.src.split('/').pop().split('.')[0] });
         });
     });
 </script>
