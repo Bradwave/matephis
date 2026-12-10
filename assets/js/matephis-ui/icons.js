@@ -44,6 +44,7 @@ import i_highlighter from './icons/highlighter.svg';
 import i_insert from './icons/insert.svg';
 import i_interact from './icons/interact.svg';
 import i_jump from './icons/jump.svg';
+import i_keypad_line from './icons/keypad-line.svg';
 import i_laser from './icons/laser.svg';
 import i_lasso from './icons/lasso.svg';
 import i_link from './icons/link.svg';
@@ -84,6 +85,8 @@ import i_shuffle_line from './icons/shuffle-line.svg';
 import i_slope from './icons/slope.svg';
 import i_slower from './icons/slower.svg';
 import i_snap from './icons/snap.svg';
+import i_step_down_line from './icons/step-down-line.svg';
+import i_step_up_line from './icons/step-up-line.svg';
 import i_stroke_thick from './icons/stroke-thick.svg';
 import i_stroke_thin from './icons/stroke-thin.svg';
 import i_sun from './icons/sun.svg';
@@ -131,6 +134,7 @@ const ICONS = {
     'insert': i_insert,
     'interact': i_interact,
     'jump': i_jump,
+    'keypad-line': i_keypad_line,
     'laser': i_laser,
     'lasso': i_lasso,
     'link': i_link,
@@ -171,6 +175,8 @@ const ICONS = {
     'slope': i_slope,
     'slower': i_slower,
     'snap': i_snap,
+    'step-down-line': i_step_down_line,
+    'step-up-line': i_step_up_line,
     'stroke-thick': i_stroke_thick,
     'stroke-thin': i_stroke_thin,
     'sun': i_sun,
