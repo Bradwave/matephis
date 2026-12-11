@@ -21,11 +21,11 @@ La teoria di riferimento è nelle pagine su [[le funzioni]] e [[funzioni reali d
 
 In ciascun esercizio sono proposte tre rappresentazioni (curve nel piano cartesiano, diagrammi insiemistici a frecce oppure dynagraph). Per ciascuna:
 
-1. stabilisci se rappresenta una funzione (giustificando la risposta);
-2. se si tratta di una funzione, determina dominio e immagine;
-3. stabilisci se è iniettiva e/o suriettiva;
-4. stabilisci se è invertibile (eventualmente restringendo il codominio all'immagine) e, in caso affermativo, traccia il grafico dell'inversa (o descrivine le frecce);
-5. stabilisci se è pari, dispari o né pari né dispari (quando gli insiemi sono numerici).
+- stabilisci se rappresenta una funzione (giustificando la risposta);
+- se si tratta di una funzione, determina dominio e immagine;
+- stabilisci se è iniettiva e/o suriettiva;
+- stabilisci se è invertibile (eventualmente restringendo il codominio all'immagine) e, in caso affermativo, traccia il grafico dell'inversa (o descrivine le frecce);
+- stabilisci se è pari, dispari o né pari né dispari (quando gli insiemi sono numerici).
 
 1. **[E]** **Tre curve nel piano cartesiano (curve su $\mathbb{R}$ e simmetrie).** Analizza le tre curve in figura.
 	```matephis
