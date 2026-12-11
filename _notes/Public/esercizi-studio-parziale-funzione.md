@@ -15,7 +15,7 @@ Esercitazione mirata allo studio parziale di funzione, divisa in due sezioni:
 
 La teoria di riferimento è nelle pagine su [[le funzioni]] e [[funzioni reali di variabile reale]]. Per il significato dei gradi di difficoltà consulta la [[scala di difficoltà degli esercizi]].
 
-> [!NOTA] *Convenzioni per gli esercizi.* Per i grafici nel piano cartesiano e i dynagraph su $\mathbb{R}$, il codominio sottinteso è $\mathbb{R}$ (salvo diversa indicazione). Una funzione iniettiva ma non suriettiva su $\mathbb{R}$ diventa invertibile restringendo il codominio alla sua immagine $\operatorname{im} f$. Nei grafici cartesiani, i pallini agli estremi delimitano il dominio o indicano un buco (pieno = punto incluso, vuoto = punto escluso); in assenza di estremi la curva prosegue con lo stesso andamento oltre i bordi.
+*Convenzioni per gli esercizi.* Per i grafici nel piano cartesiano e i dynagraph su $\mathbb{R}$, il codominio sottinteso è $\mathbb{R}$ (salvo diversa indicazione). Una funzione iniettiva ma non suriettiva su $\mathbb{R}$ diventa invertibile restringendo il codominio alla sua immagine $\operatorname{im} f$. Nei grafici cartesiani, i pallini agli estremi delimitano il dominio o indicano un buco (pieno = punto incluso, vuoto = punto escluso); in assenza di estremi la curva prosegue con lo stesso andamento oltre i bordi.
 
 ## Sezione 1 — Riconoscere funzioni e leggerne le proprietà
 
@@ -337,7 +337,7 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 6. per le funzioni fratte, prova inoltre a capire che cosa succede al valore di $f(x)$ in prossimità dei punti esclusi dal dominio e agli estremi $+\infty$ e $-\infty$ del dominio (se inclusi nel dominio);
 7. traccia un grafico approssimato di $f$ (a partire dalle curve note — rette, parabole, cubica $x^3$, radici quadrate, valori assoluti, reciproci — insieme a dominio, intersezioni, segno, immagine e comportamento ai margini).
 
-> [!NOTA] *Attenzione quando ricavi $\text{IN}$ in funzione di $\text{OUT}$.* Isolare $\text{IN}$ mostra subito se a uno stesso $\text{OUT}$ corrispondono più $\text{IN}$ (nel qual caso la relazione inversa non è una funzione e $f$ non è iniettiva) e fornisce $\operatorname{im} f$, *ma solo conservando tutte le condizioni di equivalenza*. In particolare, prima di elevare al quadrato un'equazione con una radice quadrata (come $\text{OUT} = \sqrt{2\,\text{IN} - 4}$), bisogna imporre la concordanza del segno ($\text{OUT} \ge 0$): il dominio naturale della formula finale da solo farebbe perdere questa condizione.
+*Attenzione quando ricavi $\text{IN}$ in funzione di $\text{OUT}$.* Isolare $\text{IN}$ mostra subito se a uno stesso $\text{OUT}$ corrispondono più $\text{IN}$ (nel qual caso la relazione inversa non è una funzione e $f$ non è iniettiva) e fornisce $\operatorname{im} f$, *ma solo conservando tutte le condizioni di equivalenza*. In particolare, prima di elevare al quadrato un'equazione con una radice quadrata (come $\text{OUT} = \sqrt{2\,\text{IN} - 4}$), bisogna imporre la concordanza del segno ($\text{OUT} \ge 0$): il dominio naturale della formula finale da solo farebbe perdere questa condizione.
 
 1. **[E]** $f(x) = \sqrt{2x - 4}$
 
