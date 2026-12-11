@@ -15,7 +15,7 @@ Esercitazione mirata allo studio parziale di funzione, divisa in due sezioni:
 
 La teoria di riferimento è nelle pagine su [[le funzioni]] e [[funzioni reali di variabile reale]]. Per il significato dei gradi di difficoltà consulta la [[scala di difficoltà degli esercizi]].
 
-*Convenzioni per gli esercizi.* Per i grafici nel piano cartesiano e i dynagraph su $\mathbb{R}$, il codominio sottinteso è $\mathbb{R}$ (salvo diversa indicazione). Una funzione iniettiva ma non suriettiva su $\mathbb{R}$ diventa invertibile restringendo il codominio alla sua immagine $\operatorname{im} f$. Nei grafici cartesiani, i pallini agli estremi delimitano il dominio o indicano un buco (pieno = punto incluso, vuoto = punto escluso); in assenza di estremi la curva prosegue con lo stesso andamento oltre i bordi.
+Per i grafici nel piano cartesiano e i dynagraph su $\mathbb{R}$, il codominio sottinteso è $\mathbb{R}$ (salvo diversa indicazione). Una funzione iniettiva ma non suriettiva su $\mathbb{R}$ diventa invertibile restringendo il codominio alla sua immagine $\operatorname{im} f$. Nei grafici cartesiani, i pallini agli estremi delimitano il dominio o indicano un buco (pieno = punto incluso, vuoto = punto escluso); in assenza di estremi la curva prosegue con lo stesso andamento oltre i bordi.
 
 ## Sezione 1 — Riconoscere funzioni e leggerne le proprietà
 
@@ -337,7 +337,7 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 6. per le funzioni fratte, prova inoltre a capire che cosa succede al valore di $f(x)$ in prossimità dei punti esclusi dal dominio e agli estremi $+\infty$ e $-\infty$ del dominio (se inclusi nel dominio);
 7. traccia un grafico approssimato di $f$ (a partire dalle curve note — rette, parabole, cubica $x^3$, radici quadrate, valori assoluti, reciproci — insieme a dominio, intersezioni, segno, immagine e comportamento ai margini).
 
-*Attenzione quando ricavi $\text{IN}$ in funzione di $\text{OUT}$.* Isolare $\text{IN}$ mostra subito se a uno stesso $\text{OUT}$ corrispondono più $\text{IN}$ (nel qual caso la relazione inversa non è una funzione e $f$ non è iniettiva) e fornisce $\operatorname{im} f$, *ma solo conservando tutte le condizioni di equivalenza*. In particolare, prima di elevare al quadrato un'equazione con una radice quadrata (come $\text{OUT} = \sqrt{2\,\text{IN} - 4}$), bisogna imporre la concordanza del segno ($\text{OUT} \ge 0$): il dominio naturale della formula finale da solo farebbe perdere questa condizione.
+Attenzione quando ricavi $\text{IN}$ in funzione di $\text{OUT}$: isolare $\text{IN}$ mostra subito se a uno stesso $\text{OUT}$ corrispondono più $\text{IN}$ (nel qual caso la relazione inversa non è una funzione e $f$ non è iniettiva) e fornisce $\operatorname{im} f$, ma *solo* conservando tutte le condizioni di equivalenza. In particolare, prima di elevare al quadrato un'equazione con una radice quadrata (come $\text{OUT} = \sqrt{2\,\text{IN} - 4}$), bisogna imporre la concordanza del segno ($\text{OUT} \ge 0$): il dominio naturale della formula finale da solo farebbe perdere questa condizione.
 
 1. **[E]** $f(x) = \sqrt{2x - 4}$
 
@@ -446,7 +446,7 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 	>    - Per ogni $\text{OUT} > -4$ si ottengono due valori distinti di $\text{IN}$:
 	>      $$\text{IN} = \pm\sqrt{\text{OUT} + 4}$$
 	>      (ad esempio a $\text{OUT} = 0$ corrispondono sia $\text{IN} = -2$ sia $\text{IN} = 2$). La relazione inversa associa quindi due uscite allo stesso ingresso: $f$ non è iniettiva e non è invertibile su $\mathbb{R}$.
-	>    - *(Osservazione)*: restringendo il dominio a $[0, +\infty)$ e il codominio a $[-4, +\infty)$ resta solo $\text{IN} = +\sqrt{\text{OUT} + 4}$, cioè $f^{-1}(x) = \sqrt{x + 4}$.
+	>    - Osservazione: restringendo il dominio a $[0, +\infty)$ e il codominio a $[-4, +\infty)$ resta solo $\text{IN} = +\sqrt{\text{OUT} + 4}$, cioè $f^{-1}(x) = \sqrt{x + 4}$.
 	> 6. *Grafico approssimato.* Parabola con concavità verso l'alto, vertice $V(0, -4)$ e zeri in $(-2, 0)$ e $(2, 0)$.
 	> ```matephis
 	> {
@@ -542,9 +542,9 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 	>    Per ogni $\text{OUT} \neq 0$ esiste un unico $\text{IN} \neq 0$: dunque $f$ è iniettiva, $\operatorname{im} f = \mathbb{R} \setminus \lbrace 0 \rbrace$ (non suriettiva in $\mathbb{R}$), e restringendo il codominio a $\mathbb{R} \setminus \lbrace 0 \rbrace$ l'inversa è
 	>    $$f^{-1} \colon \mathbb{R} \setminus \lbrace 0 \rbrace \to \mathbb{R} \setminus \lbrace 0 \rbrace, \qquad f^{-1}(x) = \frac{1}{2x} \, ,$$
 	>    che coincide con $f$ stessa.
-	> 6. *Comportamento vicino ai punti esclusi e a $\pm\infty$.*
-	>    - *Vicino a $x = 0$*: se $x$ è positivo e piccolissimo ($x \to 0^+$), il denominatore $2x$ è positivo e vicinissimo a $0$, quindi $f(x)$ diventa grandissimo e positivo ($+\infty$). Se $x$ è negativo e vicinissimo a $0$ ($x \to 0^-$), $f(x)$ diventa grandissimo e negativo ($-\infty$). La retta $x = 0$ è un asintoto verticale.
-	>    - *Verso $+\infty$ e $-\infty$*: se $x$ è grandissimo e positivo, $2x$ è grandissimo e positivo, quindi $\frac{1}{2x}$ si avvicina a $0$ restando positivo ($0^+$); se $x$ è grandissimo e negativo, $\frac{1}{2x}$ si avvicina a $0$ restando negativo ($0^-$). La retta $y = 0$ è un asintoto orizzontale.
+	> 6. *Margini del dominio.*
+	>    - Vicino a $x = 0$: se $x$ è positivo e piccolissimo ($x \to 0^+$), il denominatore $2x$ è positivo e vicinissimo a $0$, quindi $f(x)$ diventa grandissimo e positivo ($+\infty$). Se $x$ è negativo e vicinissimo a $0$ ($x \to 0^-$), $f(x)$ diventa grandissimo e negativo ($-\infty$). La retta $x = 0$ è un asintoto verticale.
+	>    - Verso $+\infty$ e $-\infty$: se $x$ è grandissimo e positivo, $2x$ è grandissimo e positivo, quindi $\frac{1}{2x}$ si avvicina a $0$ restando positivo ($0^+$); se $x$ è grandissimo e negativo, $\frac{1}{2x}$ si avvicina a $0$ restando negativo ($0^-$). La retta $y = 0$ è un asintoto orizzontale.
 	> 7. *Grafico approssimato.* Si parte dalla retta $h(x) = 2x$: in $x = \pm\frac{1}{2}$ la retta vale $\pm 1$, quindi anche $f(\pm\frac{1}{2}) = \pm 1$; vicino a $0$ i due rami divergono a $\pm\infty$ e lontano dall'origine si schiacciano sull'asse $x$, rispettando la simmetria dispari.
 	> ```matephis
 	> {
@@ -646,9 +646,9 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 	>      Controlliamo che non cada mai nel punto escluso $\text{IN} = 1$: $\dfrac{\text{OUT} + 1}{\text{OUT} - 2} = 1 \iff \text{OUT} + 1 = \text{OUT} - 2 \iff 1 = -2$, impossibile.
 	>    Dunque $f$ è iniettiva, $\operatorname{im} f = \mathbb{R} \setminus \lbrace 2 \rbrace$ (non suriettiva in $\mathbb{R}$), e restringendo il codominio a $\mathbb{R} \setminus \lbrace 2 \rbrace$ l'inversa è
 	>    $$f^{-1} \colon \mathbb{R} \setminus \lbrace 2 \rbrace \to \mathbb{R} \setminus \lbrace 1 \rbrace, \qquad f^{-1}(x) = \frac{x + 1}{x - 2} \, .$$
-	> 6. *Comportamento vicino ai punti esclusi e a $\pm\infty$.*
-	>    - *Vicino a $x = 1$*: il numeratore vale circa $2(1) + 1 = 3 > 0$. Per $x$ leggermente maggiore di $1$ ($x \to 1^+$), il denominatore $x - 1$ è positivo e piccolissimo, quindi $f(x)$ diventa grandissimo e positivo ($+\infty$). Per $x$ leggermente minore di $1$ ($x \to 1^-$), $x - 1$ è negativo e piccolissimo, quindi $f(x)$ diventa grandissimo e negativo ($-\infty$). Asintoto verticale: $x = 1$.
-	>    - *Verso $+\infty$ e $-\infty$*: per $\lvert x \rvert$ grandissimo prevalgono i termini $2x$ e $x$ (oppure osserviamo che $\frac{2x + 1}{x - 1} = 2 + \frac{3}{x - 1}$): la frazione $\frac{3}{x - 1}$ diventa piccolissima, quindi $f(x)$ si avvicina sempre di più a $2$ (dall'alto per $x \to +\infty$, dal basso per $x \to -\infty$). Asintoto orizzontale: $y = 2$, in pieno accordo con $\operatorname{im} f = \mathbb{R} \setminus \lbrace 2 \rbrace$.
+	> 6. *Margini del dominio.*
+	>    - Vicino a $x = 1$: il numeratore vale circa $2(1) + 1 = 3 > 0$. Per $x$ leggermente maggiore di $1$ ($x \to 1^+$), il denominatore $x - 1$ è positivo e piccolissimo, quindi $f(x)$ diventa grandissimo e positivo ($+\infty$). Per $x$ leggermente minore di $1$ ($x \to 1^-$), $x - 1$ è negativo e piccolissimo, quindi $f(x)$ diventa grandissimo e negativo ($-\infty$). Asintoto verticale: $x = 1$.
+	>    - Verso $+\infty$ e $-\infty$: per $\lvert x \rvert$ grandissimo prevalgono i termini $2x$ e $x$ (oppure osserviamo che $\frac{2x + 1}{x - 1} = 2 + \frac{3}{x - 1}$): la frazione $\frac{3}{x - 1}$ diventa piccolissima, quindi $f(x)$ si avvicina sempre di più a $2$ (dall'alto per $x \to +\infty$, dal basso per $x \to -\infty$). Asintoto orizzontale: $y = 2$, in pieno accordo con $\operatorname{im} f = \mathbb{R} \setminus \lbrace 2 \rbrace$.
 	> 7. *Grafico approssimato.* Tracciamo tratteggiati gli asintoti $x = 1$ e $y = 2$, segniamo le intersezioni $\left(-\frac{1}{2}, 0\right)$ e $(0, -1)$ e alcuni punti di appoggio — come $(-2, 1)$, $(2, 5)$ e $(4, 3)$ — raccordando i due rami dell'iperbole.
 	> ```matephis
 	> {
@@ -680,9 +680,9 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 	>    $$\begin{cases} \text{OUT} > 0 \\ \sqrt{\text{IN} - 1} = \dfrac{1}{\text{OUT}} \end{cases} \iff \begin{cases} \text{OUT} > 0 \\ \text{IN} - 1 = \dfrac{1}{\text{OUT}^2} \end{cases} \iff \begin{cases} \text{OUT} > 0 \\ \text{IN} = 1 + \dfrac{1}{\text{OUT}^2} \end{cases}$$
 	>    Per ogni $\text{OUT} > 0$ si ottiene un unico $\text{IN} = 1 + \frac{1}{\text{OUT}^2} > 1$ (sempre nel dominio di $f$). Dunque $f$ è iniettiva, $\operatorname{im} f = (0, +\infty)$ (non suriettiva in $\mathbb{R}$), e restringendo il codominio a $(0, +\infty)$ l'inversa è
 	>    $$f^{-1} \colon (0, +\infty) \to (1, +\infty), \qquad f^{-1}(x) = 1 + \frac{1}{x^2} \, .$$
-	> 6. *Comportamento vicino ai punti esclusi e agli estremi del dominio.*
-	>    - *Vicino a $x = 1$ (solo da destra, perché per $x \le 1$ la funzione non esiste)*: se $x$ è leggermente maggiore di $1$ ($x \to 1^+$), $x - 1$ e $\sqrt{x - 1}$ sono positivi e piccolissimi, quindi il reciproco $\frac{1}{\sqrt{x - 1}}$ diventa grandissimo e positivo ($+\infty$). La retta $x = 1$ è un asintoto verticale destro.
-	>    - *Verso $+\infty$*: se $x$ è grandissimo, $\sqrt{x - 1}$ cresce senza limite, quindi $f(x)$ si avvicina a $0$ restando positiva ($0^+$). La retta $y = 0$ è un asintoto orizzontale. *(Verso $-\infty$ non si studia nulla perché la funzione non è definita per $x \le 1$.)*
+	> 6. *Margini del dominio.*
+	>    - Vicino a $x = 1$ (solo da destra, perché per $x \le 1$ la funzione non esiste): se $x$ è leggermente maggiore di $1$ ($x \to 1^+$), $x - 1$ e $\sqrt{x - 1}$ sono positivi e piccolissimi, quindi il reciproco $\frac{1}{\sqrt{x - 1}}$ diventa grandissimo e positivo ($+\infty$). La retta $x = 1$ è un asintoto verticale destro.
+	>    - Verso $+\infty$: se $x$ è grandissimo, $\sqrt{x - 1}$ cresce senza limite, quindi $f(x)$ si avvicina a $0$ restando positiva ($0^+$). La retta $y = 0$ è un asintoto orizzontale. (Verso $-\infty$ non si studia nulla perché la funzione non è definita per $x \le 1$.)
 	> 7. *Grafico approssimato.* Si costruisce $\sqrt{x - 1}$ a partire dalla retta $x - 1$ (passa per $(2, 1)$ e $(5, 2)$) e se ne fa il reciproco: il punto $(2, 1)$ resta fermo, tra $1$ e $2$ i valori di $\sqrt{x - 1}$ sono tra $0$ e $1$ quindi il reciproco «esplode» verso $+\infty$ (es. $f(\frac{5}{4}) = 2$), mentre per $x > 2$ scende lentamente verso $0$ (es. $f(5) = \frac{1}{2}$).
 	> ```matephis
 	> {
@@ -722,10 +722,10 @@ Per ciascuna delle seguenti funzioni reali di variabile reale $f \colon D \to \m
 	>    - Per ogni $\text{OUT}$ nell'immagine diverso da $-\frac{1}{4}$ si ottengono due valori distinti di $\text{IN}$:
 	>      $$\text{IN} = \pm\sqrt{4 + \frac{1}{\text{OUT}}}$$
 	>      (ad esempio a $\text{OUT} = -\frac{1}{3}$ corrispondono $\text{IN} = -1$ e $\text{IN} = 1$). Dunque $f$ non è iniettiva e non è invertibile sul suo dominio.
-	> 6. *Comportamento vicino ai punti esclusi e a $\pm\infty$.*
-	>    - *Vicino a $x = 2$*: per $x$ leggermente maggiore di $2$ ($x \to 2^+$), $x^2 - 4$ è positivo e piccolissimo, quindi $f(x) \to +\infty$; per $x$ leggermente minore di $2$ ($x \to 2^-$), $x^2 - 4$ è negativo e piccolissimo, quindi $f(x) \to -\infty$. Asintoto verticale: $x = 2$.
-	>    - *Vicino a $x = -2$*: per simmetria pari (o studiando il segno di $x^2 - 4$), per $x \to -2^-$ si ha $f(x) \to +\infty$, mentre per $x \to -2^+$ si ha $f(x) \to -\infty$. Asintoto verticale: $x = -2$.
-	>    - *Verso $+\infty$ e $-\infty$*: $x^2 - 4$ diventa grandissimo e positivo, quindi $f(x)$ si schiaccia verso $0$ restando positivo ($0^+$). Asintoto orizzontale: $y = 0$.
+	> 6. *Margini del dominio.*
+	>    - Vicino a $x = 2$: per $x$ leggermente maggiore di $2$ ($x \to 2^+$), $x^2 - 4$ è positivo e piccolissimo, quindi $f(x) \to +\infty$; per $x$ leggermente minore di $2$ ($x \to 2^-$), $x^2 - 4$ è negativo e piccolissimo, quindi $f(x) \to -\infty$. Asintoto verticale: $x = 2$.
+	>    - Vicino a $x = -2$: per simmetria pari (o studiando il segno di $x^2 - 4$), per $x \to -2^-$ si ha $f(x) \to +\infty$, mentre per $x \to -2^+$ si ha $f(x) \to -\infty$. Asintoto verticale: $x = -2$.
+	>    - Verso $+\infty$ e $-\infty$: $x^2 - 4$ diventa grandissimo e positivo, quindi $f(x)$ si schiaccia verso $0$ restando positivo ($0^+$). Asintoto orizzontale: $y = 0$.
 	> 7. *Grafico approssimato.* Si parte dalla parabola $h(x) = x^2 - 4$ e se ne prende il reciproco: negli zeri della parabola ($\pm 2$) ci sono due asintoti verticali; nel vertice $(0, -4)$ il reciproco vale $-\frac{1}{4}$ (punto più alto dell'arco centrale negativo, che scende a $-\infty$ avvicinandosi a $\pm 2$); per $\lvert x \rvert > 2$ i due rami positivi scendono da $+\infty$ (passando per $(\pm\sqrt{5}, 1)$) e si schiacciano sull'asse $x$ verso $0^+$.
 	> ```matephis
 	> {
