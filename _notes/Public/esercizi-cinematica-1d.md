@@ -102,8 +102,8 @@ Dove non diversamente indicato, assumi $g = 9{,}81 \text{ m/s}^2$, trascura la r
 	    { "type": "ground", "from": [-5, 0.3], "to": [10, 0.3], "views": ["suolo"] },
 	    { "type": "path", "points": [[-5, 0.3], [10, 0.3]], "color": "black4", "views": ["mongolfiera"] },
 	    { "id": "M", "type": "block", "at": [2.0, "4.2 + 3*t"], "size": [1.1, 0.9], "color": "blue", "label": "M" },
-	    { "id": "S", "type": "ball", "at": [3.0, "4.2 + 3*t - g*t^2/2"], "radius": 0.25, "color": "red1", "label": "S" },
-	    { "type": "velocity", "on": "S", "label": "\\vec v_S", "color": "red1" },
+	    { "id": "S", "type": "ball", "at": [3.0, "4.2 + 3*t - g*t^2/2"], "radius": 0.34, "color": "red1", "label": "S" },
+	    { "type": "velocity", "on": "S", "label": "\\vec v_S", "labelOffset": [16, 0], "color": "red1" },
 	    { "type": "path", "points": [[0.2, 4.2], [4.8, 4.2]], "dash": "4 4", "color": "gray", "views": ["suolo"] }
 	  ],
 	  "readouts": [
@@ -119,6 +119,7 @@ Dove non diversamente indicato, assumi $g = 9{,}81 \text{ m/s}^2$, trascura la r
 	      "axisLabels": ["t (s)", "v (m/s)"],
 	      "colors": ["blue", "red1"],
 	      "aspectRatio": "3.2",
+	      "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" },
 	      "position": "below"
 	    }
 	  ]
@@ -610,7 +611,8 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	>       "label": "Posizione",
 	>       "axisLabels": ["t (s)", "s (m)"],
 	>       "colors": ["red1", "blue"],
-	>       "aspectRatio": "3.2"
+	>       "aspectRatio": "3.2",
+	>       "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }
 	>     }
 	>   ]
 	> }
@@ -807,7 +809,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	>     { "label": "v", "value": "v", "unit": "m/s", "digits": 1 }
 	>   ],
 	>   "graphs": [
-	>     { "y": "v", "label": "Velocità", "axisLabels": ["t (s)", "v (m/s)"], "aspectRatio": "3.2", "fill": { "upTo": "now", "hatch": true } }
+	>     { "y": "v", "label": "Velocità", "axisLabels": ["t (s)", "v (m/s)"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "fill": { "upTo": "now", "hatch": true } }
 	>   ]
 	> }
 	> ```
@@ -832,13 +834,13 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	```physics
 	{
 	  "xlim": [-2, 165],
-	  "ylim": [0, 22],
+	  "ylim": [0, 26],
 	  "aspectRatio": "5:1",
 	  "time": { "max": 7.5 },
 	  "objects": [
 	    { "id": "g", "type": "ground", "from": [0, 3], "to": [165, 3] },
-	    { "id": "L", "type": "block", "on": "g", "pos": "t < 3 ? 3*t^2 : 27 + 18*(t - 3)", "posUnit": "m", "size": [5, 3], "color": "orange", "label": "L" },
-	    { "id": "Z", "type": "block", "on": "g", "pos": "40 + (t < 5 ? 2*t^2 : 50 + 20*(t - 5))", "posUnit": "m", "size": [5, 3], "color": "blue", "label": "Z" },
+	    { "id": "L", "type": "block", "on": "g", "pos": "t < 3 ? 3*t^2 : 27 + 18*(t - 3)", "posUnit": "m", "size": [10, 7], "color": "orange", "label": "L" },
+	    { "id": "Z", "type": "block", "on": "g", "pos": "40 + (t < 5 ? 2*t^2 : 50 + 20*(t - 5))", "posUnit": "m", "size": [10, 7], "color": "blue", "label": "Z" },
 	    { "type": "velocity", "on": "L", "label": "\\vec v_L", "color": "orange" },
 	    { "type": "velocity", "on": "Z", "label": "\\vec v_Z", "color": "blue" }
 	  ],
@@ -854,6 +856,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	      "axisLabels": ["t (s)", "v (m/s)"],
 	      "colors": ["orange", "blue"],
 	      "aspectRatio": "3.2",
+	      "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" },
 	      "position": "tabs"
 	    },
 	    {
@@ -863,6 +866,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	      "axisLabels": ["t (s)", "s (m)"],
 	      "colors": ["orange", "blue"],
 	      "aspectRatio": "3.2",
+	      "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" },
 	      "position": "tabs"
 	    }
 	  ]
@@ -878,7 +882,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	```physics
 	{
 	  "xlim": [-5, 108],
-	  "ylim": [0, 18],
+	  "ylim": [0, 20],
 	  "aspectRatio": "5:1",
 	  "state": { "xA": 0, "vA": 30, "xB": 100, "vB": -20 },
 	  "ode": {
@@ -890,8 +894,8 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	  "time": { "max": 4.6 },
 	  "objects": [
 	    { "id": "g", "type": "ground", "from": [-5, 2.5], "to": [108, 2.5] },
-	    { "id": "A", "type": "car", "on": "g", "pos": "xA + 5", "posUnit": "m", "size": [4.5, 1.8], "color": "red1", "label": "A" },
-	    { "id": "B", "type": "car", "on": "g", "pos": "xB + 5", "posUnit": "m", "size": [4.5, 1.8], "color": "blue", "label": "B" },
+	    { "id": "A", "type": "car", "on": "g", "pos": "xA + 5", "posUnit": "m", "size": [8.5, 4.2], "color": "red1", "label": "A" },
+	    { "id": "B", "type": "car", "on": "g", "pos": "xB + 5", "posUnit": "m", "size": [8.5, 4.2], "color": "blue", "label": "B" },
 	    { "type": "velocity", "on": "A", "label": "\\vec v_A", "color": "red1" },
 	    { "type": "velocity", "on": "B", "label": "\\vec v_B", "color": "blue" }
 	  ],
@@ -902,8 +906,8 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	    { "label": "distanza", "value": "xB - xA", "unit": "m", "digits": 1 }
 	  ],
 	  "graphs": [
-	    { "y": ["xA", "xB"], "legend": ["auto A", "auto B"], "label": "Posizione", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "position": "tabs" },
-	    { "y": ["vA", "vB"], "legend": ["auto A", "auto B"], "label": "Velocità", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "position": "tabs" }
+	    { "y": ["xA", "xB"], "legend": ["auto A", "auto B"], "label": "Posizione", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" },
+	    { "y": ["vA", "vB"], "legend": ["auto A", "auto B"], "label": "Velocità", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" }
 	  ]
 	}
 	```
@@ -1109,11 +1113,12 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	>   "objects": [
 	>     { "type": "ground", "y": 0 },
 	>     { "type": "wall", "at": [1.8, 0], "height": 10.2, "side": "left" },
-	>     { "type": "block", "at": [1.8, 2.2], "size": [0.22, 1.6], "color": "blue", "fill": "blue", "opacity": 0.45, "label": "finestra" },
+	>     { "type": "block", "at": [1.8, 2.2], "size": [0.28, 1.6], "color": "blue", "fill": "blue", "opacity": 0.45 },
+	>     { "type": "label", "at": [1.8, 2.2], "anchor": "right", "labelOffset": [-12, 0], "text": "finestra", "color": "blue" },
 	>     { "type": "path", "points": [[1.8, 3.0], [4.5, 3.0]], "dash": "4 4", "color": "blue" },
 	>     { "type": "path", "points": [[1.8, 1.4], [4.5, 1.4]], "dash": "4 4", "color": "blue" },
-	>     { "id": "P", "type": "ball", "at": [2.7, "3.0 + H - g*t^2/2"], "radius": 0.24, "color": "red1" },
-	>     { "type": "velocity", "on": "P", "label": "\\vec v" },
+	>     { "id": "P", "type": "ball", "at": [2.7, "3.0 + H - g*t^2/2"], "radius": 0.34, "color": "red1" },
+	>     { "type": "velocity", "on": "P", "label": "\\vec v", "labelOffset": [16, 0] },
 	>     { "type": "dimension", "from": [4.3, 3.0], "to": [4.3, "3.0 + H"], "offset": 0.2, "label": "H" }
 	>   ],
 	>   "readouts": [
@@ -1249,13 +1254,13 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	  "frames": { "strada": null, "scooter": { "of": "S", "label": "scooter" } },
 	  "controls": [{ "type": "frame-toggle" }],
 	  "xlim": [-10, 165],
-	  "ylim": [0, 22],
+	  "ylim": [0, 25],
 	  "aspectRatio": "5:1",
 	  "time": { "max": 13 },
 	  "objects": [
 	    { "id": "g", "type": "ground", "from": [-80, 3], "to": [340, 3] },
-	    { "id": "A", "type": "car", "on": "g", "pos": "t^2 + 80", "posUnit": "m", "size": [6.5, 2.4], "color": "red1", "label": "A" },
-	    { "id": "S", "type": "cart", "on": "g", "pos": "24 + 10*t + 80", "posUnit": "m", "size": [4.5, 2.0], "color": "blue", "label": "S" },
+	    { "id": "A", "type": "car", "on": "g", "pos": "t^2 + 80", "posUnit": "m", "size": [11, 5.2], "color": "red1", "label": "A" },
+	    { "id": "S", "type": "cart", "on": "g", "pos": "24 + 10*t + 80", "posUnit": "m", "size": [9.5, 4.6], "color": "blue", "label": "S" },
 	    { "type": "velocity", "on": "A", "label": "\\vec v_A", "color": "red1" },
 	    { "type": "velocity", "on": "S", "label": "\\vec v_S", "color": "blue" }
 	  ],
@@ -1265,8 +1270,8 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	    { "label": "v_A − v_S", "value": "2*t - 10", "unit": "m/s", "digits": 1 }
 	  ],
 	  "graphs": [
-	    { "y": ["t^2", "24 + 10*t"], "legend": ["auto A", "scooter S"], "label": "Posizione (strada)", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "position": "tabs" },
-	    { "y": "t^2 - (24 + 10*t)", "label": "Posizione di A rispetto a S", "axisLabels": ["t (s)", "x' (m)"], "colors": ["red1"], "aspectRatio": "3.2", "position": "tabs" }
+	    { "y": ["t^2", "24 + 10*t"], "legend": ["auto A", "scooter S"], "label": "Posizione (strada)", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" },
+	    { "y": "t^2 - (24 + 10*t)", "label": "Posizione di A rispetto a S", "axisLabels": ["t (s)", "x' (m)"], "colors": ["red1"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" }
 	  ]
 	}
 	```
@@ -1346,7 +1351,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	{
 	  "xlim": [0, 7.6],
 	  "ylim": [0, 4.4],
-	  "aspectRatio": "5:2",
+	  "aspectRatio": "2:1",
 	  "params": {
 	    "v0": { "val": 6.0, "min": 3, "max": 7, "step": 0.5, "unit": "m/s", "label": "v₀" },
 	    "mu": { "val": 0.25, "min": 0, "max": 0.7, "step": 0.05, "label": "μ" }
@@ -1375,8 +1380,8 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	    { "label": "v", "value": "v", "unit": "m/s", "digits": 2 }
 	  ],
 	  "graphs": [
-	    { "y": "v", "label": "Velocità lungo il piano", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1"], "aspectRatio": "3.2", "fill": { "upTo": "now", "signed": true, "hatch": true }, "position": "tabs" },
-	    { "y": "s - 1.0", "label": "Spostamento", "axisLabels": ["t (s)", "Δs (m)"], "colors": ["blue"], "aspectRatio": "3.2", "position": "tabs" }
+	    { "y": "v", "label": "Velocità lungo il piano", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "460px", "align": "center" }, "fill": { "upTo": "now", "signed": true, "hatch": true }, "position": "tabs" },
+	    { "y": "s - 1.0", "label": "Spostamento", "axisLabels": ["t (s)", "Δs (m)"], "colors": ["blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "460px", "align": "center" }, "position": "tabs" }
 	  ]
 	}
 	```
@@ -1396,12 +1401,12 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	```physics
 	{
 	  "xlim": [0, 5],
-	  "ylim": [0, 13.5],
+	  "ylim": [0, 14.0],
 	  "aspectRatio": "3:2",
 	  "params": {
 	    "e": { "val": 1.0, "min": 0.4, "max": 1.0, "step": 0.05, "label": "restituzione e" }
 	  },
-	  "state": { "yA": 12.25, "vA": 0, "yB": 12.25, "vB": 0, "rel": 0 },
+	  "state": { "yA": 12.55, "vA": 0, "yB": 12.55, "vB": 0, "rel": 0 },
 	  "ode": {
 	    "yA": "vA",
 	    "vA": "-g",
@@ -1410,25 +1415,25 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	    "rel": "0"
 	  },
 	  "events": [
-	    { "when": "yA <= 0.25 && vA < 0", "set": { "vA": "-e*vA", "rel": 1 } }
+	    { "when": "yA <= 0.55 && vA < 0", "set": { "vA": "-e*vA", "rel": 1 } }
 	  ],
-	  "time": { "max": 3.15, "stopWhen": "yB <= 0.25" },
+	  "time": { "max": 3.15, "stopWhen": "yB <= 0.55" },
 	  "objects": [
 	    { "type": "ground", "y": 0 },
-	    { "id": "A", "type": "ball", "at": [2.0, "yA"], "radius": 0.25, "color": "red1", "label": "A" },
-	    { "id": "B", "type": "ball", "at": [3.0, "yB"], "radius": 0.25, "color": "blue", "label": "B" },
-	    { "type": "velocity", "on": "A", "label": "\\vec v_A", "color": "red1" },
-	    { "type": "velocity", "on": "B", "label": "\\vec v_B", "color": "blue" },
-	    { "type": "path", "points": [[0.4, 12.25], [4.6, 12.25]], "dash": "4 4", "color": "gray" }
+	    { "id": "A", "type": "ball", "at": [1.6, "yA"], "radius": 0.55, "color": "red1", "label": "A" },
+	    { "id": "B", "type": "ball", "at": [3.4, "yB"], "radius": 0.55, "color": "blue", "label": "B" },
+	    { "type": "velocity", "on": "A", "label": "\\vec v_A", "labelOffset": [-18, 0], "color": "red1" },
+	    { "type": "velocity", "on": "B", "label": "\\vec v_B", "labelOffset": [18, 0], "color": "blue" },
+	    { "type": "path", "points": [[0.4, 12.55], [4.6, 12.55]], "dash": "4 4", "color": "gray" }
 	  ],
 	  "readouts": [
 	    "t",
-	    { "label": "h_A", "value": "yA - 0.25", "unit": "m", "digits": 2 },
-	    { "label": "h_B", "value": "yB - 0.25", "unit": "m", "digits": 2 },
+	    { "label": "h_A", "value": "yA - 0.55", "unit": "m", "digits": 2 },
+	    { "label": "h_B", "value": "yB - 0.55", "unit": "m", "digits": 2 },
 	    { "label": "v_A", "value": "vA", "unit": "m/s", "digits": 1 }
 	  ],
 	  "graphs": [
-	    { "y": ["yA - 0.25", "yB - 0.25"], "legend": ["pallina A", "pallina B"], "label": "Quota", "axisLabels": ["t (s)", "h (m)"], "colors": ["red1", "blue"], "aspectRatio": "3:2", "position": "right" }
+	    { "y": ["yA - 0.55", "yB - 0.55"], "legend": ["pallina A", "pallina B"], "label": "Quota", "axisLabels": ["t (s)", "h (m)"], "colors": ["red1", "blue"], "aspectRatio": "3:2", "position": "right" }
 	  ]
 	}
 	```
@@ -1582,18 +1587,18 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	```physics
 	{
 	  "xlim": [0, 5],
-	  "ylim": [0, 11.2],
+	  "ylim": [0, 11.6],
 	  "aspectRatio": "3:2",
 	  "params": {
 	    "v0": { "val": 12, "min": 4, "max": 16, "step": 0.5, "unit": "m/s", "label": "v₀" }
 	  },
-	  "time": { "max": 1.45, "stopWhen": "10.2 - g*t^2/2 <= 0.2" },
+	  "time": { "max": 1.45, "stopWhen": "10.48 - g*t^2/2 <= 0.48" },
 	  "objects": [
 	    { "type": "ground", "y": 0 },
-	    { "id": "A", "type": "ball", "at": [2.0, "10.2 - g*t^2/2"], "radius": 0.2, "color": "blue", "label": "1" },
-	    { "id": "B", "type": "ball", "at": [3.0, "max(0.2, 0.2 + v0*t - g*t^2/2)"], "radius": 0.2, "color": "red1", "label": "2" },
-	    { "type": "velocity", "on": "A", "label": "\\vec v_1", "color": "blue" },
-	    { "type": "velocity", "on": "B", "label": "\\vec v_2", "color": "red1" }
+	    { "id": "A", "type": "ball", "at": [1.7, "10.48 - g*t^2/2"], "radius": 0.48, "color": "blue", "label": "1" },
+	    { "id": "B", "type": "ball", "at": [3.3, "max(0.48, 0.48 + v0*t - g*t^2/2)"], "radius": 0.48, "color": "red1", "label": "2" },
+	    { "type": "velocity", "on": "A", "label": "\\vec v_1", "labelOffset": [-18, 0], "color": "blue" },
+	    { "type": "velocity", "on": "B", "label": "\\vec v_2", "labelOffset": [18, 0], "color": "red1" }
 	  ],
 	  "readouts": [
 	    "t",
@@ -1621,7 +1626,7 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	```physics
 	{
 	  "xlim": [0, 5.2],
-	  "ylim": [0, 3.8],
+	  "ylim": [0, 3.9],
 	  "aspectRatio": "3:2",
 	  "params": {
 	    "h": { "val": 1.8, "min": 1.0, "max": 3.5, "step": 0.1, "unit": "m", "label": "altezza h" }
@@ -1629,9 +1634,9 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	  "time": { "max": 2.0 },
 	  "objects": [
 	    { "type": "ground", "y": 0.1 },
-	    { "id": "P1", "type": "ball", "at": [1.8, "0.2 + max(0, sqrt(2*g*h)*t - g*t^2/2)"], "radius": 0.12, "color": "red1", "label": "1" },
-	    { "id": "P2", "type": "ball", "at": [2.6, "0.2 + (t > 0.4 ? max(0, sqrt(2*g*h)*(t - 0.4) - g*(t - 0.4)^2/2) : 0)"], "radius": 0.12, "color": "blue", "label": "2" },
-	    { "id": "P3", "type": "ball", "at": [3.4, "0.2 + (t > 0.8 ? max(0, sqrt(2*g*h)*(t - 0.8) - g*(t - 0.8)^2/2) : 0)"], "radius": 0.12, "color": "green", "label": "3" }
+	    { "id": "P1", "type": "ball", "at": [1.6, "0.26 + max(0, sqrt(2*g*h)*t - g*t^2/2)"], "radius": 0.16, "color": "red1", "label": "1" },
+	    { "id": "P2", "type": "ball", "at": [2.6, "0.26 + (t > 0.4 ? max(0, sqrt(2*g*h)*(t - 0.4) - g*(t - 0.4)^2/2) : 0)"], "radius": 0.16, "color": "blue", "label": "2" },
+	    { "id": "P3", "type": "ball", "at": [3.6, "0.26 + (t > 0.8 ? max(0, sqrt(2*g*h)*(t - 0.8) - g*(t - 0.8)^2/2) : 0)"], "radius": 0.16, "color": "green", "label": "3" }
 	  ],
 	  "readouts": [
 	    "t",
@@ -1671,32 +1676,33 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	{
 	  "frames": { "suolo": null, "piattaforma": { "of": "P", "label": "piattaforma" } },
 	  "views": [
-	    { "id": "suolo", "frame": "suolo", "title": "Visto dal suolo", "xlim": [0, 4.5], "ylim": [0, 14], "aspectRatio": "4:3" },
-	    { "id": "piattaforma", "frame": "piattaforma", "title": "Visto dalla piattaforma", "xlim": [0, 4.5], "ylim": [-0.6, 6.2], "aspectRatio": "4:3" }
+	    { "id": "suolo", "frame": "suolo", "title": "Visto dal suolo", "xlim": [0, 4.5], "ylim": [-0.8, 14.5], "aspectRatio": "4:3" },
+	    { "id": "piattaforma", "frame": "piattaforma", "title": "Visto dalla piattaforma", "xlim": [0, 4.5], "ylim": [-1.0, 6.6], "aspectRatio": "4:3" }
 	  ],
 	  "params": {
 	    "u": { "val": 2.0, "min": 0, "max": 4.0, "step": 0.5, "unit": "m/s", "label": "u piattaforma" }
 	  },
-	  "state": { "yb": 5.3, "vb": 0 },
+	  "state": { "yb": 5.65, "vb": 0 },
 	  "ode": { "yb": "vb", "vb": "-g" },
 	  "events": [
-	    { "when": "yb <= u*t + 0.3 && vb < u", "set": { "vb": "2*u - vb" } }
+	    { "when": "yb <= u*t + 0.65 && vb < u", "set": { "vb": "2*u - vb" } }
 	  ],
 	  "time": { "max": 4.8 },
 	  "objects": [
 	    { "type": "ground", "y": 0, "views": ["suolo"] },
-	    { "id": "P", "type": "block", "at": [2.25, "u*t"], "size": [2.6, 0.25], "color": "blue", "label": "P" },
-	    { "id": "B", "type": "ball", "at": [2.25, "yb"], "radius": 0.175, "color": "red1" },
-	    { "type": "velocity", "on": "B", "label": "\\vec v", "labelOffset": [16, 0], "color": "red1" }
+	    { "id": "P", "type": "block", "at": [2.25, "u*t"], "size": [2.6, 0.45], "color": "blue" },
+	    { "type": "label", "at": [2.25, "u*t"], "labelOffset": [0, -16], "text": "P", "color": "blue" },
+	    { "id": "B", "type": "ball", "at": [2.25, "yb"], "radius": 0.425, "color": "red1" },
+	    { "type": "velocity", "on": "B", "label": "\\vec v", "labelOffset": [18, 0], "color": "red1" }
 	  ],
 	  "readouts": [
 	    "t",
-	    { "label": "y suolo", "value": "yb - 0.3", "unit": "m", "digits": 2 },
-	    { "label": "y − y_P", "value": "yb - u*t - 0.3", "unit": "m", "digits": 2 }
+	    { "label": "y suolo", "value": "yb - 0.65", "unit": "m", "digits": 2 },
+	    { "label": "y − y_P", "value": "yb - u*t - 0.65", "unit": "m", "digits": 2 }
 	  ],
 	  "graphs": [
-	    { "y": ["yb - 0.3", "u*t"], "legend": ["pallina (suolo)", "piattaforma"], "label": "Quote rispetto al suolo", "axisLabels": ["t (s)", "y (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "position": "tabs" },
-	    { "y": "yb - u*t - 0.3", "label": "Quota sopra la piattaforma", "axisLabels": ["t (s)", "y' (m)"], "colors": ["green"], "aspectRatio": "3.2", "position": "tabs" }
+	    { "y": ["yb - 0.65", "u*t"], "legend": ["pallina (suolo)", "piattaforma"], "label": "Quote rispetto al suolo", "axisLabels": ["t (s)", "y (m)"], "colors": ["red1", "blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" },
+	    { "y": "yb - u*t - 0.65", "label": "Quota sopra la piattaforma", "axisLabels": ["t (s)", "y' (m)"], "colors": ["green"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" }
 	  ]
 	}
 	```
@@ -1727,14 +1733,14 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 
 	```physics
 	{
-	  "xlim": [-0.5, 10.5],
-	  "ylim": [0, 3.0],
+	  "xlim": [-0.7, 10.7],
+	  "ylim": [0, 3.2],
 	  "aspectRatio": "5:1",
 	  "params": {
 	    "v0": { "val": 3.0, "min": 2.0, "max": 5.0, "step": 0.5, "unit": "m/s", "label": "v₀" },
 	    "u": { "val": 1.0, "min": 0.5, "max": 1.5, "step": 0.25, "unit": "m/s", "label": "u pareti" }
 	  },
-	  "state": { "x": 0.05, "v": "v0" },
+	  "state": { "x": 0.22, "v": "v0" },
 	  "ode": { "x": "v", "v": "0" },
 	  "events": [
 	    { "when": "x >= 10 - u*t && v > -u", "set": { "v": "-2*u - v" } },
@@ -1743,10 +1749,12 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	  "time": { "max": 4.7, "dt": 0.001, "stopWhen": "10 - 2*u*t < 0.8" },
 	  "objects": [
 	    { "type": "ground", "y": 0.3 },
-	    { "id": "WA", "type": "block", "at": ["u*t - 0.15", 1.35], "size": [0.3, 2.1], "color": "blue", "label": "A" },
-	    { "id": "WB", "type": "block", "at": ["10 - u*t + 0.15", 1.35], "size": [0.3, 2.1], "color": "blue", "label": "B" },
-	    { "id": "P", "type": "particle", "at": ["x", 1.35], "radius": 5, "color": "red1" },
-	    { "type": "velocity", "on": "P", "label": "\\vec v", "color": "red1", "scale": 0.07 }
+	    { "id": "WA", "type": "block", "at": ["u*t - 0.225", 1.35], "size": [0.45, 2.1], "color": "blue" },
+	    { "id": "WB", "type": "block", "at": ["10 - u*t + 0.225", 1.35], "size": [0.45, 2.1], "color": "blue" },
+	    { "type": "label", "at": ["u*t - 0.225", 2.75], "text": "A", "color": "blue" },
+	    { "type": "label", "at": ["10 - u*t + 0.225", 2.75], "text": "B", "color": "blue" },
+	    { "id": "P", "type": "particle", "at": ["x", 1.35], "radius": 7, "color": "red1" },
+	    { "type": "velocity", "on": "P", "label": "\\vec v", "labelOffset": [0, 14], "color": "red1", "scale": 0.07 }
 	  ],
 	  "readouts": [
 	    "t",
@@ -1755,9 +1763,9 @@ Per ogni problema fissa un sistema di riferimento (origine, verso positivo, ista
 	    { "label": "|v|·L", "value": "abs(v)*(10 - 2*u*t)", "unit": "m²/s", "digits": 1 }
 	  ],
 	  "graphs": [
-	    { "y": ["x", "u*t", "10 - u*t"], "legend": ["pallina", "parete A", "parete B"], "label": "Diagramma spazio-tempo", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue", "blue"], "aspectRatio": "3.2", "position": "tabs" },
-	    { "y": "v", "label": "Velocità della pallina", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1"], "aspectRatio": "3.2", "position": "tabs" },
-	    { "y": "abs(v)*(10 - 2*u*t)", "label": "Prodotto |v|·L", "axisLabels": ["t (s)", "|v|·L (m²/s)"], "colors": ["green"], "aspectRatio": "3.2", "position": "tabs" }
+	    { "y": ["x", "u*t", "10 - u*t"], "legend": ["pallina", "parete A", "parete B"], "label": "Diagramma spazio-tempo", "axisLabels": ["t (s)", "x (m)"], "colors": ["red1", "blue", "blue"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" },
+	    { "y": "v", "label": "Velocità della pallina", "axisLabels": ["t (s)", "v (m/s)"], "colors": ["red1"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" },
+	    { "y": "abs(v)*(10 - 2*u*t)", "label": "Prodotto |v|·L", "axisLabels": ["t (s)", "|v|·L (m²/s)"], "colors": ["green"], "aspectRatio": "3.2", "plot": { "fullWidth": false, "cssWidth": "520px", "align": "center" }, "position": "tabs" }
 	  ]
 	}
 	```
