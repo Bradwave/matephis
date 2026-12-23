@@ -78,6 +78,59 @@ Cosa significano T, E, EE, F? Consulta la [[scala di difficoltà degli esercizi]
 	2. Calcola il volume $V = a \cdot b \cdot c$ con la sua incertezza. [sol: $V = 108 \pm 9 \text{ cm}^3$ ($\delta_{r,V} = 8{,}2\%$)]
 	3. Calcola la densità $\rho = m/V$ con incertezza assoluta e relativa. [sol: $\rho = 0{,}91 \pm 0{,}08 \text{ g/cm}^3$ ($\delta_{r,\rho} = 9{,}2\%$)]
 	4. Quale singolo strumento cambieresti per migliorare la densità finale? [sol: Il righello (con un calibro per misurare lo spessore $c$, che da solo pesa per il $5{,}6\%$), non la bilancia!]
+6. **[E]** **Il baricentro di una sagoma irregolare.** Determina sperimentalmente il baricentro di una figura piana irregolare e verificane la posizione. Ti servono: cartoncino rigido (ad esempio quello di una scatola di pasta o cereali), forbici, righello, matita, uno spillo o un chiodo sottile, filo da cucito (o spago sottile) e un piccolo peso (una rondella, una vite o una chiave).
+
+	*Procedimento:*
+
+	1. Ritaglia dal cartoncino una sagoma irregolare e non simmetrica, abbastanza grande da poterci lavorare bene (indicativamente $15\text{–}20 \text{ cm}$ di lato).
+	2. Pratica almeno *tre fori* vicino al bordo, ben distanziati tra loro. Ogni foro deve essere leggermente più largo dello spillo o del chiodo, in modo che la sagoma possa oscillare liberamente senza attrito.
+	3. Costruisci un filo a piombo legando il pesetto a un capo del filo.
+	4. Sospendi la sagoma da uno dei fori infilandoci lo spillo (puoi piantarlo in un pannello di sughero, in un cartone spesso, o tenerlo fermo orizzontalmente) e appendi allo stesso spillo anche il filo a piombo.
+	5. Quando sia la sagoma sia il filo sono fermi, segna con la matita un paio di punti sul cartoncino lungo la verticale del filo. Rimuovi la sagoma e traccia la retta con il righello.
+	6. Ripeti l'operazione per tutti gli altri fori.
+	7. Una volta individuato il baricentro, esegui una verifica pratica: prova a mettere la sagoma in equilibrio appoggiandola nel punto trovato sulla punta di una matita (o di uno stuzzicadenti).
+
+	*Nella relazione:*
+
+	- Documenta l'esperimento con una fotografia della sagoma con le rette tracciate e una della prova di equilibrio (non devi stampare le foto: inseriscile se scrivi la relazione al computer, oppure inviale in formato digitale se consegni la relazione su carta).
+	- Descrivi cosa osservi nel punto in cui si incrociano le rette: si incontrano esattamente in un unico punto? Se no, come hai deciso dove posizionare il baricentro e come puoi stimare l'incertezza sulla sua posizione?
+	- Indica quali sono le principali fonti di errore di questo metodo.
+	- *Prova aggiuntiva (facoltativa):* ripeti il procedimento con una sagoma a forma di **C** o di **L** e commenta dove cade il punto che trovi.
+
+7. **[EE]** **La grammatura della carta.** La *grammatura* $\sigma$ di un foglio di carta è definita come il rapporto tra la sua massa $m$ e la sua area $A$:
+
+	$$\sigma = \frac{m}{A}$$
+
+	e si esprime abitualmente in $\text{g/m}^2$. L'obiettivo è misurare la grammatura di un tipo di carta, verificare se il rapporto tra massa e superficie resta costante al variare della quantità di fogli e determinare il risultato completo di incertezza. Ti servono: una bilancia da cucina, un righello o un metro e almeno $40\text{–}50$ fogli tutti uguali. Puoi usare fogli A4 da stampante, fogli protocollo, post-it, oppure pagine di un giornale o di una rivista (togliendo copertina e graffette).
+
+	*Procedimento:*
+
+	1. Annota sensibilità e portata della bilancia e del righello.
+	2. Misura direttamente i lati $a$ e $b$ di un foglio (non usare dimensioni prese da internet o dalla confezione). Calcola l'area $A$ di un singolo foglio (in $\text{m}^2$) e determina la sua incertezza applicando le regole di propagazione dell'incertezza.
+	3. Prova a pesare *un solo foglio* sulla bilancia da cucina e calcola l'incertezza relativa $\frac{\delta m}{m}$ su questa misura di massa.
+	4. Pesa poi gruppi via via più numerosi di fogli: per esempio $10, 20, 30, 40$ e $50$ fogli (puoi scegliere anche quantità diverse, purché tu raccolga almeno $5$ misure; se usi post-it o fogli piccoli, aumenta pure le quantità).
+	5. Per ciascun gruppo di $N$ fogli, calcola l'area totale $A_{\text{tot}} = N \cdot A$ (in $\text{m}^2$) e il rapporto $\sigma = \frac{m_{\text{tot}}}{A_{\text{tot}}}$.
+	6. Applica la propagazione dell'incertezza per determinare l'incertezza assoluta e relativa su $\sigma$ per ciascuna misura (o almeno per $1$ foglio, una misura intermedia e la misura con il numero massimo di fogli).
+
+	*Promemoria sull'area totale di $N$ fogli:* indicando con $\frac{\delta X}{X}$ l'incertezza relativa di una misura $X$, poiché il numero di fogli $N$ è un numero esatto, l'incertezza relativa sull'area totale $A_{\text{tot}} = N \cdot A$ non cambia rispetto a quella del singolo foglio: $\frac{\delta A_{\text{tot}}}{A_{\text{tot}}} = \frac{\delta A}{A}$ (ovvero $\delta A_{\text{tot}} = N \cdot \delta A$).
+
+	*Nella relazione:*
+
+	- Riporta una fotografia del tuo allestimento (senza stamparla), la tabella completa con i dati misurati e calcolati, le unità di misura e le incertezze.
+	- Mostra esplicitamente tutti i passaggi della propagazione dell'incertezza per l'area $A$ e per almeno un valore di $\sigma$.
+	- Confronta i valori di $\sigma$ trovati nei diversi casi: sono compatibili tra loro? Puoi affermare che il rapporto massa/superficie $m_{\text{tot}}/A_{\text{tot}}$ è costante?
+	- Scrivi la tua stima finale della grammatura nella forma $(\sigma \pm \delta\sigma)\;\text{g/m}^2$ con il corretto numero di cifre significative, motivando la scelta fatta tra le varie misure.
+	- Rispondi brevemente: perché conviene pesare molti fogli insieme invece di uno solo? Nella misura con il maggior numero di fogli, pesa di più sull'incertezza finale l'errore sulla massa o quello sull'area?
+	- Se disponi ancora della confezione della carta, confronta alla fine il tuo intervallo di misura con il valore stampato sull'etichetta.
+
+8. **[F]** **Il rapporto $h/t^2$ in caduta libera (bonus).** Lascia cadere un oggetto piccolo e compatto (per esempio una pallina pesante, una monetina o un dado di metallo) da almeno $4\text{–}5$ altezze diverse $h$, misura il tempo di caduta $t$ e verifica se il rapporto $h/t^2$ rimane costante al variare dell'altezza, stimandone il valore.
+
+	Con le altezze che si hanno a disposizione in casa, i tempi di caduta sono molto brevi e usare un cronometro a mano introduce un errore troppo grande. Dovrai quindi ideare un metodo più preciso per misurare $t$, scegliendo una delle due possibilità seguenti (o proponendone una tua):
+
+	- *App Phyphox:* l'app gratuita *Phyphox* (per Android e iOS) contiene lo strumento *Cronometro acustico*, che avvia e ferma il conteggio grazie a due suoni captati dal microfono. Tocca a te capire come generare un suono netto nel momento esatto del rilascio e uno all'impatto, oltre a verificare dove posizionare il telefono e come regolare la soglia sonora.
+	- *Video con lo smartphone:* puoi filmare la caduta (preferibilmente in *slow-motion*, controllando a quanti fotogrammi al secondo registra davvero il telefono) e leggere i tempi dai fotogrammi. Prima di registrare, ragiona su come individuare con precisione partenza e arrivo, su quale riferimento metrico inserire nell'inquadratura e su come evitare distorsioni dovute alla prospettiva.
+
+	*Nella relazione:* descrivi chiaramente il sistema che hai ideato per misurare $h$ e $t$ (con una foto dell'allestimento, senza stamparla) e gli accorgimenti usati per ridurre gli errori; esegui più prove per ogni altezza, riporta tabella e calcolo di $h/t^2$ con stima delle incertezze, e commenta i risultati ottenuti e i limiti del tuo metodo.
 
 ### Misure dirette, cifre significative e compatibilità
 
