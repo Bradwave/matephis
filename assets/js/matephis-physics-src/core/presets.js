@@ -183,6 +183,74 @@ export const PRESETS = {
             readouts: [{ label: 'f', value: 'C.f.mag', unit: 'N', digits: 0 }, { label: 'μmg', value: `${mu}*1200*g`, unit: 'N', digits: 0 }],
         };
     },
+
+    /** Loop the loop: a body slides down a ramp from height h, goes round if it can, falls off if not. */
+    loop(o) {
+        const params = {};
+        const h = quantity(params, o, 'h', { min: 1, max: 8, step: 0.1, val: 6, unit: 'm', label: 'h' });
+        const R = o.radius !== undefined ? o.radius : 2;
+        // Down a straight ramp at 45°, a bend, the flat, once round, the flat again
+        const bend = 1.5, drop = 8, start = -(drop - 0.6 * bend) - bend * 0.7 - 1;
+        return {
+            xlim: [-10, 8], ylim: [-0.6, 9], magnitudes: 'solve', params, time: { max: 8 },
+            objects: [
+                { id: 'ground', type: 'ground', y: 0 },
+                { id: 'pista', type: 'path', width: 2.4, start: [start, drop], heading: -45,
+                    segments: [{ straight: (drop - bend * (1 - Math.SQRT1_2)) * Math.SQRT2 }, { turn: 45, radius: bend }, { straight: 1.2 }, { turn: 360, radius: R }, { straight: 6 }] },
+                { id: 'A', type: 'ball', radius: 0.18, on: 'pista', pos: `${drop}*1.41421356 - ${h}*1.41421356`, posUnit: 'm', mass: o.mass !== undefined ? o.mass : 0.5, friction: 'none', forces: 'auto' },
+                { id: 'trace', type: 'trace', of: 'A', window: 1 },
+                ...(flag(o, 'energy', true) ? [{ id: 'E', type: 'energy', of: 'A', bars: ['K', 'Ug'], total: true }] : []),
+            ],
+            readouts: [{ label: 'v', value: 'A.speed' }, { label: 'N', value: 'A.N.mag', unit: 'N' }, { label: 'h/R', value: `${h}/${R}`, digits: 2 }],
+        };
+    },
+
+    /** Sphere, cylinder and ring rolling down equal slopes, started together. */
+    rolling(o) {
+        const params = {};
+        const a = quantity(params, o, 'angle', { min: 5, max: 30, step: 1, val: 15, unit: 'deg', label: 'α' });
+        const mu = quantity(params, o, 'mu', { min: 0, max: 1, step: 0.05, val: 0.6, label: 'μ' });
+        const shapes = Array.isArray(o.shapes) ? o.shapes : ['sphere', 'disk', 'ring'];
+        const names = { sphere: 'sfera', 'hollow-sphere': 'sfera cava', disk: 'cilindro', ring: 'anello' };
+        const gap = 1.2;
+        return {
+            xlim: [0, 10], ylim: [0, 4.2 + gap * shapes.length], magnitudes: 'solve', params, time: { max: 6 },
+            objects: shapes.flatMap((shape, i) => {
+                const y = 0.3 + gap * (shapes.length - 1 - i);
+                return [
+                    { id: `s${i}`, type: 'path', width: 2, points: [[1.9, `${y} + 7.5*sin(${a})`], [`1.9 + 7.5*cos(${a})`, y]] },
+                    { id: `B${i}`, type: 'ball', radius: 0.3, on: `s${i}`, pos: 0.04, mass: 1, mu, inertia: shape, forces: 'auto', override: { '*': { show: false } } },
+                    { type: 'label', at: [1.7, `${y} + 7.5*sin(${a})`], text: names[shape] || shape, anchor: 'end' },
+                ];
+            }),
+            readouts: shapes.map((shape, i) => ({ label: `a ${names[shape] || shape}`, value: `B${i}.acc` })),
+        };
+    },
+
+    /** A satellite around the Earth: circular at height h by default, "v" in fractions of the circular speed. */
+    orbit(o) {
+        const params = {};
+        const h = quantity(params, o, 'h', { min: 200, max: Math.max(20000, Number(o.h) || 0), step: 100, val: 6000, unit: 'km', label: 'h' });
+        const k = quantity(params, o, 'k', { min: 0.6, max: 1.4, step: 0.01, val: 1, label: 'v/v₀' });
+        const M = 5.972e24, R = 6.371e6;
+        const r = `(${R} + 1000*${h})`, v = `${k}*sqrt(G*${M}/${r})`;
+        // Period of the orbit with that speed (the whole ellipse), for the clock
+        const a = `(1/abs(2/${r} - (${v})^2/(G*${M})))`;
+        const w = o.view !== undefined ? o.view : 3e7;
+        return {
+            xlim: [-w, w], ylim: [-w, w], aspectRatio: '1:1', gravity: 'universal', magnitudes: 'solve', params,
+            units: { time: 'h', velocity: 'km/s', length: 'km' },
+            time: { max: `min(2*pi*sqrt(${a}^3/(G*${M})), 3e5)`, duration: 15, loop: true },
+            objects: [
+                { id: 'Terra', type: 'ball', at: [0, 0], radius: R, mass: M, color: 'blue', label: 'Terra' },
+                { id: 'S', type: 'particle', at: [r, 0], radius: 5, mass: 500, forces: 'auto', v0: [0, v], label: 'S' },
+                { id: 'trace', type: 'trace', of: 'S' },
+                { id: 'vS', type: 'velocity', on: 'S', label: '\\vec v' },
+                ...(flag(o, 'areas', false) ? [{ id: 'aree', type: 'areas', of: 'S', about: 'Terra' }] : []),
+            ],
+            readouts: [{ label: 'v', value: 'S.speed' }, { label: 'a', value: 'S.acc' }, { label: 'quota', value: `(sqrt(S.x^2 + S.y^2) - ${R})/1000`, unit: 'km', digits: 0 }],
+        };
+    },
 };
 
 /** Fills ${name} placeholders: a whole-string "${x}" takes the value as it is (a number stays a number). */

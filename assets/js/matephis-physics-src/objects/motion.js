@@ -12,6 +12,7 @@
 import { len } from '../core/vec.js';
 import { polyline } from '../core/draw.js';
 import { drawVector } from './annotations.js';
+import { unitFor } from '../core/units.js';
 import { formatNumber } from '../../matephis-plot-src/parser/expression-parser.js';
 
 /** Up to now with a clock, the whole span without one; "upTo" decides. */
@@ -46,6 +47,7 @@ const ghosts = {
             const max = Math.max(0, ...st.items.map(i => (i[key] ? len(i[key]) : 0)));
             return r.scaleSet.has(kind) || !(max > 0) ? r.scales[kind] : span / max;
         };
+        const time = unitFor(r.config, 'time');
         st.items.forEach(item => {
             const gg = ctx.svg('g', { opacity: obj.opacity !== undefined ? r.num(obj.opacity, 'ghosts opacity') : 0.45 }, g);
             type.render(copy, item.state, ctx, gg);
@@ -56,7 +58,7 @@ const ghosts = {
                 drawVector(ctx, at, vec, kFor(kind), { color: ctx.kindColor(kind), head: kind === 'velocity' ? 'open' : 'double', width: 1.6 }, g);
             });
             if (obj.labels === 't' || Array.isArray(obj.labels)) {
-                const text = Array.isArray(obj.labels) ? obj.labels[st.items.indexOf(item)] : `${formatNumber(item.t, 2)} s`;
+                const text = Array.isArray(obj.labels) ? obj.labels[st.items.indexOf(item)] : `${formatNumber(item.t / time.value, 2)} ${time.label}`;
                 if (text === undefined) return;
                 const c = ctx.map(at);
                 ctx.placeText(String(text), [

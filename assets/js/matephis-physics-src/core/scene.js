@@ -30,7 +30,8 @@ import { angleArc, polar, anchorFor } from './draw.js';
 import { collinearOffsets } from './geometry.js';
 import { Controls, plainLabel } from './controls.js';
 import { Simulation } from './simulation.js';
-import { PhysicsCompiler, kinematicIds } from './compiler.js';
+import { PhysicsCompiler, kinematicIds, workIds } from './compiler.js';
+import { unitWarnings } from './units.js';
 import { Solver } from './solver.js';
 import { expandScene } from './presets.js';
 import { randomValues, mixSeed, urlSeed } from './random.js';
@@ -92,12 +93,15 @@ export class MatephisPhysics {
         // Time: a clock ("time"), an ODE ("state"), graphs, or anything that reads motion over
         // time (ghosts, traces, energy, velocity vectors of a body, "A.speed" in an expression)
         const stateNames = cfg.state && typeof cfg.state === 'object' && !Array.isArray(cfg.state) ? Object.keys(cfg.state) : [];
-        this.kinIds = kinematicIds({ objects: cfg.objects, readouts: cfg.readouts, graphs: cfg.graphs }, ids);
+        const readable = { objects: cfg.objects, readouts: cfg.readouts, graphs: cfg.graphs };
+        this.kinIds = kinematicIds(readable, ids);
+        const works = /\.(work|power)\b/.test(JSON.stringify([cfg.readouts, cfg.graphs]));
         // Bodies moved by Newton's law ("magnitudes": "solve") need a simulation too
         const solved = new Solver(this, stateNames).ids.length > 0
             || (cfg.magnitudes === 'solve' && objects.some(o => o.type === 'pendulum' && o.forces === 'auto'));
         const timed = solved || cfg.time !== undefined || stateNames.length > 0 || (Array.isArray(cfg.graphs) && cfg.graphs.length > 0)
-            || this.kinIds.length > 0 || objects.some(o => o.type === 'ghosts' || o.type === 'trace' || o.type === 'energy'
+            || this.kinIds.length > 0 || works || objects.some(o => ['ghosts', 'trace', 'energy', 'areas'].includes(o.type)
+            || (o.type === 'energy-chart' && o.of !== undefined) || (o.type === 'moment' && o.quantity === 'L')
             || ((o.type === 'velocity' || o.type === 'acceleration') && o.on !== undefined && o.dir === undefined && o.vec === undefined));
 
         // g is always in scope; a param called g overrides it (and gets a slider)
@@ -109,7 +113,8 @@ export class MatephisPhysics {
         this.compiler = new PhysicsCompiler({
             getParams: () => this.params,
             getPoints: () => (this.resolver ? this.resolver.resolved : {}),
-            paramNames: [...new Set(['g', ...paramNames, ...timeNames])],
+            // G too, where it means something (elsewhere the name is free)
+            paramNames: [...new Set(['g', ...(cfg.gravity === 'universal' || cfg.G !== undefined ? ['G'] : []), ...paramNames, ...timeNames])],
             pointNames: ids,
         });
         this.resolver = new Resolver({
@@ -117,6 +122,8 @@ export class MatephisPhysics {
             warn: (msg) => this._addWarning(msg),
         });
         this.compiler.setIds(this.resolver.ids);
+        this.workIds = workIds(readable, this.resolver.ids);
+        if (cfg.gravity === 'universal' || cfg.G !== undefined) this.params.G = cfg.G !== undefined ? this._num(cfg.G, 'G') : DEFAULT_BIG_G;
         this.params.g = DEFAULT_G;
         if (cfg.g !== undefined) this.params.g = this._num(cfg.g, 'g');
         this._initRandom();
@@ -175,6 +182,9 @@ export class MatephisPhysics {
 
         // Buttons from "controls", then the ones objects bring ("button" on a free-body diagram)
         const defs = Array.isArray(cfg.controls) ? cfg.controls.slice() : [];
+        objects.filter(o => o.type === 'energy-chart' && o.button !== undefined && o.button !== false).forEach(o => {
+            defs.push({ type: 'reveal', label: typeof o.button === 'string' ? o.button : 'Mostra diagramma dell\'energia', objects: [o] });
+        });
         objects.filter(o => o.type === 'fbd' && o.button !== undefined && o.button !== false).forEach(o => {
             const body = objects.find(b => b.id === o.of);
             const name = body ? plainLabel(body.label !== undefined ? body.label : body.id) : o.of;
@@ -230,7 +240,7 @@ export class MatephisPhysics {
             this.wrapper.appendChild(cap);
         }
 
-        validateConfig(cfg, OBJECT_TYPES).forEach(w => this._addWarning(w));
+        [...validateConfig(cfg, OBJECT_TYPES), ...unitWarnings(cfg.units)].forEach(w => this._addWarning(w));
         this.draw();
         this._renderWarnings();
 

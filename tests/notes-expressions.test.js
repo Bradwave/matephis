@@ -187,7 +187,7 @@ function checkPhysics(raw) {
         getParams: () => params,
         getPoints: () => (resolver ? resolver.resolved : {}),
         // As in a timed scene: t and the state variables are in scope
-        paramNames: [...new Set(['g', ...paramNames, 't', ...stateNames])],
+        paramNames: [...new Set(['g', ...(cfg.gravity === 'universal' || cfg.G !== undefined ? ['G'] : []), ...paramNames, 't', ...stateNames])],
         pointNames: ids,
     });
     params = { ...params, ...paramValues(cfg.params || {}, compiler) };

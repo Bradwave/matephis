@@ -28,6 +28,7 @@
  */
 import { niceStep } from '../../matephis-plot-src/renderers/grid-renderer.js';
 import { parseAspectRatio } from '../../matephis-plot-src/core/config.js';
+import { unitFor } from './units.js';
 import { typesetElements } from '../../matephis-plot-src/renderers/mathjax-bridge.js';
 
 const GRAPH_KEYS = ['y', 'x', 'label', 'legend', 'axisLabels', 'xlim', 'ylim', 'aspectRatio', 'cursor', 'progressive', 'colors', 'plot', 'position', 'fill'];
@@ -57,6 +58,8 @@ function autoRange(values, pad = 0.08) {
 export class Graphs {
     constructor(scene, defs) {
         this.scene = scene;
+        /** Times on the axes are in the scene's unit of time ("units") */
+        this.unit = unitFor(scene.config, 'time');
         this.el = document.createElement('div');
         this.el.className = 'matephis-physics-graphs';
         // The column beside the scene; the scene puts it in place (see MatephisPhysics)
@@ -202,7 +205,7 @@ export class Graphs {
         this.items.forEach(it => {
             const d = this._slot(it, slot);
             d.ts.push(t);
-            d.xs.push(it.overTime ? t : it.fx());
+            d.xs.push(it.overTime ? t / this.unit.value : it.fx());
             it.fys.forEach((f, k) => d.ys[k].push(f()));
         });
     }
@@ -214,10 +217,26 @@ export class Graphs {
             // Limits that hold the scene's curves and the compared ones
             const all = [it, ...(it.extra || []).filter(Boolean)];
             const tEnd = Math.max(...all.map(s => s.ts[s.ts.length - 1] || 0), 1e-6);
-            it.xlim = lim(d.xlim, 'xlim') || (it.overTime ? [0, tEnd] : autoRange(all.flatMap(s => s.xs), 0.05));
+            it.xlim = lim(d.xlim, 'xlim') || (it.overTime ? [0, tEnd / this.unit.value] : autoRange(all.flatMap(s => s.xs), 0.05));
             it.ylim = lim(d.ylim, 'ylim') || autoRange(all.flatMap(s => s.ys.flat()));
-            if (it.plot) it.plot.view = { xMin: it.xlim[0], xMax: it.xlim[1], yMin: it.ylim[0], yMax: it.ylim[1] };
+            if (it.plot) {
+                it.plot.view = { xMin: it.xlim[0], xMax: it.xlim[1], yMin: it.ylim[0], yMax: it.ylim[1] };
+                // The grid follows the limits, unless the author set its steps
+                const own = d.plot && typeof d.plot === 'object' ? d.plot : {};
+                const steps = this._steps(it, it.width);
+                if (own.xStep === undefined) it.plot.config.xStep = steps.xStep;
+                if (own.yStep === undefined) it.plot.config.yStep = steps.yStep;
+            }
         });
+    }
+
+    /** A grid line about every 60 px across and 40 px up in the drawing area (the box plot's margins taken off). */
+    _steps(it, w) {
+        const aspect = it.def.aspectRatio !== undefined ? it.def.aspectRatio : w < 520 ? 1.6 : 2.5;
+        return {
+            xStep: niceStep(it.xlim[1] - it.xlim[0], Math.max(60, w - 100), 60),
+            yStep: niceStep(it.ylim[1] - it.ylim[0], Math.max(40, w / (parseAspectRatio(aspect) || 2.5) - 75), 40),
+        };
     }
 
     _create(it) {
@@ -228,18 +247,16 @@ export class Graphs {
         const sc = this.scene;
         const known = it.position === 'below' && !sc.stageHost ? (sc.viewports ? sc._layoutWidth : sc.width) : 0;
         const hostW = known > 0 ? known : it.host.clientWidth;
-        const w = hostW || 600;
+        const w = it.width = hostW || 600;
         const aspect = d.aspectRatio !== undefined ? d.aspectRatio : w < 520 ? 1.6 : 2.5;
         const plotCfg = {
             fullWidth: true, aspectRatio: aspect, grid: true,
             // Axes on the edges of a box, numbers and labels outside: curves are never covered
             boxPlot: true, padding: 'auto',
             xlim: it.xlim, ylim: it.ylim, showToolbar: false,
-            // A grid line about every 60 px across and 40 px up in the drawing area (the box
-            // plot's margins taken off), denser than the plot's default of one per 100 px
-            xStep: niceStep(it.xlim[1] - it.xlim[0], Math.max(60, w - 100), 60),
-            yStep: niceStep(it.ylim[1] - it.ylim[0], Math.max(40, w / (parseAspectRatio(aspect) || 2.5) - 75), 40),
-            axisLabels: Array.isArray(d.axisLabels) ? d.axisLabels : [it.overTime ? 't (s)' : it.xSrc, it.ySrcs.length === 1 ? it.ySrcs[0] : ''],
+            // Denser than the plot's default of one line per 100 px
+            ...this._steps(it, w),
+            axisLabels: Array.isArray(d.axisLabels) ? d.axisLabels : [it.overTime ? `t (${this.unit.label})` : it.xSrc, it.ySrcs.length === 1 ? it.ySrcs[0] : ''],
             data: [],
             ...(d.plot && typeof d.plot === 'object' ? d.plot : {}),
         };
@@ -275,7 +292,7 @@ export class Graphs {
             let b = sp.to !== undefined ? this.scene._num(sp.to, 'graphs fill to') : tEnd;
             if (sp.upTo === 'now' && live) b = Math.min(b, t);
             if (!(b > a)) return;
-            const f = { range: [a, b] };
+            const f = { range: [a / this.unit.value, b / this.unit.value] };
             ['color', 'opacity', 'hatch', 'signed', 'negColor'].forEach(key => { if (sp[key] !== undefined) f[key] = sp[key]; });
             out[k] = f;
         });
@@ -318,8 +335,8 @@ export class Graphs {
             const key = JSON.stringify([this.scene._isDark(), it.version || 0, n, extraCounts, fills.map((f, k) => (liveFills.has(k) ? 'live' : f)), [...liveFills], colors]);
             const cursor = [];
             if (d.cursor !== false && live) {
-                if (it.overTime) cursor.push({ x: t, color: 'black', width: 1, dash: '5,4', opacity: 0.6 });
-                const x = it.overTime ? t : it.fx();
+                if (it.overTime) cursor.push({ x: t / this.unit.value, color: 'black', width: 1, dash: '5,4', opacity: 0.6 });
+                const x = it.overTime ? t / this.unit.value : it.fx();
                 it.fys.forEach((f, k) => {
                     const y = f();
                     if (isFinite(x) && isFinite(y)) cursor.push({ points: [[x, y]], color: colors[k] || COLORS[k % COLORS.length], radius: 4.5 });

@@ -363,7 +363,7 @@ export function resolveAutoForce(obj, r) {
             const support = r.objectById(body.on);
             const muSrc = body.mu !== undefined ? body.mu : support && support.mu !== undefined ? support.mu : undefined;
             const mu = muSrc !== undefined ? r.num(muSrc, `${where} mu`) : 0.3;
-            if (muSrc === undefined && valueShown(obj, r)) r.warn(`${where}: "mu" is not given, 0.3 is used where it matters`);
+            if (muSrc === undefined && body.friction !== 'static' && valueShown(obj, r)) r.warn(`${where}: "mu" is not given, 0.3 is used where it matters`);
             // The normal force as drawn (it may be overridden), else from the balance
             const nObj = r.objectById(`${obj.on}.N`);
             const ns = nObj ? r.stateOf(nObj) : null;

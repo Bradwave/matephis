@@ -14,7 +14,7 @@
  * differences), so analytic and ODE motion work the same way.
  */
 import { integrate, stateAt } from './integrator.js';
-import { energyValues, mechanicalEnergy, totalEnergy } from '../objects/energy.js';
+import { energyValues, mechanicalEnergy, totalEnergy, externalForces } from '../objects/energy.js';
 import { Solver } from './solver.js';
 import { massOf } from '../objects/shared.js';
 import { frameMap } from './views.js';
@@ -24,7 +24,11 @@ const TRACK_DT = 1 / 60;
 const DIFF_H = 1e-3;
 /** A long run (an orbit) takes at most about this many steps by default, and this many points per path. */
 const MAX_STEPS = 24000;
+/** Steps of runs longer than LONG_RUN seconds (orbits): 5000 a turn close an orbit within 10 m, and keep a slider quick. */
+const LONG_RUN = 1000, LONG_STEPS = 5000;
 const MAX_TRACK = 3000;
+
+const listOf = (v) => (Array.isArray(v) ? v : v !== undefined ? [v] : []);
 
 /** Default time span for scenes without "time" (static motion diagrams). */
 const STATIC_SPAN = 2;
@@ -135,7 +139,7 @@ export class Simulation {
 
     get dt() {
         const v = this.time.dt !== undefined ? this.scene._num(this.time.dt, 'time dt') : NaN;
-        return v > 0 ? v : Math.max(DEFAULT_DT, (this._span || 0) / MAX_STEPS);
+        return v > 0 ? v : Math.max(DEFAULT_DT, (this._span || 0) / (this._span > LONG_RUN ? LONG_STEPS : MAX_STEPS));
     }
 
     /** Time between the points of a path, and step of the differences that give velocities: longer in long runs. */
@@ -242,6 +246,8 @@ export class Simulation {
         }
         this.ghosts = new Map();
         r.objects.filter(o => o.type === 'ghosts' && o.of).forEach(o => this.ghosts.set(o, this._ghosts(o, view)));
+        this.areas = new Map();
+        r.objects.filter(o => o.type === 'areas' && r.objectById(o.of)).forEach(o => this.areas.set(o, this._areas(o, view)));
         this._frames(view);
         this._sample(view);
     }
@@ -262,18 +268,26 @@ export class Simulation {
      *   - the largest magnitude of each vector kind (automatic scales: a vector
      *     that grows must look longer, not be rescaled frame by frame);
      *   - the range of each energy chart, and E at t = 0 for Q;
-     *   - the samples of the graphs.
+     *   - the samples of the graphs;
+     *   - the work of the forces, ∫ F·v dt with the velocity of the point they are applied to.
      */
     _sample(view) {
         const r = this.scene.resolver;
         const graphs = this.scene.graphs || null;
         const slot = this.graphSlot;
         const energies = r.objects.filter(o => o.type === 'energy');
-        const fine = (graphs && graphs.count) || energies.length;
+        const charts = r.objects.filter(o => o.type === 'energy-chart' && o.of !== undefined && listOf(o.of).every(id => r.objectById(id)));
+        this.charts = new Map();
+        // Forces whose work something reads
+        const working = new Set((this.scene.workIds || []).map(id => r.objectById(id)).filter(Boolean));
+        [...energies, ...charts].forEach(o => externalForces(o, r).forEach(f => working.add(f)));
+        this.work = new Map([...working].map(o => [o, { W: [], P: [] }]));
+        const fine = (graphs && graphs.count) || energies.length || charts.length || working.size;
         const n = fine ? Math.min(MAX_SAMPLES, Math.max(BASE_SAMPLES, Math.ceil(this.tEnd * SAMPLES_PER_SECOND))) : BASE_SAMPLES;
         const max = {};
         const energy = new Map(energies.map(o => [o, { E0: NaN, maxPos: 0, maxNeg: 0 }]));
         this.energy = energy;
+        this.workStep = n > 0 ? this.tEnd / n : 0;
         if (graphs) graphs.beginSamples(slot);
         for (let i = 0; i <= n; i++) {
             const t = this.tEnd * i / n;
@@ -286,10 +300,15 @@ export class Simulation {
                 if (!st || !st.vec || st.isResultant || st.outOfPlane || obj.scale !== undefined) return;
                 max[st.kind] = Math.max(max[st.kind] || 0, st.mag);
             });
+            this.work.forEach((w, obj) => {
+                const P = this._power(obj, states.get(obj), r);
+                w.W.push(i ? w.W[i - 1] + (w.P[i - 1] + P) / 2 * this.workStep : 0);
+                w.P.push(P);
+            });
             energy.forEach((e, obj) => {
                 const E = totalEnergy(obj, mechanicalEnergy(obj, r));
                 if (i === 0) e.E0 = E;
-                const vals = energyValues(obj, r).bars.map(b => (b.key === 'Q' ? e.E0 - E : b.value));
+                const vals = energyValues(obj, r).bars.map(b => (b.key === 'Q' && i === 0 ? 0 : b.value));
                 if (obj.total === true) vals.push(E);
                 vals.filter(isFinite).forEach(v => {
                     e.maxPos = Math.max(e.maxPos, v);
@@ -301,6 +320,59 @@ export class Simulation {
         }
         if (graphs) graphs.endSamples(slot);
         this.maxMag = max;
+        energies.filter(o => listOf(o.bars).includes('Q') && !listOf(o.bars).includes('W')).forEach(o => {
+            const works = externalForces(o, r).filter(f => this.work.get(f).W.some(W => Math.abs(W) > 1e-3));
+            if (works.length) this._warn(`energy: '${works[0].id || works[0].type}' does work on the bodies: "W" among the bars shows it (Q already counts it)`);
+        });
+        charts.forEach(o => this.charts.set(o, this._chart(o, view)));
+    }
+
+    /** Power of a force: F · v of the point it is applied to (which turns with the body). */
+    _power(obj, st, r) {
+        const k = this.kin.get(obj.on), bs = r.state(obj.on);
+        if (!st || !k || !bs) return 0;
+        const arm = { x: st.pos.x - (bs.com || bs.pos).x, y: st.pos.y - (bs.com || bs.pos).y };
+        const w = bs.turn !== undefined && isFinite(k.omega) && this.scene.resolver.objectById(obj.on).type !== 'pendulum' ? k.omega : 0;
+        return st.vec.x * (k.v.x - w * arm.y) + st.vec.y * (k.v.y + w * arm.x);
+    }
+
+    /** Work done by a force since t = 0 and its power, at time t. */
+    workAt(obj, t) {
+        const w = this.work.get(obj);
+        if (!w || !w.W.length) return { work: 0, power: 0 };
+        const u = this.workStep > 0 ? Math.min(Math.max(t / this.workStep, 0), w.W.length - 1) : 0;
+        const i = Math.min(Math.floor(u), w.W.length - 1), j = Math.min(i + 1, w.W.length - 1);
+        const power = w.P[i] + (w.P[j] - w.P[i]) * (u - i);
+        return { work: w.W[i] + (w.P[i] + power) / 2 * (u - i) * this.workStep, power };
+    }
+
+    /** Energies at the start and at the end of a work–energy chart (the end only when it is a given time). */
+    _chart(o, view) {
+        const r = this.scene.resolver;
+        const at = (t) => {
+            this.setTime(t);
+            this._kinematicsAt(t, view);
+            this.setTime(t);
+            r.timeline = { ...this.timeline(), t };
+            r.resolveAll(view);
+            const W = externalForces(o, r).reduce((s, f) => s + this.workAt(f, t).work, 0);
+            return { ...mechanicalEnergy({ of: o.of, zero: o.zero, bars: o.bars || ['Kr'] }, r), W };
+        };
+        const total = (e) => e.K + (separate ? e.Kr : 0) + e.Ug + e.Uel;
+        const separate = !Array.isArray(o.bars) || o.bars.includes('Kr');
+        const from = o.from !== undefined ? this.scene._num(o.from, 'energy-chart from') : 0;
+        const live = o.to === 'now' || (o.to === undefined && this.hasClock);
+        const initial = at(from);
+        // One scale for the whole run
+        let top = 0, low = 0;
+        if (live) {
+            for (let i = 0; i <= 60; i++) {
+                const e = at(from + (this.tEnd - from) * i / 60);
+                const vals = [e.K, separate ? e.Kr : 0, e.Ug, e.Uel, e.W - initial.W, total(initial) + e.W - initial.W - total(e)];
+                top = Math.max(top, ...vals); low = Math.max(low, ...vals.map(v => -v));
+            }
+        }
+        return { initial, final: live ? null : at(o.to !== undefined ? this.scene._num(o.to, 'energy-chart to') : this.tEnd), top, low };
     }
 
     /**
@@ -496,7 +568,9 @@ export class Simulation {
             if (o.id && o.forces === 'auto') ids.add(o.id);
             // A frame's body: its acceleration for fictitious forces
             Object.values(this.scene.frameDefs || {}).forEach(f => { if (f.of && f.fictitious) ids.add(f.of); });
-            if (o.type === 'energy') [].concat(o.of).forEach(id => { if (typeof id === 'string' && r.objectById(id)) ids.add(id); });
+            if (o.type === 'moment' && o.quantity === 'L') ids.add(o.on);
+            if (o.type === 'force' && o.on !== undefined && this.work && this.work.has(o)) ids.add(o.on);
+            if (o.type === 'energy' || o.type === 'energy-chart') [].concat(o.of).forEach(id => { if (typeof id === 'string' && r.objectById(id)) ids.add(id); });
             // Seen from above, static friction is the force the motion needs
             if (o.__auto && o.__auto.kind === 'friction' && this.cfg.plane === 'horizontal') ids.add(o.on);
         });
@@ -523,6 +597,42 @@ export class Simulation {
             const k = this._diff(pos(sa, id), pos(sb, id), pos(sc, id), t, t0, h);
             if (k) this.kin.set(id, k);
         });
+    }
+
+    /** Sectors swept by the line from a centre to a body: their points over time and their areas. */
+    _areas(o, view) {
+        const s = this.scene;
+        const num = (v, where) => s._num(v, `areas ${where}`);
+        let list = [];
+        if (Array.isArray(o.intervals)) {
+            list = o.intervals.map((p, i) => (Array.isArray(p) ? p.map(v => num(v, `intervals[${i}]`)) : [NaN, NaN]));
+        } else {
+            const span = o.span !== undefined ? num(o.span, 'span') : this.tEnd / 12;
+            const every = o.every !== undefined ? num(o.every, 'every') : 3 * span;
+            const count = o.count !== undefined ? num(o.count, 'count') : 24;
+            if (span > 0 && every > 0) for (let k = 0; k < count && k * every + span <= this.tEnd * (1 + 1e-9); k++) list.push([k * every, k * every + span]);
+        }
+        if (list.some(([a, b]) => !(b > a))) {
+            this._warn('areas: an interval is [start, end], with the end after the start');
+            return [];
+        }
+        const N = 48;
+        return list.filter(([a]) => a < this.tEnd).map(([a, b]) => {
+            const points = [];
+            let area = 0, prev = null, centre = null;
+            for (let i = 0; i <= N; i++) {
+                const t = Math.min(a + (b - a) * i / N, this.tEnd);
+                const states = this._statesAt(t, [o.of], view);
+                const st = states.get(o.of), c = o.about !== undefined ? s.resolver.point(o.about, 'areas about') : { x: 0, y: 0, z: 0 };
+                if (!st || !c) return null;
+                if (!centre) centre = c;
+                const pos = st.com || st.pos, d = { x: pos.x - c.x, y: pos.y - c.y };
+                if (prev) area += (prev.x * d.y - prev.y * d.x) / 2;
+                prev = d;
+                points.push({ t, pos });
+            }
+            return { points, centre, area: Math.abs(area), from: a, to: b };
+        }).filter(Boolean);
     }
 
     /** Ghost copies of a body every `every` seconds in [from, to]. */
@@ -592,12 +702,24 @@ export class Simulation {
         return Math.max(this.tEnd, this.extraEnd || 0);
     }
 
+    /**
+     * Seconds of motion per second of playback at speed 1: "duration" (how
+     * long the whole run takes to play), or 20 s for runs longer than five
+     * minutes that do not give a "speed" themselves.
+     */
+    get rate() {
+        const d = this.time.duration !== undefined ? this.scene._num(this.time.duration, 'time duration')
+            : this.time.speed === undefined && this.clockEnd > 300 ? 20 : NaN;
+        return d > 0 && this.clockEnd > 0 ? this.clockEnd / d : 1;
+    }
+
     /** What object types read while the scene is resolved at the current time. */
     timeline() {
         return {
             t: this.t, tEnd: this.tEnd, kin: this.kin || new Map(), tracks: this.tracks || new Map(),
             ghosts: this.ghosts || new Map(), maxMag: this.maxMag || {}, live: this.hasClock,
             energy: this.energy || new Map(), skids: this.skids || new Map(),
+            charts: this.charts || new Map(), areas: this.areas || new Map(), workAt: (obj, t) => this.workAt(obj, t), hasWork: (obj) => this.work.has(obj),
         };
     }
 }

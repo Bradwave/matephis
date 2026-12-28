@@ -3,6 +3,7 @@
  * a time slider for scrubbing, the current time and the playback speed.
  *
  *   "time": { "max": 10, "speed": 1, "loop": true | "bounce", "autoplay": true }
+ *   "time": { "max": "T", "duration": 15 }    an orbit of a year played in 15 seconds
  *
  * The row uses the shared controls (#128): mp-icon-btn for play (an mp-toggle, ink while
  * playing, as the plot's play buttons) and back to the start, an mp-slider for the time
@@ -11,6 +12,7 @@
  * Playback stops while the scene is off screen and when the page is hidden.
  */
 import { icon } from '../../matephis-ui/icons.js';
+import { unitFor } from './units.js';
 // The plot bundle's copy of slider.js (shared modules, matephis-plot-src/shared.js)
 import { createSlider } from '../../matephis-plot-src/ui/slider-manager.js';
 
@@ -53,12 +55,13 @@ export class Clock {
         button('mp-icon-btn matephis-plot-play-btn', icon('replay'), 'Ricomincia', () => { this.pause(); this.dir = 1; this.seek(0); });
 
         // The time: dragging, the keys or a typed value pause and seek
+        this.unit = unitFor(scene.config, 'time');
         this._tEnd = Math.max(0, sim.clockEnd || 0);
-        this.slider = createSlider({ label: 't', min: 0, max: this._tEnd, step: 'any', decimals: 2, unit: 's', value: 0 }, {
+        this.slider = createSlider({ label: 't', min: 0, max: this._tEnd / this.unit.value, step: 'any', decimals: 2, unit: this.unit.label, value: 0 }, {
             ariaLabel: 'Tempo',
             layout: 'manual',
             dynamic: true,
-            onInput: (v) => { this.pause(); this.sim.seek(v); this.scene.requestDraw(); },
+            onInput: (v) => { this.pause(); this.sim.seek(v * this.unit.value); this.scene.requestDraw(); },
         });
         this.slider.el.dataset.layout = 'row';
         el.appendChild(this.slider.el);
@@ -121,10 +124,10 @@ export class Clock {
     update() {
         const { t, clockEnd } = this.sim;
         const tEnd = Math.max(0, clockEnd || 0);
-        if (tEnd !== this._tEnd) { this._tEnd = tEnd; this.slider.setBounds(0, tEnd); }
+        if (tEnd !== this._tEnd) { this._tEnd = tEnd; this.slider.setBounds(0, tEnd / this.unit.value); }
         // While a time is typed the field leads: the redraw it causes must not rewrite it
         if (this.slider.el.querySelector('.mp-slider-val.is-editing')) return;
-        this.slider.show(t);
+        this.slider.show(t / this.unit.value);
     }
 
     seek(t) {
@@ -142,7 +145,7 @@ export class Clock {
         const step = (now) => {
             if (!this.playing) return;
             if (last !== null) {
-                const dt = Math.min(0.1, (now - last) / 1000) * this.speed * this.dir;
+                const dt = Math.min(0.1, (now - last) / 1000) * this.speed * (this.sim.rate || 1) * this.dir;
                 let t = this.sim.t + dt;
                 const end = this.sim.clockEnd;
                 if (t >= end) {

@@ -25,7 +25,7 @@ const BODIES = ['particle', 'block', 'ball', 'cart', 'car', 'disk'];
  * whether the equations contradict each other.
  * @returns {{x: (number|null)[], consistent: boolean}}
  */
-export function solveDetermined(A, b) {
+export function solveDetermined(A, b, tol = 1e-6) {
     const rows = A.map((r, i) => [...r, b[i]]);
     const n = A.length ? A[0].length : 0;
     const size = Math.max(1e-300, ...rows.flat().map(Math.abs));
@@ -46,7 +46,7 @@ export function solveDetermined(A, b) {
         pivots.push(c);
         r += 1;
     }
-    const consistent = rows.slice(r).every(row => Math.abs(row[n]) < 1e-6 * size);
+    const consistent = rows.slice(r).every(row => Math.abs(row[n]) < tol * size);
     const x = new Array(n).fill(null);
     pivots.forEach((c, i) => {
         const free = rows[i].slice(0, n).some((v, j) => j !== c && Math.abs(v) > 1e-9);
@@ -194,7 +194,8 @@ export function equilibrium(r) {
             return row;
         });
         if (!cols.size) return 'moving';
-        const { x, consistent } = solveDetermined(A, eqs.map(e => e.rhs));
+        // Accelerations taken from a motion are good to a few parts in 10⁴
+        const { x, consistent } = solveDetermined(A, eqs.map(e => e.rhs), r.timeline ? 1e-3 : 1e-6);
         if (!consistent) return 'moving';
         const value = (key) => (cols.has(key) ? x[cols.get(key)] : undefined);
         // A rope cannot push, a surface cannot pull

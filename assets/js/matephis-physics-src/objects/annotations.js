@@ -9,21 +9,20 @@
 import { add, sub, scale, len, len3, outOfPlane, dot, norm, angleOf, fromAngle, perp, lerp, dist, wrapAngle } from '../core/vec.js';
 import { pointAlong, polylineLength, arcLengthMap, splineCurve } from '../core/geometry.js';
 import { arrow, polyline, anchorFor, colorStyle } from '../core/draw.js';
-import { formatNumber } from '../../matephis-plot-src/parser/expression-parser.js';
 import { argNum, labelSymbol, massOf } from './shared.js';
 import { normalizeLabel } from '../core/labels.js';
 import { resolveAutoForce } from './autoforces.js';
+import { showNumber, unitFor } from '../core/units.js';
 
 export const VECTOR_KINDS = ['force', 'velocity', 'acceleration', 'momentum', 'vector'];
 
-const UNITS = { force: 'N', velocity: 'm/s', acceleration: 'm/s²', momentum: 'kg·m/s', vector: '' };
 const HEADS = { force: 'filled', velocity: 'open', acceleration: 'double', momentum: 'filled', vector: 'filled' };
 
 /** "17.3 N" */
 function valueText(mag, obj, kind, r) {
     const digits = obj.digits !== undefined ? r.num(obj.digits, 'digits') : 1;
-    const unit = obj.unit !== undefined ? obj.unit : UNITS[kind];
-    return `${formatNumber(mag, digits)}${unit ? ` ${unit}` : ''}`;
+    const unit = obj.unit !== undefined ? { label: obj.unit, value: 1 } : unitFor(r.config, kind);
+    return `${showNumber(mag / unit.value, digits)}${unit.label ? ` ${unit.label}` : ''}`;
 }
 
 /** Label next to a vector: "$\vec F$", "$\vec F$ = 17.3 N" or "17.3 N". */
@@ -298,7 +297,7 @@ const decompose = {
         let start = P;
         st.comps.forEach((c, i) => {
             if (Math.abs(c.value) <= eps) return;
-            const value = obj.showValue ? `${obj.signed ? formatNumber(c.value, obj.digits ?? 1) : formatNumber(Math.abs(c.value), obj.digits ?? 1)}${(obj.unit ?? UNITS[kind]) ? ` ${obj.unit ?? UNITS[kind]}` : ''}` : null;
+            const value = obj.showValue ? valueText(obj.signed ? c.value : Math.abs(c.value), obj, kind, r) : null;
             const from = style === 'tip-to-tail' ? start : P;
             drawVector(ctx, from, c.vec, k, {
                 color, head: HEADS[kind], width: 1.8, dash: '6 4', opacity: 0.95,
@@ -404,7 +403,8 @@ const dimension = {
         arrow(ctx, mid, sA, { color, width: 1, head: 'filled' }, g);
         arrow(ctx, mid, sB, { color, width: 1, head: 'filled' }, g);
         const digits = obj.digits !== undefined ? ctx.r.num(obj.digits, 'digits') : 2;
-        const text = obj.label !== undefined ? obj.label : `${formatNumber(st.value, digits)} ${obj.unit !== undefined ? obj.unit : 'm'}`.trim();
+        const unit = obj.unit !== undefined ? { label: obj.unit, value: 1 } : unitFor(ctx.r.config, 'length');
+        const text = obj.label !== undefined ? obj.label : `${showNumber(st.value / unit.value, digits)} ${unit.label}`.trim();
         const side = norm(o.x || o.y ? o : st.n);
         const a = angleOf(side);
         ctx.text(mid.x + Math.cos(a) * 8, mid.y - Math.sin(a) * 8, text, { ...anchorFor(a), color, size: 14, parent: g });

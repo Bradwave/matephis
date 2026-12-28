@@ -29,7 +29,7 @@
  * solution (Resolver.solution). The run stops when a body reaches the end of
  * its surface, its pulley or the ground.
  */
-import { add, sub, scale, norm, dot, len, cross, perp } from './vec.js';
+import { add, sub, scale, norm, dot, len, cross, perp, rotate } from './vec.js';
 import { aliasId } from './compiler.js';
 import { testNotAfter } from '../../matephis-plot-src/parser/not-after.js';
 import { massOf, rollingFactor, inertiaOf, airDrag } from '../objects/shared.js';
@@ -241,7 +241,7 @@ export class Solver {
             const owned = r.objects.filter(x => x.type === 'rope' && (ownerId(x.from) === id || ownerId(x.to) === id));
             const hauled = carries(id).map(p => ({ p, rope: r.objects.find(x => x.type === 'rope' && [].concat(x.over || []).some(v => String(v).split(':')[0].trim() === p.id)) })).filter(h => h.rope);
             const spinning = o.type === 'rod' || (o.type === 'disk' && o.on === undefined);
-            const ok = spinning ? this._buildSpin(b, o, st, r) : o.on !== undefined ? this._buildResting(b, o, st, r, bodies)
+            const ok = spinning ? this._buildSpin(b, o, st, r, statics) : o.on !== undefined ? this._buildResting(b, o, st, r, bodies, statics)
                 : owned.length + hauled.length === 1 ? this._buildHanging(b, o, st, r, owned[0], hauled[0], view)
                     : owned.length + hauled.length === 0 ? this._buildFree(b, o, st, statics)
                         : this._still(b, r);
@@ -317,11 +317,11 @@ export class Solver {
     }
 
     /** On a surface: straight (another solved block included) or curved. */
-    _buildResting(b, o, st, r, bodies) {
+    _buildResting(b, o, st, r, bodies, statics) {
         const id = b.id;
         const supObj = r.objectById(o.on), sup = r.state(o.on);
         const under = bodies.findIndex(x => x.id === o.on);
-        if (supObj && TRACKS.includes(supObj.type) && sup && sup.offsetCurve) return this._buildTrack(b, o, st, r, supObj, sup);
+        if (supObj && TRACKS.includes(supObj.type) && sup && sup.offsetCurve) return this._buildTrack(b, o, st, r, supObj, sup, statics);
         if (supObj && supObj.type === 'rod') return false; // glued to the rod (statics, or a load that turns with it)
         const stackable = supObj && under >= 0 && bodies[under].kind === 'along' && sup && sup.surface;
         if (!stackable && (!supObj || !SURFACES.includes(supObj.type) || !sup || !sup.surface)) {
@@ -360,7 +360,7 @@ export class Solver {
     }
 
     /** On a curve: the centre of the body runs along the parallel curve at its height. */
-    _buildTrack(b, o, st, r, supObj, sup) {
+    _buildTrack(b, o, st, r, supObj, sup, statics) {
         const curve = st.track;
         if (!curve) return false;
         b.kind = 'track';
@@ -373,6 +373,7 @@ export class Solver {
         b.hold = o.hold === true;
         b.path = sup.points;
         b.lift = st.trackLift;
+        b.floors = this._floors(statics, b.p0, () => b.lift * 0.98);
         b.friction = this._friction(b, o, supObj, r);
         b.turn = -b.side;
         this._rolling(b, o, st, r);
@@ -417,16 +418,21 @@ export class Solver {
     }
 
     /** Touching nothing: it falls, flies, orbits, bounces on a spring. It stops on the ground. */
+    /** Flat surfaces a body can come down on: those it starts above, `half(n)` being its size towards them. */
+    _floors(statics, pos, half) {
+        return this.universal ? [] : statics.map(s => {
+            const p = s.surface(0), t = p.tangent, n = p.normal;
+            return { p: p.point, t, n, L: s.surfaceLength, h: half(n) };
+        }).filter(f => dot(sub(pos, f.p), f.n) - f.h > 1e-6);
+    }
+
     _buildFree(b, o, st, statics) {
         // Placed at another object's anchor: it stays with it
         if (!Array.isArray(o.at)) return false;
         b.kind = 'free';
         b.st = st;
         const half = (n) => (st.radius ? st.radius : st.w ? (Math.abs(n.x) * st.w + Math.abs(n.y) * st.h) / 2 : 0);
-        b.floors = this.universal ? [] : statics.map(s => {
-            const p = s.surface(0), t = p.tangent, n = p.normal;
-            return { p: p.point, t, n, L: s.surfaceLength, h: half(n) };
-        }).filter(f => dot(sub(b.pos0, f.p), f.n) - f.h > 1e-6);
+        b.floors = this._floors(statics, b.pos0, half);
         return true;
     }
 
@@ -440,7 +446,7 @@ export class Solver {
     }
 
     /** A rod or disk about its pivot, with the bodies resting on it as loads. */
-    _buildSpin(b, o, st, r) {
+    _buildSpin(b, o, st, r, statics) {
         const pivot = o.type === 'rod' ? st.pivot : st.pos;
         if (!pivot) return false;
         b.kind = 'spin';
@@ -448,6 +454,8 @@ export class Solver {
         b.pivot = pivot;
         b.arm = sub(st.com || st.pos, pivot);
         b.I = inertiaOf(o, r, st) + b.m * dot(b.arm, b.arm);
+        // Ends of a rod that can come down on a surface
+        b.ends = o.type === 'rod' ? [st.a, st.b].map(p => ({ arm: sub(p, pivot), floors: this._floors(statics, p, () => 0) })) : [];
         b.loads = r.objects.filter(x => x.on === b.id && x.id && x.type !== 'force' && MOVABLE.concat('disk').includes(x.type)).map(x => {
             const ls = r.state(x.id);
             return ls ? { m: massOf(x, r), arm: sub(ls.com || ls.pos, pivot), id: x.id } : null;
@@ -834,20 +842,21 @@ export class Solver {
     stopped(y) {
         if (!this.model) return false;
         const { bodies, masses } = this.model;
+        const landed = (p, floors) => floors.some(f => {
+            const d = sub(p, f.p), s = dot(d, f.t);
+            return dot(d, f.n) < f.h && s >= 0 && s <= f.L;
+        });
         const hit = bodies.some(b => {
             const at = NV * b.k;
-            if (b.kind === 'spin') return false;
+            if (b.kind === 'spin') return b.ends.some(e => landed(add(b.pivot, rotate(e.arm, y[at + Q])), e.floors));
             if (b.kind === 'free') {
                 const p = add(b.pos0, { x: y[at + X], y: y[at + Y], z: 0 });
-                return b.floors.some(f => {
-                    const d = sub(p, f.p), s = dot(d, f.t);
-                    return dot(d, f.n) < f.h && s >= 0 && s <= f.L;
-                });
+                return landed(p, b.floors);
             }
             if (b.kind === 'track') {
                 if (!y[at + FLY]) return b.hold && !b.closed && (b.s0 + y[at + Q] < 0 || b.s0 + y[at + Q] > b.curve.length);
                 const p = add(b.p0, { x: y[at + X], y: y[at + Y], z: 0 });
-                if (p.y - b.lift < this.view.yMin) return true;
+                if (p.y - b.lift < this.view.yMin || landed(p, b.floors)) return true;
                 // Back on the track: coming nearer to it than its own height
                 return b.path.some((q, i) => {
                     if (!i) return false;

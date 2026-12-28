@@ -98,7 +98,7 @@ _config.yml           configurazione del sito e menu
 _layouts/, _includes/ template HTML e componenti (navigazione, ricerca, backlink, lightbox)
 _plugins/             plugin Ruby (asset_injector, solution_styler, difficulty_styler, ...)
 _notes/Public/        le note: matematica/, fisica/, interdisciplinare/
-                      più le pagine di collaudo test-plot.md e test-physics.md
+                      più le pagine di collaudo test-plot.md, test-physics.md e test-physics-dinamica.md
 _posts/               il blog
 pages/                pagine principali (matematica, fisica, playground, crediti, ...)
 assets/css/           stili del sito, dei grafici e dei diagrammi di fisica
@@ -139,7 +139,7 @@ Alcune delle cose che si possono fare:
 - selezione di punti, pendenze e rette tangenti (`"tangentSelection": true`, `"traceDerivative": true`);
 - LaTeX nelle etichette, ad esempio `"label": "$e^{i\\pi} + 1 = 0$"`.
 
-L'elenco completo delle opzioni, con esempi renderizzati, è nella pagina `/notes/test-plot` del sito in locale. I diagrammi di fisica usano blocchi `physics` con la stessa logica e sono documentati in `/notes/test-physics`.
+L'elenco completo delle opzioni, con esempi renderizzati, è nella pagina `/notes/test-plot` del sito in locale. I diagrammi di fisica usano blocchi `physics` con la stessa logica e sono documentati in `/notes/test-physics`; esempi di dinamica, energia, rotazioni e orbite in `/notes/test-physics-dinamica`.
 
 ## Pubblicazione
 

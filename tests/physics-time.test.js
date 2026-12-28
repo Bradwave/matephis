@@ -17,7 +17,7 @@ const g = 9.81;
  */
 function timed(config, params = {}) {
     const warnings = [];
-    const p = { g, ...params };
+    const p = { g, G: 6.674e-11, ...params };
     const objects = config.objects.filter(o => OBJECT_TYPES[o.type]);
     const ids = objects.map(o => o.id).filter(Boolean);
     const stateNames = config.state ? Object.keys(config.state) : [];
@@ -29,7 +29,7 @@ function timed(config, params = {}) {
     };
     s.compiler = new PhysicsCompiler({
         getParams: () => p, getPoints: () => s.resolver.resolved,
-        paramNames: ['g', 't', ...stateNames, ...Object.keys(params)], pointNames: ids,
+        paramNames: ['g', 'G', 't', ...stateNames, ...Object.keys(params)], pointNames: ids,
     });
     s.resolver = new Resolver({ objects, types: OBJECT_TYPES, compiler: s.compiler, config, warn: (m) => warnings.push(m) });
     s.compiler.setIds(s.resolver.ids);

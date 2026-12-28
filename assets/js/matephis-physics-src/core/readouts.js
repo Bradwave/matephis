@@ -8,18 +8,27 @@
  * target) and "show" like objects do. With "compare", each compared set's
  * value follows in brackets ("compare": false on an item leaves it out).
  */
-import { KIN_PROPS } from './compiler.js';
+import { unitFor, scientific } from './units.js';
 import { typesetElements } from '../../matephis-plot-src/renderers/mathjax-bridge.js';
 
-/** Unit guessed from an expression that is a single property: "A.speed" -> "m/s". */
-function guessUnit(src) {
+const QUANTITIES = {
+    vx: 'velocity', vy: 'velocity', speed: 'velocity', ax: 'acceleration', ay: 'acceleration', acc: 'acceleration', work: 'energy', power: 'power',
+};
+
+/**
+ * Unit guessed from an expression that is a single property: "A.speed" -> m/s, or the unit
+ * the scene shows velocities in ("units"); the value is divided by the unit's size.
+ */
+function guessUnit(src, config) {
     const s = String(src).trim();
-    if (s === 't') return 's';
+    const none = { label: '', value: 1 };
+    if (s === 't') return unitFor(config, 'time');
     const m = /\.([A-Za-z]+)$/.exec(s);
-    if (!m || !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(s)) return '';
-    if (KIN_PROPS.slice(0, 3).includes(m[1])) return 'm/s';
-    if (KIN_PROPS.slice(3).includes(m[1])) return 'm/s²';
-    return '';
+    if (!m || !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(s)) return none;
+    if (QUANTITIES[m[1]]) return unitFor(config, QUANTITIES[m[1]]);
+    if (m[1] === 'omega') return { label: 'rad/s', value: 1 };
+    if (m[1] === 'alpha') return { label: 'rad/s²', value: 1 };
+    return none;
 }
 
 export class Readouts {
@@ -46,7 +55,9 @@ export class Readouts {
             this.el.appendChild(span);
             out.span = span;
             out.valueEl = value;
-            out.unit = item.unit !== undefined ? String(item.unit) : guessUnit(item.value);
+            const unit = item.unit !== undefined ? { label: String(item.unit), value: 1 } : guessUnit(item.value, scene.config);
+            out.unit = unit.label;
+            out.size = unit.value;
             out.digits = item.digits !== undefined ? Math.max(0, Math.min(8, Number(item.digits) || 0)) : 2;
             return out;
         }).filter(Boolean);
@@ -73,6 +84,8 @@ export class Readouts {
             if (!shown) return;
             const v = s._num(item.value, `readout ${item.label !== undefined ? item.label : item.value}`);
             const fmt = (x) => {
+                x /= item.size;
+                if (item.sci === true || (isFinite(x) && Math.abs(x) >= 1e6)) return `${scientific(x, item.digits)}${item.unit ? ` ${item.unit}` : ''}`;
                 if (Math.abs(x) < 0.5 * 10 ** -item.digits) x = 0; // no "-0.00"
                 return isFinite(x) ? `${x.toFixed(item.digits)}${item.unit ? ` ${item.unit}` : ''}` : '–';
             };

@@ -8,6 +8,8 @@ code: true
 
 Questa pagina serve come test e documentazione per il sistema di diagrammi di fisica generati via codice (JSON). Tutti i diagrammi sono renderizzati da `matephis-physics.js`. Per provare una configurazione mentre la scrivi usa il [playground](/playground/).
 
+Gli esempi su dinamica, energia, corpo rigido e orbite sono nella pagina [Forze, energia, rotazioni, orbite](/notes/test-physics-dinamica).
+
 **Stato: fase 5 completa (viste e sistemi di riferimento).** Oltre alle fondamenta (finestra in metri, griglia e assi, parametri con slider, gradi e radianti) sono disponibili ambiente, corpi, collegamenti, vettori, riferimenti, scomposizioni, angoli e quote, posizionati gli uni rispetto agli altri con gli ancoraggi. In più: forze automatiche, risultante, coppie azione-reazione, diagramma di corpo libero, pulsanti per mostrare le soluzioni e oggetti trascinabili. In più: tempo e simulazione, con moto analitico o equazioni del moto, eventi, diagrammi del moto e traiettorie; moto lungo un percorso; grafici collegati, barre dell'energia e valori in tempo reale; scene viste dall'alto, strade e automobili, vettori perpendicolari al disegno e confronto tra scene; il risolutore delle equazioni di Newton, che fa muovere i corpi da soli e calcola tensioni, normali e attriti, e lo slittamento in curva; preset e macro per scrivere le scene più comuni in una riga; più viste della stessa scena e sistemi di riferimento in moto. Le opzioni previste dal progetto ma non ancora implementate (stili, valori casuali, vista obliqua…) producono un avviso invece di essere ignorate in silenzio.
 
 ## Documentazione opzioni JSON
@@ -23,6 +25,9 @@ Questa pagina serve come test e documentazione per il sistema di diagrammi di fi
 | `axes` | Boolean/Object | `false` | Assi con frecce. Oggetto: `labels` (`["x (m)", "y (m)"]`), `numbers` (`true` o passo). |
 | `angleUnit` | `"deg"`/`"rad"` | `"deg"` | Unità dei **numeri** scritti nei campi angolo. |
 | `g` | Number | `9.81` | Accelerazione di gravità, usabile in tutte le espressioni. |
+| `gravity` | `"uniform"`/`"universal"` | `"uniform"` | `"universal"`: al posto del peso, i corpi con massa si attraggono con $F = Gm_1m_2/r^2$ (vedi «Gravitazione e unità»). |
+| `G` | Number | `6.674e-11` | Costante di gravitazione, usabile nelle espressioni. |
+| `units` | Object | SI | Unità mostrate, per grandezza (vedi «Gravitazione e unità»). |
 | `params` | Object | | Slider, come nei grafici, più `unit`, `label` e `random` (vedi sotto). |
 | `seed` | Number | | Seme dei valori casuali: la stessa variante a ogni caricamento. |
 | `animate` | Boolean/Array | | Pulsante play per gli slider, come nei grafici. |
@@ -52,9 +57,9 @@ Tutte le lunghezze sono in metri, salvo dove è indicato «px».
 | `block` | `at` o `on` + `pos`, `size` `[w, h]`, `angle`, `label`, `mass` | `center`, `top`, `bottom`, `left`, `right`, `tl`, `tr`, `bl`, `br`, `surface(u)` |
 | `ball` | `at` o `on` + `pos`, `radius`, `label`, `mass` | come `block` + `rim(angolo)` |
 | `cart` | come `block` + `wheel` (raggio ruote) | come `block` + `axle(1)`, `axle(2)` |
-| `rod` | `from` + `to`, oppure `at` + `length` + `angle`; `pivot` (`start`/`center`/`end`/0–1), `width` (px) | `start`, `end`, `center`, `pivot`, `point(u)` |
+| `rod` | `from` + `to`, oppure `at` + `length` + `angle`; `pivot` (`start`/`center`/`end`/0–1), `supports` (appoggi: `{ "at", "dir", "friction" }`), `showSupports`, `width` (px) | `start`, `end`, `center`, `pivot`, `point(u)` |
 | `disk` | `at`, `radius`, `rotation` | `center`, `axle`, `rim(angolo)`, `top`, … |
-| `pulley` | `at`, `radius`, `hangFrom` (punto a cui è fissata) | `axle`, `rim(angolo)`, `top`, … |
+| `pulley` | `at`, `radius`, `hangFrom` (punto a cui è fissata), `mass`, `inertia` | `axle`, `rim(angolo)`, `top`, … |
 | `rope` | `from`, `to`, `over` (carrucole in ordine; `"p:cw"` forza il lato) | `start`, `end`, `point(u)` |
 | `spring` | `from`, `to`, `coils`, `width` | `start`, `end`, `point(u)` |
 | `pendulum` | `pivot`, `length`, `theta` (dalla verticale), `bob` (raggio), `angleLabel`, `support` | `pivot`, `bob`, `point(u)` |
@@ -65,7 +70,11 @@ Tutte le lunghezze sono in metri, salvo dove è indicato «px».
 | `angle` | `of` (piano, pendolo) oppure `points: [A, V, B]` oppure `at` + `from` + `to`; `radius` (px), `label`, `showValue` | `vertex` |
 | `dimension` | `from`, `to`, `offset`, `label` (default: la distanza) | `start`, `end`, `center` |
 | `com` | `of` (id o lista di id, pesati con `mass`) | |
-| `path` | `points`, oppure `arc` `{center, radius, from, to}`, oppure `parametric` `{x, y, t: [t0, t1]}`, oppure `segments` (tratti: `{ "straight": L }`, `{ "turn": angolo, "radius": R }`) con `start` e `heading`; `arrow` | `start`, `end`, `point(u)` |
+| `path` | `points`, oppure `arc` `{center, radius, from, to}`, oppure `parametric` `{x, y, t: [t0, t1]}`, oppure `segments` (tratti: `{ "straight": L }`, `{ "turn": angolo, "radius": R }`) con `start` e `heading`; `smooth` (curva liscia per i punti), `mu`, `arrow` | `start`, `end`, `point(u)` |
+| `moment` | `of` (forza o lista) oppure `on` (tutte le forze sul corpo) oppure `value`; `about` (default: il perno, o il centro di massa), `quantity: "L"` (momento angolare di `on`), `showValue`, `radius` (px) | `center` |
+| `lever-arm` | `of` (forza), `about`, `showValue`, `line` | `foot` |
+| `areas` | `of`, `about`, `intervals` oppure `span` + `every`, `showValue`, `colors` | |
+| `energy-chart` | `of` + `from`, `to`, oppure `initial`, `work`, `final`; `bars`, `blank`, `equation`, `button`, `showValues`, `digits` | (vedi «Grafici, energia e valori») |
 | `energy` | `of` (corpo o lista), `bars`, `total`, `zero`, `drag`, `unit`, `digits`, `size` | (vedi «Grafici, energia e valori») |
 | `road` | `path` (o le chiavi di `path`), `width` (7), `lanes` (2), `mu` | `start`, `end`, `point(u)` |
 | `car` | come `block`; `size` `[lunghezza, larghezza]` vista dall'alto, `[lunghezza, altezza]` di lato; `wheel` | come `cart` |
@@ -83,7 +92,7 @@ Un punto (`at`, `from`, `to`, `pivot`, …) può essere:
 
 Un corpo con `"on": "s"` si appoggia alla superficie `s` (suolo, piano, tavolo o la faccia superiore di un altro blocco) in posizione `pos` (0–1 lungo la superficie, oppure metri con `"posUnit": "m"`) ed è ruotato come la superficie. L'ordine degli oggetti nella lista non conta.
 
-Nelle espressioni `A.x` e `A.y` leggono la posizione di `A`, `A.angle` (radianti), `A.deg` e `A.rad` la sua rotazione; per un vettore `F.x`, `F.y` sono le componenti, `F.mag` (o `F.len`) il modulo e `F.angle` la direzione. Le forze automatiche si leggono con il loro id: `A.N.mag` è il modulo della normale su `A`. Quando c'è il tempo, `A.vx`, `A.vy`, `A.speed` danno la velocità di un corpo e `A.ax`, `A.ay`, `A.acc` la sua accelerazione, calcolate dal suo moto.
+Nelle espressioni `A.x` e `A.y` leggono la posizione di `A`, `A.angle` (radianti), `A.deg` e `A.rad` la sua rotazione; per un vettore `F.x`, `F.y` sono le componenti, `F.mag` (o `F.len`) il modulo e `F.angle` la direzione. Le forze automatiche si leggono con il loro id: `A.N.mag` è il modulo della normale su `A`. Quando c'è il tempo, `A.vx`, `A.vy`, `A.speed` danno la velocità di un corpo e `A.ax`, `A.ay`, `A.acc` la sua accelerazione, calcolate dal suo moto; `A.omega` e `A.alpha` la velocità e l'accelerazione angolare (rad/s, rad/s²). `A.F.work` e `A.F.power` sono il lavoro di una forza dall'inizio e la sua potenza; `M.z` è il valore di un momento con il segno (positivo in senso antiorario).
 
 ### Direzioni (`dir`)
 
@@ -107,16 +116,23 @@ Con `"forces": "auto"` su un corpo (`particle`, `block`, `ball`, `cart`, `rod`, 
 | Nome | Forza | Quando | Modulo (indicativo) |
 | :--- | :--- | :--- | :--- |
 | `P` | peso | sempre, nel centro di massa | $mg$ |
-| `N` | reazione normale | il corpo è appoggiato (`on`) | bilancia le altre forze perpendicolari alla superficie: $mg\cos\alpha$ da solo, di più con un corpo sopra o una spinta verso il basso; zero se il corpo viene sollevato |
+| `N` | reazione normale | il corpo è appoggiato (`on`) | bilancia le altre forze perpendicolari alla superficie: $mg\cos\alpha$ da solo, di più con un corpo sopra o una spinta verso il basso; zero se il corpo viene sollevato; se il corpo accelera, $m\vec a$ meno le altre forze |
 | `N_B` | spinta di un corpo `B` appoggiato sopra | `B` ha `"on"` uguale a questo corpo | opposta alla normale di `B` |
 | `f` | attrito | `mu` (sul corpo o sulla superficie), `friction`, `moving` | statico: bilancia le altre forze lungo la superficie, al massimo $\mu N$; dinamico: $\mu N$ |
-| `T`, `T1`, `T2` | tensione | una per ogni fune attaccata al corpo; il filo di un pendolo | peso di ciò che pende (la media se pendono entrambi i capi); pendolo: $mg\cos\theta$ |
+| `T`, `T1`, `T2` | tensione | una per ogni fune attaccata al corpo; il filo di un pendolo | dall'equilibrio della figura, anche con più funi; pendolo: $mg\cos\theta$, più $mv^2/L$ se si muove |
+| `F_B` | spinta di un corpo `B` accanto | con il risolutore, tra corpi sulla stessa superficie | dalla soluzione |
+| `f_B` | attrito di `B` su questo corpo | `B` è appoggiato sopra, con attrito | opposto all'attrito di `B` |
+| `Fa` | resistenza dell'aria | `"air": { "b": … }` o `{ "k": … }` | $bv$ o $kv^2$, contro la velocità |
+| `Fg`, `Fg_B` | attrazione gravitazionale | `"gravity": "universal"`, al posto di `P` | $Gm_1m_2/r^2$ |
+| `R` | reazione del perno | asta con `pivot` | dall'equilibrio, o dal moto |
+| `N1`, `f1`, … | reazioni degli appoggi | asta con `supports` | dall'equilibrio |
 | `Fel`, `Fel1` | forza elastica | una per ogni molla attaccata (servono `k` e `rest`) | $k\,\lvert L - L_0\rvert$ |
 
-Le direzioni seguono la geometria. Normale e attrito statico sono esatti per un corpo fermo sulla sua superficie, perché bilanciano le altre forze; la tensione segue una regola da libro di testo, non la soluzione delle equazioni del moto: per un valore esatto si usa `mag` in `override`. Opzioni del corpo:
+Le direzioni seguono la geometria. Normale e attrito statico sono quelli che servono a dare al corpo la sua accelerazione (zero se è fermo); tensioni, perni e appoggi escono dall'equilibrio della figura. Se la figura non può essere in equilibrio (due pesi diversi su una carrucola) la tensione segue una regola da libro di testo, con un avviso se se ne mostra il valore: quello vero lo dà `"magnitudes": "solve"`. Opzioni del corpo:
 
 - `"exclude": ["f"]` toglie alcune forze; `"override": { "N": { "label": "\\vec R" }, "*": { "hidden": true } }` cambia le opzioni di una forza o di tutte (`*`); `"add": [ {...} ]` aggiunge forze scritte a mano;
 - `"friction": "static"` (default) / `"kinetic"` / `"none"`; per l'attrito dinamico `"moving"` indica il verso del moto (`up`, `down`, `left`, `right`). L'attrito statico non ha bisogno di indicazioni: il verso viene dalle altre forze;
+- `"acc": [ax, ay]` è l'accelerazione (m/s²) di un corpo in una figura ferma: un'auto in una curva sopraelevata, un ascensore;
 - `"applyAt": "physical"` (default) mette normale e attrito nel punto di contatto, la tensione nel punto della fune e la forza elastica nel punto della molla; `"center"` mette tutto nel centro di massa. Vale anche come opzione globale. Il peso è sempre nel centro di massa.
 
 Le forze automatiche sono forze come le altre: si scompongono con `"vector": "A.P"` e si nascondono o si mostrano con i pulsanti.
@@ -157,6 +173,7 @@ Con `"time"` la scena ha un orologio: pulsanti avvia/pausa e ricomincia, uno sli
 | `max` | 10 | durata (s), anche un'espressione |
 | `dt` | 1/240 | passo di integrazione (s) |
 | `speed` | 1 | velocità di riproduzione iniziale |
+| `duration` | | secondi che impiega la riproduzione di tutto il moto; automatica (20 s) per i moti oltre i 5 minuti senza `speed` |
 | `loop` | `false` | `true` ricomincia, `"bounce"` torna indietro |
 | `autoplay` | `false` | parte da sola la prima volta che la scena è visibile |
 | `stopWhen` | | condizione che termina il moto (`"y < 0"`) |
@@ -175,7 +192,7 @@ Con l'orologio fantasmi e traccia compaiono man mano (`"upTo": "now"`); senza `"
 
 ### Grafici, energia e valori
 
-`"readouts"` scrive sotto la scena una riga di valori che seguono il tempo e gli slider. Una stringa è un'espressione, con sé stessa come etichetta: `"t"`, `"A.speed"` (l'unità è indovinata per `t`, velocità e accelerazioni). Un oggetto dà etichetta, unità e cifre: `{ "label": "N", "value": "A.N.mag", "unit": "N", "digits": 1 }`. Con `"hidden": true` il valore parte nascosto e compare con un pulsante `reveal` (`"targets": ["type:readout"]`, o l'`id` del valore).
+`"readouts"` scrive sotto la scena una riga di valori che seguono il tempo e gli slider. Una stringa è un'espressione, con sé stessa come etichetta: `"t"`, `"A.speed"` (l'unità è indovinata per `t`, velocità, accelerazioni, lavoro e potenza). Un oggetto dà etichetta, unità e cifre: `{ "label": "N", "value": "A.N.mag", "unit": "N", "digits": 1 }`. I numeri da un milione in su sono scritti con le potenze di dieci; `"sci": true` lo chiede sempre. Con `"hidden": true` il valore parte nascosto e compare con un pulsante `reveal` (`"targets": ["type:readout"]`, o l'`id` del valore).
 
 `"graphs"` disegna sotto la scena grafici del moto con il motore dei grafici:
 
@@ -194,7 +211,9 @@ Con l'orologio fantasmi e traccia compaiono man mano (`"upTo": "now"`); senza `"
 
 Le espressioni sono valutate su tutto il moto già calcolato, quindi leggono stato, parametri e valori degli oggetti (`A.speed`, `A.N.mag`). Nelle equazioni del moto (`ode`) invece si usano solo parametri e variabili di stato.
 
-Un oggetto `energy` disegna in un riquadro le barre delle energie di un corpo o di un sistema (`"of": ["A", "B"]`): `K` cinetica, `Ug` potenziale gravitazionale ($mgy$ del centro di massa, rispetto a `zero`), `Uel` elastica (le molle attaccate ai corpi, con `k` e `rest`), `Q` energia persa dall'inizio (attrito, resistenza dell'aria), oppure barre libere `{ "label": "W", "value": "..." }`. `"total": true` aggiunge $E$, la somma di `K`, `Ug` e `Uel` tra quelle mostrate. Tutte le barre hanno la stessa scala, quella del valore più grande nel moto. Con `"drag": "h0"` (un parametro) il livello zero di $U_g$ è una linea tratteggiata che si trascina.
+Un oggetto `energy` disegna in un riquadro le barre delle energie di un corpo o di un sistema (`"of": ["A", "B"]`): `K` cinetica (compresa quella di rotazione, se non si mostra `Kr` a parte), `Kr` cinetica di rotazione, `Ug` potenziale gravitazionale ($mgy$ del centro di massa, rispetto a `zero`; $-Gm_1m_2/r$ con la gravitazione universale), `Uel` elastica (le molle attaccate ai corpi, con `k` e `rest`), `W` lavoro delle forze scritte a mano dall'inizio, `Q` energia dissipata dall'inizio (attrito, resistenza dell'aria: $E_0 + W - E$), oppure barre libere `{ "label": "W", "value": "..." }`. `"total": true` aggiunge $E$, la somma di `K`, `Ug` e `Uel` tra quelle mostrate. Tutte le barre hanno la stessa scala, quella del valore più grande nel moto. Con `"drag": "h0"` (un parametro) il livello zero di $U_g$ è una linea tratteggiata che si trascina.
+
+Un oggetto `energy-chart` è il diagramma lavoro-energia: energie iniziali, lavoro esterno, energie finali con la variazione di energia interna `Uint`. I valori si scrivono (`"initial": { "Ug": "m*g*h" }, "work": 0, "final": { "K": "…" }`) oppure si leggono dal moto di `of`, tra gli istanti `from` e `to` (`"now"` segue l'orologio). `Uint`, se manca, chiude il bilancio; se è scritta e i conti non tornano compare un avviso. `"blank": true` lascia le colonne vuote per gli studenti, `"equation": true` scrive l'equazione, `"button"` lo nasconde dietro un pulsante.
 
 ### Scene viste dall'alto
 
@@ -204,14 +223,21 @@ Una strada (`road`) è un percorso con una larghezza e delle corsie. Con `"follo
 
 ### Risolutore («magnitudes»: «solve»)
 
-Con `"magnitudes": "solve"` i corpi con `"forces": "auto"` la cui posizione non dipende già dal tempo si muovono da soli secondo $\vec F = m\vec a$. Ogni corpo ha una sola direzione di moto:
+Con `"magnitudes": "solve"` i corpi con `"forces": "auto"` la cui posizione non dipende già dal tempo si muovono da soli secondo $\vec F = m\vec a$. Un corpo appoggiato o appeso ha una sola direzione di moto:
 
 - appoggiato (`on`) su un suolo, un piano inclinato o un tavolo: lungo la superficie;
+- appoggiato su un percorso curvo (`path`): lungo la curva, finché la normale non si annulla; poi vola. `"hold": true` lo tiene attaccato, `"side"` (`left`/`right`) sceglie il lato;
 - appeso a una fune (senza `on`): lungo la fune.
+
+Un corpo senza appoggi né funi cade o vola liberamente, anche attaccato a una molla (`"v0": [vx, vy]`). Un'asta o un disco con un perno ruota, con i corpi che porta (`omega0` è la velocità angolare iniziale). Una palla o un disco con attrito rotola, e slitta se l'attrito statico non basta; `"roll": false` lo impedisce, `inertia` è la forma (`sphere`, `hollow-sphere`, `disk`, `ring`) o un valore in kg·m². Corpi sulla stessa superficie si spingono quando si toccano; un blocco appoggiato su un altro è trascinato dall'attrito; un muro ferma chi lo tocca. Le carrucole con `mass` hanno inerzia, quelle fissate a un corpo si muovono con lui.
 
 Le funi sono inestensibili e tese (una fune che dovrebbe spingere si allenta). A ogni istante il risolutore calcola accelerazioni, tensioni e attrito statico; la normale bilancia le forze perpendicolari alla superficie. Se l'attrito statico necessario supera $\mu_s N$ il corpo scivola e l'attrito diventa dinamico, $\mu_k N$ contro il moto (`mu` è $\mu_s$, `muK` è $\mu_k$, di default uguale). Un corpo che rallenta fino a fermarsi resta fermo se l'attrito statico basta. Le molle si allungano con il moto; le altre forze scritte a mano sul corpo possono dipendere dal tempo. `"v0"` dà la velocità iniziale lungo la direzione di moto. Il moto si ferma quando un corpo arriva alla fine della sua superficie, alla carrucola o al suolo.
 
-Le forze automatiche prendono i valori della soluzione e si leggono nelle espressioni (`A.T.mag`, `A.f.mag`); `A.ax`, `A.ay`, `A.acc` danno l'accelerazione. Per un pendolo la tensione diventa $mg\cos\theta + mv^2/L$. Cosa non è risolto (corpi appoggiati su altri corpi, superfici curve, corpi con più funi senza superficie) resta schematico, con un avviso.
+Le forze automatiche prendono i valori della soluzione e si leggono nelle espressioni (`A.T.mag`, `A.f.mag`); `A.ax`, `A.ay`, `A.acc` danno l'accelerazione. Per un pendolo la tensione diventa $mg\cos\theta + mv^2/L$. Il risolutore non tratta gli urti (il moto si ferma quando due corpi si incontrano), i piani inclinati liberi di muoversi, i corpi che si ribaltano: quello che non sa risolvere resta schematico, con un avviso.
+
+### Gravitazione e unità
+
+Con `"gravity": "universal"` ogni corpo con `mass` attrae gli altri; quelli con `"forces": "auto"` e una posizione numerica si muovono (con `"magnitudes": "solve"`), gli altri restano fermi. Il moto si ferma quando due corpi con un raggio in metri si toccano. I conti sono sempre nel SI: `units` cambia solo come sono scritti tempo (orologio e grafici), quote, valori dei vettori, energie e i `readouts` di una sola proprietà (`"S.speed"`). Le grandezze sono `time`, `length`, `velocity`, `acceleration`, `force`, `momentum`, `energy`, `power`; il valore è un'unità nota (`"h"`, `"giorni"`, `"anni"`, `"km"`, `"UA"`, `"km/s"`, `"kJ"`, …) oppure `{ "label": "TJ", "value": 1e12 }`. Nei grafici le espressioni restano nel SI: si scrive `"S.speed/1000"`.
 
 ### Preset e macro
 
@@ -225,6 +251,9 @@ Le forze automatiche prendono i valori della soluzione e si leggono nelle espres
 | `projectile` | moto parabolico, traccia, velocità con le componenti | `v0`, `angle`, `h`, `components`, `ghosts` |
 | `atwood` | macchina di Atwood risolta | `m1`, `m2` |
 | `table-pulley` | tavolo, carrucola e massa appesa, risolti | `m1`, `m2`, `mu` |
+| `loop` | giro della morte da una rampa, con le energie | `h`, `radius`, `mass`, `energy` |
+| `rolling` | sfera, cilindro e anello che rotolano in gara | `angle`, `mu`, `shapes` |
+| `orbit` | satellite attorno alla Terra | `h` (km), `k` (velocità in multipli di quella circolare), `areas`, `view` (m) |
 | `car-curve` | auto in curva vista dall'alto, con slittamento | `v`, `mu`, `radius`, `skid` |
 
 Tutto ciò che il blocco scrive vince sul preset: le chiavi globali lo sostituiscono, i parametri si uniscono per nome (`"params": { "m1": { "max": 10 } }`), gli oggetti per `id` (`{ "id": "A", "mass": 5 }` cambia solo la massa del blocco; `{ "id": "A", "remove": true }` lo toglie); gli altri oggetti si aggiungono. Gli id degli oggetti dei preset si vedono con `"debug": true`.
@@ -2107,7 +2136,7 @@ Chiavi scritte male (con suggerimento), opzioni e tipi non ancora implementati, 
   "params": { "theta": { "min": 0, "max": 90, "val": 30 } },
   "objects": [
     { "type": "partcle", "at": [1, 1] },
-    { "type": "moment", "of": "s" },
+    { "type": "person", "at": [7, 1] },
     { "id": "A", "type": "block", "at": [3, 1] },
     { "type": "label", "at": "A.tpo", "text": "?" },
     { "type": "particle", "at": [5, 2], "raduis": 4 },

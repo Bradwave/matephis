@@ -212,7 +212,14 @@ export class Resolver {
         if (state.values) return state.values;
         if (state.vec) {
             const a = angleOf(state.vec);
-            return { x: state.vec.x, y: state.vec.y, z: state.vec.z || 0, mag: len3(state.vec), angle: a, rad: a, deg: a * 180 / Math.PI };
+            const out = { x: state.vec.x, y: state.vec.y, z: state.vec.z || 0, mag: len3(state.vec), angle: a, rad: a, deg: a * 180 / Math.PI };
+            const tl = this.timeline;
+            if (tl && tl.hasWork && tl.hasWork(obj)) {
+                // Looked up when read: while the run is sampled the work at this instant comes after the force
+                Object.defineProperty(out, 'work', { get: () => tl.workAt(obj, tl.t).work, enumerable: true });
+                Object.defineProperty(out, 'power', { get: () => tl.workAt(obj, tl.t).power, enumerable: true });
+            }
+            return out;
         }
         const a = state.angle || 0;
         const out = { x: state.pos.x, y: state.pos.y, angle: a, rad: a, deg: a * 180 / Math.PI };
