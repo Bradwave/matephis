@@ -174,7 +174,6 @@ export class MatephisPhysics {
         // Free-body diagrams and energy charts go in panels under the scene
         this.panelHost = document.createElement('div');
         this.panelHost.className = 'matephis-physics-panels';
-        if (this.look && this.look.dark) this.look.mountStage(this.panelHost);
         this.wrapper.appendChild(this.panelHost);
 
         // Buttons from "controls", then the ones objects bring ("button" on a free-body diagram)
@@ -353,7 +352,6 @@ export class MatephisPhysics {
         this.padding = typeof cfg.padding === 'number' ? cfg.padding : 12;
         this.plotStage = document.createElement("div");
         this.plotStage.className = "matephis-plot-stage";
-        if (this.look) this.look.mountStage(this.plotStage);
         (this.stageHost || this.wrapper).appendChild(this.plotStage);
         if (!this.viewDefs) {
             this.width = Math.max(50, targetWidth);
@@ -569,7 +567,7 @@ export class MatephisPhysics {
 
     /** Dark theme? Hosts can override with MatephisPhysics.isDarkHook = () => boolean. */
     _isDark() {
-        if (this.config.theme === 'dark' || (this.look && this.look.dark)) return true;
+        if (this.config.theme === 'dark') return true;
         if (typeof MatephisPhysics.isDarkHook === 'function') return !!MatephisPhysics.isDarkHook();
         const themed = this.wrapper && typeof this.wrapper.closest === 'function' ? this.wrapper.closest('[data-theme]') : null;
         if (themed) return themed.getAttribute('data-theme') === 'dark';
@@ -601,7 +599,7 @@ export class MatephisPhysics {
      * Text with a halo; "$...$" goes through MathJax when the page loads it.
      * A label with a TeX command and no "$" ("\\vec F") is treated as math.
      */
-    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color, size, weight = 'normal', parent, halo: outlined = true } = {}) {
+    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color, size, weight = 'normal', parent } = {}) {
         // Halo and default ink from the plot chrome tokens (--mp-plot-halo, --mp-plot-axis, #128)
         const chrome = chromeColors(this);
         if (!color) color = chrome.axis;
@@ -617,16 +615,14 @@ export class MatephisPhysics {
                 "dominant-baseline": baseline, fill: color, "font-size": `${fontSize}px`, "font-weight": weight,
             }, parent);
             t.textContent = str;
-            if (outlined) {
-                t.style.paintOrder = "stroke";
-                t.style.stroke = chrome.halo;
-                t.style.strokeWidth = "2.5px";
-            }
+            t.style.paintOrder = "stroke";
+            t.style.stroke = chrome.halo;
+            t.style.strokeWidth = "2.5px";
             return t;
         };
         if (str.includes('$') && texReady(this)) {
             // Formulas get the same outline as plain labels unless "labelHalo": false
-            const halo = outlined && this.config.labelHalo !== false ? { color: chrome.halo } : null;
+            const halo = this.config.labelHalo !== false ? { color: chrome.halo } : null;
             return renderMathJaxLabel(toTeX(str), x, y, fontSize, color, anchor, baseline, parent, plain, { halo, owner: this });
         }
         return plain();
@@ -709,7 +705,6 @@ export class MatephisPhysics {
 
         this._svg("rect", { x: 0, y: 0, width: this.width, height: this.height, fill: "none", class: "matephis-plot-bg" }, this.bgGroup);
 
-        if (this.look) this.look.drawPaper(cs, this.gridGroup);
         this._drawGrid(cs);
         this._drawAxes(cs);
         this._notes = [];

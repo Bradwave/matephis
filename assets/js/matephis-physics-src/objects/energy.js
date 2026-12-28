@@ -177,8 +177,7 @@ const energy = {
             const h = Math.abs(v) * k;
             const y = v >= 0 ? base - h : base;
             const color = b.outline ? ctx.ink : b.color ? ctx.color(b.color) : colors[b.key] || ctx.paletteColor(0);
-            if (ctx.look && !b.outline && h > 0.5) ctx.look.energyBar(ctx, g, x, y, barW, h, color);
-            else ctx.svg('rect', b.outline
+            ctx.svg('rect', b.outline
                 ? { x, y, width: barW, height: Math.max(h, 0.5), fill: 'none', stroke: color, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }
                 : { x, y, width: barW, height: Math.max(h, 0.5), fill: color, opacity: 0.85 }, g);
             ctx.text(x + barW / 2, H - bottom + 8, `$${b.label}$`, { anchor: 'middle', baseline: 'hanging', color: b.outline ? ctx.ink : color, size: 14, parent: g });
