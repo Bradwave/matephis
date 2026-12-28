@@ -9,9 +9,11 @@
  */
 import { angleValue, angleLiteralWarning } from './angles.js';
 import { parseRef } from './anchors.js';
-import { add, sub, scale, norm, perp, fromAngle, angleOf, len, len3, rotate } from './vec.js';
+import { add, sub, scale, norm, perp, fromAngle, angleOf, len, len3, rotate, cross } from './vec.js';
 import { expandAutoForces } from '../objects/autoforces.js';
 import { aliasId } from './compiler.js';
+import { equilibrium } from './statics.js';
+import { nearestOnCurve } from './geometry.js';
 import { matchesNotAfter } from '../../matephis-plot-src/parser/not-after.js';
 
 const WORLD_FRAME = { t: { x: 1, y: 0, z: 0 }, n: { x: 0, y: 1, z: 0 }, labels: ['x', 'y'] };
@@ -37,7 +39,7 @@ export class Resolver {
         this.angleUnit = angleUnit;
         this.config = config;
         this.warn = warn;
-        this.objects = expandShortcuts(expandAutoForces(objects, config.plane));
+        this.objects = expandShortcuts(expandAutoForces(objects, config.plane, config));
         this.byId = new Map();
         this.objects.forEach(o => { if (o.id && !this.byId.has(o.id)) this.byId.set(o.id, o); });
         this.ids = [...this.byId.keys()];
@@ -48,7 +50,7 @@ export class Resolver {
         this.view = { xMin: 0, xMax: 10, yMin: 0, yMax: 5 };
         /** Set by the scene when it has time: current t, kinematics, tracks, ghosts. */
         this.timeline = null;
-        /** With "magnitudes": "solve", set by the simulation: id -> {q, e}, how far it moved bodies */
+        /** With "magnitudes": "solve", set by the simulation: where it moved bodies (Solver.drive) */
         this.drive = null;
         this.solveNow = null;
     }
@@ -65,6 +67,7 @@ export class Resolver {
         this.resolved = {};
         this.faded = new Set();
         this.pairIndex = new Map();
+        this._equilibrium = null;
         this._resolving = true;
         const out = new Map();
         try {
@@ -86,6 +89,7 @@ export class Resolver {
         this.resolved = {};
         this.faded = new Set();
         this.pairIndex = new Map();
+        this._equilibrium = null;
         this._resolving = true;
         try {
             this.objects.forEach(o => this._resolveObject(o));
@@ -183,8 +187,29 @@ export class Resolver {
         return this._solution;
     }
 
+    /** Tensions and reactions that keep the bodies in balance (statics.js), worked out once per pass. */
+    equilibrium() {
+        if (!this._equilibrium) this._equilibrium = equilibrium(this);
+        return this._equilibrium;
+    }
+
+    /**
+     * Acceleration of a body, as far as the scene says: "acc": [ax, ay] on it
+     * (a figure without time: a lift, a banked curve), else from its motion.
+     */
+    accOf(id) {
+        const o = this.byId.get(id);
+        if (o && o.acc !== undefined) {
+            if (Array.isArray(o.acc) && o.acc.length === 2) return { x: this.num(o.acc[0], `${id} acc`), y: this.num(o.acc[1], `${id} acc`), z: 0 };
+            this.warn(`${describe(o)}: "acc" is a vector, [ax, ay] in m/s²`);
+        }
+        const k = this.timeline && this.timeline.kin.get(id);
+        return k ? k.a : { x: 0, y: 0, z: 0 };
+    }
+
     /** What expressions read of an object: A.x, A.angle, A.speed, F.mag... */
     _values(obj, state) {
+        if (state.values) return state.values;
         if (state.vec) {
             const a = angleOf(state.vec);
             return { x: state.vec.x, y: state.vec.y, z: state.vec.z || 0, mag: len3(state.vec), angle: a, rad: a, deg: a * 180 / Math.PI };
@@ -195,7 +220,7 @@ export class Resolver {
         if (k) {
             Object.assign(out, {
                 vx: k.v.x, vy: k.v.y, speed: Math.hypot(k.v.x, k.v.y),
-                ax: k.a.x, ay: k.a.y, acc: Math.hypot(k.a.x, k.a.y),
+                ax: k.a.x, ay: k.a.y, acc: Math.hypot(k.a.x, k.a.y), omega: k.omega, alpha: k.alpha,
             });
         }
         return out;
@@ -320,12 +345,48 @@ export class Resolver {
         return { pos: point, angle: angleOf(t), frame: { t, n: perp(t) }, support: null, contact: null, pathTangent: tangent };
     }
 
+    /**
+     * Resting on a curved path (a hill, a loop): on the side that is up where
+     * the body starts, or "side": "left" | "right" of the way the path runs.
+     * The centre runs along the parallel curve at height `lift`.
+     */
+    _onTrack(obj, path, lift, extra, d, where) {
+        const u = obj.pos !== undefined ? this.num(obj.pos, `${where} pos`) : 0.5;
+        if (!isFinite(u)) return null;
+        const L = path.length;
+        const s0 = Math.min(Math.max(obj.posUnit === 'm' ? u : u * L, 0), L);
+        const foot = path.at(s0);
+        const left = perp(foot.tangent);
+        const side = obj.side === 'left' ? 1 : obj.side === 'right' ? -1 : left.y >= -1e-9 ? 1 : -1;
+        const curve = lift ? path.offsetCurve(side * lift) : path;
+        if (!curve) {
+            this.warn(`${where}: too large for the bends of '${obj.on}'`);
+            return null;
+        }
+        const start = lift ? nearestOnCurve(curve, add(foot.point, scale(left, side * lift)), s0 / L) : s0;
+        const track = { track: curve, trackSide: side, trackS: start, trackLift: lift };
+        if (d && d.flying) {
+            // It keeps the way it was turned when it left the path
+            const t = rotate(scale(curve.at(Math.min(Math.max(d.s, 0), curve.length)).tangent, side), extra);
+            return { pos: d.flying, angle: angleOf(t), frame: { t, n: perp(t) }, support: null, contact: null, roll: d.roll, ...track };
+        }
+        let s = d ? d.s : start;
+        s = path.closed ? ((s % curve.length) + curve.length) % curve.length : Math.min(Math.max(s, 0), curve.length);
+        const { point, tangent } = curve.at(s);
+        // The frame's x axis runs along the body's base, its y axis away from the path, as on straight surfaces
+        const t0 = scale(tangent, side), n0 = scale(perp(tangent), side);
+        const t = rotate(t0, extra), n = rotate(n0, extra);
+        return { pos: point, angle: angleOf(t), frame: { t, n }, support: obj.on, contact: sub(point, scale(n0, lift)), roll: d && d.roll, arc: side * s, ...track };
+    }
+
     place(obj, lift, where = describe(obj)) {
         const extra = obj.angle !== undefined ? this.angle(obj.angle, `${where} angle`) : 0;
         if (obj.follow !== undefined) return this._follow(obj, extra, where);
         if (obj.on !== undefined) {
             const sup = this.state(obj.on);
             const supObj = this.byId.get(obj.on);
+            const d = this.drive && this.drive.get(obj.id);
+            if (sup && !sup.surface && sup.offsetCurve) return this._onTrack(obj, sup, lift, extra, d, where);
             if (!supObj) {
                 this.warn(`${where}: no object with id '${obj.on}' to rest on`);
                 return null;
@@ -337,11 +398,10 @@ export class Resolver {
             let u = obj.pos !== undefined ? this.num(obj.pos, `${where} pos`) : 0.5;
             if (obj.posUnit === 'm') u = sup.surfaceLength > 0 ? u / sup.surfaceLength : 0;
             // Moved along the surface by Newton's law
-            const d = this.drive && this.drive.get(obj.id);
             if (d && sup.surfaceLength > 0) u += d.q / sup.surfaceLength;
             const s = sup.surface(u);
             const t = rotate(s.tangent, extra), n = rotate(s.normal, extra);
-            return { pos: add(s.point, scale(s.normal, lift)), angle: angleOf(t), frame: { t, n }, support: obj.on, contact: s.point };
+            return { pos: add(s.point, scale(s.normal, lift)), angle: angleOf(t), frame: { t, n }, support: obj.on, contact: s.point, roll: d && d.roll, arc: (cross(s.tangent, s.normal) > 0 ? 1 : -1) * u * (sup.surfaceLength || 0) };
         }
         if (obj.at === undefined) {
             this.warn(`${where}: needs 'at' or 'on'`);
@@ -349,11 +409,11 @@ export class Resolver {
         }
         let p = this.point(obj.at, `${where} at`);
         if (!p) return null;
-        // Moved along its rope by Newton's law
+        // Moved by Newton's law: along its rope, or freely
         const d = this.drive && this.drive.get(obj.id);
-        if (d) p = add(p, scale(d.e, d.q));
+        if (d && (d.d || d.e)) p = add(p, d.d || scale(d.e, d.q));
         const t = fromAngle(extra);
-        return { pos: p, angle: extra, frame: { t, n: perp(t) }, support: null, contact: null };
+        return { pos: p, angle: extra, frame: { t, n: perp(t) }, support: null, contact: null, roll: d && d.roll, arc: p.x };
     }
 
     // =========================================================================

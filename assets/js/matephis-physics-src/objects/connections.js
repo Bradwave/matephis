@@ -13,8 +13,9 @@ import { polyline, hatch, colorStyle } from '../core/draw.js';
 import { argNum, argAngle, massOf, circlePoints } from './shared.js';
 import { AUTO_KEYS } from './autoforces.js';
 
+/** Pulley: with a `mass` (or `inertia`) it takes part in the motion solved, and shows how much it has turned. */
 const pulley = {
-    keys: ['radius', 'hangFrom', 'fixed'],
+    keys: ['radius', 'hangFrom', 'fixed', 'inertia'],
     layer: 'bodies',
     anchorNames: [...ROUND_ANCHORS, 'axle'],
     resolve(obj, r) {
@@ -22,7 +23,9 @@ const pulley = {
         const rad = obj.radius !== undefined ? r.num(obj.radius, 'pulley radius') : 0.2;
         if (!c || !(rad > 0)) return null;
         const hang = obj.hangFrom !== undefined ? r.point(obj.hangFrom, 'pulley hangFrom') : null;
-        return { pos: c, com: c, angle: 0, radius: rad, hang, frame: { t: { x: 1, y: 0, z: 0 }, n: { x: 0, y: 1, z: 0 }, labels: ['x', 'y'] }, mass: massOf(obj, r) };
+        const d = r.drive && r.drive.get(obj.id);
+        const turn = d && d.turn ? { turn: d.turn } : {};
+        return { pos: c, com: c, angle: 0, radius: rad, hang, ...turn, frame: { t: { x: 1, y: 0, z: 0 }, n: { x: 0, y: 1, z: 0 }, labels: ['x', 'y'] }, mass: massOf(obj, r) };
     },
     anchor(st, name, arg, r) {
         if (name === 'rim') {
@@ -37,6 +40,10 @@ const pulley = {
         const style = colorStyle(obj.color && ctx.color(obj.color));
         if (st.hang) polyline(ctx, [st.hang, st.pos], { class: 'mp-ink', 'stroke-width': 2.2, style }, g);
         ctx.svg('circle', { cx: c.x, cy: c.y, r: st.radius * ctx.pxPerMetre, class: 'mp-body', 'stroke-width': 1.6, style }, g);
+        if (obj.mass !== undefined || obj.inertia !== undefined) {
+            const m = ctx.map(add(st.pos, fromAngle((st.turn || 0) + Math.PI / 2, st.radius)));
+            ctx.svg('line', { x1: c.x, y1: c.y, x2: m.x, y2: m.y, class: 'mp-ink', 'stroke-width': 1.4 }, g);
+        }
         ctx.svg('circle', { cx: c.x, cy: c.y, r: 3, class: 'mp-pin' }, g);
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
         if (obj.label) ctx.text(c.x + st.radius * ctx.pxPerMetre + 8, c.y, obj.label, { anchor: 'start', color: ctx.ink, parent: g });
@@ -161,7 +168,7 @@ const pendulum = {
         const bob = add(pivot, { x: L * Math.sin(th), y: -L * Math.cos(th), z: 0 });
         const t = { x: Math.cos(th), y: Math.sin(th), z: 0 };
         return {
-            pos: bob, com: bob, angle: th, pivot, bob, length: L, bobRadius: br, bobCfg,
+            pos: bob, com: bob, angle: th, turn: th, pivot, bob, length: L, bobRadius: br, bobCfg,
             frame: { t, n: perp(t), labels: ['t', 'n'] }, mass: massOf(obj, r),
             // Counter-clockwise from the first side to the second: swap for a swing to the left
             angleSpec: th >= 0 ? { vertex: pivot, a1: -Math.PI / 2, a2: th - Math.PI / 2 } : { vertex: pivot, a1: th - Math.PI / 2, a2: -Math.PI / 2 },

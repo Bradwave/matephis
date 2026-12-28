@@ -4,15 +4,32 @@
  * its own rotated frame plus a frame (tangent / normal) used by directions
  * like "normal" and by decomposition. Lengths are metres.
  */
-import { add, sub, lerp, fromLocal, fromAngle, perp, norm, dist, angleOf } from '../core/vec.js';
+import { add, sub, lerp, fromLocal, fromAngle, perp, norm, dist, angleOf, rotate } from '../core/vec.js';
 import { boxAnchor, roundAnchor, BOX_ANCHORS, ROUND_ANCHORS } from '../core/anchors.js';
 import { polyline, colorStyle } from '../core/draw.js';
-import { argNum, argAngle, SURFACE_LABELS, massOf, circlePoints } from './shared.js';
+import { argNum, argAngle, SURFACE_LABELS, massOf, circlePoints, straightSurface, normalTowards } from './shared.js';
 import { AUTO_KEYS } from './autoforces.js';
+import { rodSupports } from '../core/statics.js';
 
 /** Frame of a placed body: the surface frame when it rests on one. */
 function bodyFrame(place) {
     return { t: place.frame.t, n: place.frame.n, labels: place.support ? SURFACE_LABELS : ["x'", "y'"] };
+}
+
+/** What a body keeps of its placement: where on a surface or a curved path it rests (see Resolver.place). */
+function placed(p) {
+    const out = { support: p.support, contact: p.contact };
+    if (p.track) Object.assign(out, { track: p.track, trackSide: p.trackSide, trackS: p.trackS, trackLift: p.trackLift });
+    return out;
+}
+
+/**
+ * Angle a round body has turned by rolling: from the solver, or with
+ * "roll": true from the distance covered on its surface (or along x).
+ */
+function rolled(obj, p, radius) {
+    if (typeof p.roll === 'number') return p.roll;
+    return obj.roll === true && p.arc !== undefined ? -p.arc / radius : null;
 }
 
 function bodyStyle(obj, ctx) {
@@ -36,7 +53,7 @@ const particle = {
     resolve(obj, r) {
         const p = r.place(obj, 0);
         if (!p) return null;
-        return { pos: p.pos, com: p.pos, angle: p.angle, frame: bodyFrame(p), support: p.support, contact: p.contact, mass: massOf(obj, r) };
+        return { pos: p.pos, com: p.pos, angle: p.angle, frame: bodyFrame(p), ...placed(p), mass: massOf(obj, r) };
     },
     anchor(st, name) {
         return name === 'center' || name === 'com' ? st.pos : null;
@@ -67,7 +84,7 @@ const block = {
         const tl = boxAnchor(p.pos, p.angle, w, h, 'tl'), tr = boxAnchor(p.pos, p.angle, w, h, 'tr');
         const t = norm(sub(tr, tl));
         return {
-            pos: p.pos, com: p.pos, angle: p.angle, w, h, frame: bodyFrame(p), support: p.support, contact: p.contact, mass: massOf(obj, r),
+            pos: p.pos, com: p.pos, angle: p.angle, w, h, frame: bodyFrame(p), ...placed(p), mass: massOf(obj, r),
             // Another body can rest on the top face
             surface: (u) => ({ point: lerp(tl, tr, u), tangent: t, normal: perp(t) }),
             surfaceLength: w,
@@ -98,7 +115,8 @@ const ball = {
         if (!(rad > 0)) return null;
         const p = r.place(obj, rad);
         if (!p) return null;
-        return { pos: p.pos, com: p.pos, angle: p.angle, radius: rad, frame: bodyFrame(p), support: p.support, contact: p.contact, mass: massOf(obj, r) };
+        const roll = rolled(obj, p, rad);
+        return { pos: p.pos, com: p.pos, angle: p.angle, radius: rad, frame: bodyFrame(p), ...placed(p), mass: massOf(obj, r), ...(roll !== null ? { turn: roll } : {}) };
     },
     anchor(st, name, arg, r) {
         if (name === 'rim') {
@@ -110,6 +128,12 @@ const ball = {
     render(obj, st, ctx, g) {
         const c = ctx.map(st.pos);
         ctx.svg('circle', { cx: c.x, cy: c.y, r: st.radius * ctx.pxPerMetre, class: 'mp-body', 'stroke-width': 1.6, style: bodyStyle(obj, ctx) }, g);
+        // Rolling: a radius shows how much it has turned
+        if (st.turn !== undefined) {
+            const m = ctx.map(add(st.pos, fromAngle(st.turn + Math.PI / 2, st.radius)));
+            ctx.svg('line', { x1: c.x, y1: c.y, x2: m.x, y2: m.y, class: 'mp-ink', 'stroke-width': 1.4 }, g);
+            ctx.svg('circle', { cx: c.x, cy: c.y, r: 2, class: 'mp-pin' }, g);
+        }
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
         centerLabel(obj, st, ctx, g);
     },
@@ -132,7 +156,7 @@ const cart = {
         const tl = boxAnchor(p.pos, p.angle, w, h, 'tl'), tr = boxAnchor(p.pos, p.angle, w, h, 'tr');
         const t = norm(sub(tr, tl));
         return {
-            pos: p.pos, com: p.pos, angle: p.angle, w, h, wr, axles, frame: bodyFrame(p), support: p.support, contact: p.contact, mass: massOf(obj, r),
+            pos: p.pos, com: p.pos, angle: p.angle, w, h, wr, axles, frame: bodyFrame(p), ...placed(p), mass: massOf(obj, r),
             surface: (u) => ({ point: lerp(tl, tr, u), tangent: t, normal: perp(t) }),
             surfaceLength: w,
         };
@@ -164,12 +188,16 @@ const cart = {
 
 /**
  * Rod: from–to, or `at` (centre) + `length` + `angle`. `pivot` ("start",
- * "center", "end" or a fraction 0–1) draws a hinge pin there.
+ * "center", "end" or a fraction 0–1) draws a hinge pin there. Bodies can rest
+ * `on` it (a plank, a seesaw). "supports" lists the points that hold it up,
+ * for a beam on two trestles or a ladder: fractions of its length, or
+ * { "at": 1, "dir": "left", "friction": true }; they are drawn unless
+ * "showSupports" is false.
  */
 const rod = {
-    keys: ['from', 'to', 'length', 'pivot', 'width', ...AUTO_KEYS],
+    keys: ['from', 'to', 'length', 'pivot', 'width', 'supports', 'showSupports', ...AUTO_KEYS],
     layer: 'bodies',
-    anchorNames: ['start', 'end', 'center', 'com', 'pivot', 'point(u)'],
+    anchorNames: ['start', 'end', 'center', 'com', 'pivot', 'point(u)', 'surface(u)'],
     resolve(obj, r) {
         let a, b;
         if (obj.from !== undefined && obj.to !== undefined) {
@@ -184,13 +212,22 @@ const rod = {
             b = add(c, fromAngle(ang, L / 2));
         }
         if (!a || !b || dist(a, b) < 1e-9) return null;
-        const t = norm(sub(b, a));
+        // Bodies rest on the side that is up at the start, wherever the rod turns
+        const up = normalTowards(a, b, { x: 0, y: 1 });
         let pivot = null;
         if (obj.pivot !== undefined && obj.pivot !== false) {
             const u = obj.pivot === 'start' ? 0 : obj.pivot === 'end' ? 1 : obj.pivot === 'center' || obj.pivot === true ? 0.5 : r.num(obj.pivot, 'rod pivot');
             if (isFinite(u)) pivot = lerp(a, b, u);
         }
-        return { pos: lerp(a, b, 0.5), com: lerp(a, b, 0.5), angle: angleOf(t), a, b, pivot, frame: { t, n: perp(t), labels: ["x'", "y'"] }, mass: massOf(obj, r) };
+        // Turned about its pivot by Newton's law
+        const d = r.drive && r.drive.get(obj.id), turn = d && pivot ? d.turn : 0;
+        if (turn) [a, b] = [a, b].map(p => add(pivot, rotate(sub(p, pivot), turn)));
+        const t = norm(sub(b, a));
+        const { surface, surfaceLength } = straightSurface(a, b, rotate(up, turn));
+        return {
+            pos: lerp(a, b, 0.5), com: lerp(a, b, 0.5), angle: angleOf(t), a, b, pivot, turn: angleOf(t),
+            frame: { t, n: perp(t), labels: ["x'", "y'"] }, mass: massOf(obj, r), surface, surfaceLength,
+        };
     },
     anchor(st, name, arg, r) {
         switch (name) {
@@ -198,8 +235,8 @@ const rod = {
             case 'end': return st.b;
             case 'center': case 'com': return st.pos;
             case 'pivot': return st.pivot;
-            case 'point': {
-                const u = argNum(arg, r, 'point(u)');
+            case 'point': case 'surface': {
+                const u = argNum(arg, r, `${name}(u)`);
                 return isFinite(u) ? lerp(st.a, st.b, u) : null;
             }
         }
@@ -211,6 +248,13 @@ const rod = {
         polyline(ctx, [st.a, st.b], { class: 'mp-ink', 'stroke-width': width + 2, 'stroke-linecap': 'round', style: colorStyle(color) }, g);
         polyline(ctx, [st.a, st.b], { class: 'mp-body-stroke', 'stroke-width': width - 1, 'stroke-linecap': 'round' }, g);
         ctx.obstaclePath([st.a, st.b]);
+        // Vertical supports: small triangles under the rod (a hinge's own symbol is the "hinge" object)
+        if (obj.supports !== undefined && obj.showSupports !== false) {
+            rodSupports(obj, ctx.r, st).filter(s => s && s.dir.y > 0.99).forEach(s => {
+                const c = ctx.map(s.pos), y = c.y + width / 2 + 1;
+                ctx.svg('path', { d: `M${c.x} ${y}L${c.x + 9} ${y + 15}L${c.x - 9} ${y + 15}Z`, class: 'mp-surface', 'stroke-width': 1.4 }, g);
+            });
+        }
         if (st.pivot) {
             const c = ctx.map(st.pivot);
             ctx.svg('circle', { cx: c.x, cy: c.y, r: 3.2, class: 'mp-pin' }, g);
@@ -223,18 +267,28 @@ const rod = {
     },
 };
 
-/** Disk: radius in metres; `rotation` turns a marker radius to show the angle turned. */
+/**
+ * Disk: radius in metres, `at` its centre or resting `on` a surface (a wheel);
+ * `rotation` turns a marker radius to show the angle turned.
+ */
 const disk = {
     keys: ['radius', 'rotation', 'pivot', ...AUTO_KEYS],
     layer: 'bodies',
     anchorNames: [...ROUND_ANCHORS, 'axle'],
     resolve(obj, r) {
-        const c = r.point(obj.at, 'disk at');
         const rad = obj.radius !== undefined ? r.num(obj.radius, 'disk radius') : 0.5;
+        const p = obj.on !== undefined || obj.follow !== undefined ? r.place(obj, rad) : null;
+        const c = p ? p.pos : r.point(obj.at, 'disk at');
         if (!c || !(rad > 0)) return null;
-        const rot = obj.rotation !== undefined ? r.angle(obj.rotation, 'disk rotation') : 0;
+        let rot = obj.rotation !== undefined ? r.angle(obj.rotation, 'disk rotation') : 0;
+        const d = r.drive && r.drive.get(obj.id);
+        if (p) rot += rolled(obj, p, rad) || 0;
+        else if (d && d.turn) rot += d.turn;
         const t = fromAngle(rot);
-        return { pos: c, com: c, angle: rot, radius: rad, frame: { t, n: perp(t), labels: ["x'", "y'"] }, mass: massOf(obj, r) };
+        return {
+            pos: c, com: c, angle: rot, turn: rot, radius: rad, mass: massOf(obj, r),
+            frame: p ? bodyFrame(p) : { t, n: perp(t), labels: ["x'", "y'"] }, ...(p ? placed(p) : {}),
+        };
     },
     anchor(st, name, arg, r) {
         if (name === 'rim') {

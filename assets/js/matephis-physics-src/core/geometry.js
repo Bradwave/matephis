@@ -240,3 +240,58 @@ export function arcLengthMap(f, p0, p1, n = 400) {
         },
     };
 }
+
+/** Distance along a curve ({at, length}) of its point nearest to p, looking first around the fraction u0. */
+export function nearestOnCurve(curve, p, u0 = 0.5) {
+    const L = curve.length, d = (s) => dist(curve.at(Math.min(Math.max(s, 0), L)).point, p);
+    const n = 120;
+    let best = u0 * L, bd = d(best);
+    for (let i = 0; i <= n; i++) {
+        const s = L * i / n, v = d(s);
+        // Equally near on another turn of the path: keep the one asked for
+        if (v < bd - 1e-9 * L) { bd = v; best = s; }
+    }
+    let lo = Math.max(0, best - L / n), hi = Math.min(L, best + L / n);
+    for (let i = 0; i < 60; i++) {
+        const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3;
+        if (d(a) <= d(b)) hi = b; else lo = a;
+    }
+    return (lo + hi) / 2;
+}
+
+/**
+ * Smooth curve through some points (natural cubic spline over the chord
+ * lengths): slope and curvature have no jumps, so a body running along it has
+ * no jumps in acceleration.
+ * @returns {{f: (p: number) => {x, y}, end: number}}
+ */
+export function splineCurve(pts) {
+    const p = pts.filter((q, i) => !i || dist(q, pts[i - 1]) > 1e-9);
+    const n = p.length;
+    const s = [0];
+    for (let i = 1; i < n; i++) s.push(s[i - 1] + dist(p[i], p[i - 1]));
+    const second = (get) => {
+        // Tridiagonal system for the second derivatives, zero at the ends
+        const m = new Array(n).fill(0), c = new Array(n).fill(0);
+        for (let i = 1; i < n - 1; i++) {
+            const h0 = s[i] - s[i - 1], h1 = s[i + 1] - s[i];
+            const rhs = 6 * ((get(p[i + 1]) - get(p[i])) / h1 - (get(p[i]) - get(p[i - 1])) / h0);
+            const w = 2 * (h0 + h1) - h0 * c[i - 1];
+            c[i] = h1 / w;
+            m[i] = (rhs - h0 * m[i - 1]) / w;
+        }
+        for (let i = n - 2; i > 0; i--) m[i] -= c[i] * m[i + 1];
+        return m;
+    };
+    const mx = second(q => q.x), my = second(q => q.y);
+    return {
+        end: s[n - 1],
+        f(v) {
+            let lo = 0, hi = n - 1;
+            while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (s[mid] <= v) lo = mid; else hi = mid; }
+            const h = s[hi] - s[lo], a = (s[hi] - v) / h, b = 1 - a;
+            const k = (m0, m1) => ((a * a * a - a) * m0 + (b * b * b - b) * m1) * h * h / 6;
+            return { x: a * p[lo].x + b * p[hi].x + k(mx[lo], mx[hi]), y: a * p[lo].y + b * p[hi].y + k(my[lo], my[hi]) };
+        },
+    };
+}

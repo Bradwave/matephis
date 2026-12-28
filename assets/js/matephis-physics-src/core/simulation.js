@@ -22,6 +22,9 @@ import { frameMap } from './views.js';
 const DEFAULT_DT = 1 / 240;
 const TRACK_DT = 1 / 60;
 const DIFF_H = 1e-3;
+/** A long run (an orbit) takes at most about this many steps by default, and this many points per path. */
+const MAX_STEPS = 24000;
+const MAX_TRACK = 3000;
 
 /** Default time span for scenes without "time" (static motion diagrams). */
 const STATIC_SPAN = 2;
@@ -32,6 +35,12 @@ const SAMPLES_PER_SECOND = 60;
 const MAX_SAMPLES = 600;
 /** States remembered per run (see _stateAt): a few precomputing passes' worth. */
 const STATE_CACHE_MAX = 8192;
+
+/** Centre of a body, with the angle it has turned. */
+const withTurn = (st) => {
+    const p = st.com || st.pos;
+    return st.turn === undefined ? p : { x: p.x, y: p.y, z: p.z, turn: st.turn };
+};
 
 export class Simulation {
     /**
@@ -53,6 +62,8 @@ export class Simulation {
         this.hasClock = this.cfg.time !== undefined;
         this.t = 0;
         this.signature = null;
+        /** Warnings about the run itself, given again at each draw until it is computed anew */
+        this.runWarnings = [];
         this.run = null;
         this.tEnd = 0;
         this._compile();
@@ -123,8 +134,17 @@ export class Simulation {
     }
 
     get dt() {
-        const v = this.time.dt !== undefined ? this.scene._num(this.time.dt, 'time dt') : DEFAULT_DT;
-        return v > 0 ? v : DEFAULT_DT;
+        const v = this.time.dt !== undefined ? this.scene._num(this.time.dt, 'time dt') : NaN;
+        return v > 0 ? v : Math.max(DEFAULT_DT, (this._span || 0) / MAX_STEPS);
+    }
+
+    /** Time between the points of a path, and step of the differences that give velocities: longer in long runs. */
+    get trackDt() {
+        return Math.max(TRACK_DT, this.tEnd / MAX_TRACK);
+    }
+
+    get diffH() {
+        return Math.min(Math.max(DIFF_H, this.tEnd * 1e-5), this.tEnd / 4);
     }
 
     /** End of the time span: "max", or the latest "to" of ghosts and traces in a static scene. */
@@ -149,17 +169,36 @@ export class Simulation {
         const sig = this._signature();
         if (sig !== this.signature) {
             this.signature = sig;
-            this._compute(view);
+            this.runWarnings = this._collect(() => this._compute(view));
         }
+        this.runWarnings.forEach(w => this._warn(w));
         this.setTime(this.t);
         this._kinematicsNow(view);
         // setTime again: the kinematics moved t back and forth
         this.setTime(this.t);
     }
 
+    /** Runs fn keeping the warnings it raises (the scene's list starts again at every draw). */
+    _collect(fn) {
+        const out = [], scene = this.scene, own = Object.prototype.hasOwnProperty.call(scene, '_addWarning');
+        const add = scene._addWarning;
+        scene._addWarning = (m) => { if (!out.includes(m)) out.push(m); };
+        try {
+            fn();
+        } finally {
+            if (own) scene._addWarning = add; else delete scene._addWarning;
+        }
+        return out;
+    }
+
     _compute(view) {
         const r = this.scene.resolver;
-        const tMax = this._tMax(r.objects);
+        const tMax = this._span = this._tMax(r.objects);
+        // Nothing left of the previous run while this one is worked out
+        this.kin = new Map();
+        this.work = new Map();
+        this.tEnd = 0;
+        r.timeline = null;
         const p = this.scene.params;
         p.t = 0;
         const y0 = this.names.map(n => this.scene._num(this.cfg.state[n], `state ${n}`));
@@ -169,7 +208,7 @@ export class Simulation {
         if (solver) {
             this._scope(y0, 0);
             solver.build(view);
-            y0.push(...solver.initial());
+            y0.push(...solver.settle(solver.initial(), view));
         }
         const f = (y, t) => {
             this._scope(y, t);
@@ -179,7 +218,7 @@ export class Simulation {
         };
         const userStop = this.stopWhen;
         const stopWhen = solver ? (y, t) => solver.stopped(y.slice(nUser)) || (userStop ? userStop(y, t) : false) : userStop;
-        this.run = integrate({ y0, f, dt: this.dt, tMax, events: this.events, stopWhen });
+        this.run = integrate({ y0, f, dt: this.dt, tMax, events: solver ? [...this.events, ...this._solverEvents(view)] : this.events, stopWhen });
         if (this.run.stopped === 'too many events') this._warn('events: too many in a short time (a bounce that never ends?): stopped');
         if (this.run.stopped === 'not finite') this._warn('ode: the state is not finite any more: stopped');
         this.tEnd = this.run.tEnd;
@@ -190,10 +229,10 @@ export class Simulation {
         this.tracks = new Map();
         const traced = [...new Set(r.objects.filter(o => o.type === 'trace' && o.of).map(o => o.of))];
         if (traced.length) {
-            const n = Math.max(1, Math.ceil(this.tEnd / TRACK_DT));
+            const n = Math.max(1, Math.ceil(this.tEnd / this.trackDt));
             traced.forEach(id => this.tracks.set(id, []));
             for (let i = 0; i <= n; i++) {
-                const t = Math.min(this.tEnd, i * TRACK_DT);
+                const t = Math.min(this.tEnd, i * this.trackDt);
                 const states = this._statesAt(t, traced, view);
                 traced.forEach(id => {
                     const st = states.get(id);
@@ -205,6 +244,16 @@ export class Simulation {
         r.objects.filter(o => o.type === 'ghosts' && o.of).forEach(o => this.ghosts.set(o, this._ghosts(o, view)));
         this._frames(view);
         this._sample(view);
+    }
+
+    /** The solver's own events (a body leaving its track), on its part of the state. */
+    _solverEvents(view) {
+        const n = this.names.length;
+        return this.solver.events(view).map(e => ({
+            when: (y, t) => { this.scene.params.t = t; return e.when(y.slice(n)); },
+            apply: (y) => [...y.slice(0, n), ...e.apply(y.slice(n))],
+            label: e.label,
+        }));
     }
 
     /**
@@ -312,10 +361,10 @@ export class Simulation {
             const s0 = this._statesAt(0, [f.of], view).get(f.of);
             if (!s0) { this._warn(`frames '${f.name}': no body '${f.of}'`); return; }
             this.frameStarts.set(f.name, { pos: s0.com || s0.pos, angle: s0.angle || 0 });
-            const n = Math.max(1, Math.ceil(this.tEnd / TRACK_DT));
+            const n = Math.max(1, Math.ceil(this.tEnd / this.trackDt));
             const track = [];
             for (let i = 0; i <= n; i++) {
-                const t = Math.min(this.tEnd, i * TRACK_DT);
+                const t = Math.min(this.tEnd, i * this.trackDt);
                 const st = this._statesAt(t, [f.of], view).get(f.of);
                 if (st) track.push({ t, pos: st.com || st.pos, angle: st.angle || 0 });
             }
@@ -341,7 +390,7 @@ export class Simulation {
     frameAt(frame, t) {
         const track = this.frameTracks && this.frameTracks.get(frame.name);
         if (!track || !track.length) return null;
-        const i = Math.min(track.length - 1, Math.max(0, Math.floor(t / TRACK_DT)));
+        const i = Math.min(track.length - 1, Math.max(0, Math.floor(t / this.trackDt)));
         const a = track[i], b = track[Math.min(track.length - 1, i + 1)];
         const u = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
         const lerp = (x, y) => x + (y - x) * u;
@@ -371,7 +420,7 @@ export class Simulation {
      * (one-sided, still second order, at the start and at the end of the run).
      */
     _kinematics(id, t, view, frame = null) {
-        const h = Math.min(DIFF_H, this.tEnd / 4);
+        const h = this.diffH;
         if (!(h > 0)) return null;
         // In a frame: positions as the frame sees them at each instant (relative velocity, and
         // in a rotating frame the turning too)
@@ -381,7 +430,7 @@ export class Simulation {
             const st = states.get(id);
             if (!st) return null;
             const p = st.com || st.pos;
-            if (!start) return p;
+            if (!start) return withTurn(st);
             const fs = states.get(frame.of);
             const fm = fs && frameMap(frame, { pos: fs.com || fs.pos, angle: fs.angle || 0 }, start);
             return fm ? fm.point(p) : null;
@@ -390,9 +439,22 @@ export class Simulation {
         return this._diff(pos(t0), pos(t0 + h), pos(t0 + 2 * h), t, t0, h);
     }
 
-    /** First of three instants t0, t0 + h, t0 + 2h around t (one-sided at the ends of the run). */
+    /**
+     * First of three instants t0, t0 + h, t0 + 2h around t: one-sided at the
+     * ends of the run and next to an event (a bounce, a body leaving its
+     * track), which changes the velocity at once.
+     */
     _diffStart(t, h) {
-        return t - h < 0 ? 0 : t + h > this.tEnd ? this.tEnd - 2 * h : t - h;
+        let lo = 0, hi = this.tEnd;
+        (this.run ? this.run.events : []).forEach(e => {
+            if (e.t <= t) lo = Math.max(lo, e.t);
+            else hi = Math.min(hi, e.t);
+        });
+        // Two events closer than this: nothing better than the differences across them
+        if (hi - lo < 2 * h) { lo = 0; hi = this.tEnd; }
+        // Not on the event itself: there the state is already the one after it
+        const top = hi < this.tEnd ? hi - h * 1e-6 : hi;
+        return t - h < lo ? lo : t + h > top ? top - 2 * h : t - h;
     }
 
     /** Velocity and acceleration at t from positions at t0, t0 + h, t0 + 2h. */
@@ -402,7 +464,16 @@ export class Simulation {
         // Derivative of the parabola through the three points, at t
         const d = (p, q, r) => ((2 * k - 3) * p - 4 * (k - 1) * q + (2 * k - 1) * r) / (2 * h);
         const az = a.z || 0, bz = b.z || 0, cz = c.z || 0;
+        // Bodies that turn: ω and α, whatever the turns completed in between
+        const spin = {};
+        if (a.turn !== undefined && b.turn !== undefined && c.turn !== undefined) {
+            const near = (x, y) => y - 2 * Math.PI * Math.round((y - x) / (2 * Math.PI));
+            const b1 = near(a.turn, b.turn), c1 = near(b1, c.turn);
+            spin.omega = d(a.turn, b1, c1);
+            spin.alpha = (a.turn - 2 * b1 + c1) / (h * h);
+        }
         return {
+            ...spin,
             v: { x: d(a.x, b.x, c.x), y: d(a.y, b.y, c.y), z: d(az, bz, cz) },
             a: { x: (a.x - 2 * b.x + c.x) / (h * h), y: (a.y - 2 * b.y + c.y) / (h * h), z: (az - 2 * bz + cz) / (h * h) },
         };
@@ -421,9 +492,10 @@ export class Simulation {
         r.objects.forEach(o => {
             if ((o.type === 'velocity' || o.type === 'acceleration') && o.on !== undefined && o.dir === undefined && o.vec === undefined) ids.add(o.on);
             if (this.solver && this.solver.ids.includes(o.id)) ids.add(o.id);
+            // Normal force, friction and tensions follow the acceleration of the body
+            if (o.id && o.forces === 'auto') ids.add(o.id);
             // A frame's body: its acceleration for fictitious forces
             Object.values(this.scene.frameDefs || {}).forEach(f => { if (f.of && f.fictitious) ids.add(f.of); });
-            if (this.cfg.magnitudes === 'solve' && o.type === 'pendulum' && o.id) ids.add(o.id);
             if (o.type === 'energy') [].concat(o.of).forEach(id => { if (typeof id === 'string' && r.objectById(id)) ids.add(id); });
             // Seen from above, static friction is the force the motion needs
             if (o.__auto && o.__auto.kind === 'friction' && this.cfg.plane === 'horizontal') ids.add(o.on);
@@ -439,12 +511,12 @@ export class Simulation {
     _kinematicsAt(t, view) {
         const ids = this._kinTargets();
         this.kin = new Map();
-        const h = Math.min(DIFF_H, this.tEnd / 4);
+        const h = this.diffH;
         if (!ids.length || !(h > 0)) return;
         const t0 = this._diffStart(t, h);
         const pos = (states, id) => {
             const st = states.get(id);
-            return st ? st.com || st.pos : null;
+            return st ? withTurn(st) : null;
         };
         const [sa, sb, sc] = [t0, t0 + h, t0 + 2 * h].map(tt => this._statesAt(tt, ids, view));
         ids.forEach(id => {

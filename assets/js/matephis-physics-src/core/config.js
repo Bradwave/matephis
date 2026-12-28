@@ -14,6 +14,7 @@ export const ROOT_KEYS = [
     "objects", "debug", "fontSize", "forceScale", "vectorScale", "labelHalo", "applyAt", "controls",
     "time", "state", "ode", "events", "graphs", "readouts", "outOfPlane", "compare", "magnitudes",
     "preset", "use", "views", "frames", "frame", "columns", "gap", "seed",
+    "gravity", "G", "units",
 ];
 
 /** Root keys from the spec that later phases implement. */
@@ -30,11 +31,13 @@ export const COMMON_OBJECT_KEYS = [
 
 /** Object and annotation types from the spec's catalogue that later phases implement. */
 export const PLANNED_TYPES = [
-    "person", "moment", "lever-arm",
+    "person",
 ];
 
 export const DEFAULT_ASPECT_RATIO = 16 / 9;
 export const DEFAULT_G = 9.81;
+/** Gravitational constant (N·m²/kg²), "G" in expressions with "gravity": "universal". */
+export const DEFAULT_BIG_G = 6.674e-11;
 
 /** Levenshtein distance, for "did you mean" suggestions. */
 function distance(a, b) {
@@ -86,6 +89,9 @@ export function validateConfig(config, objectTypes = {}) {
     }
     if (config.magnitudes !== undefined && config.magnitudes !== 'schematic' && config.magnitudes !== 'solve') {
         warnings.push(`magnitudes must be "schematic" or "solve", not '${config.magnitudes}'`);
+    }
+    if (config.gravity !== undefined && config.gravity !== 'uniform' && config.gravity !== 'universal') {
+        warnings.push(`gravity must be "uniform" or "universal", not '${config.gravity}' (its strength is "g")`);
     }
     if (config.compare !== undefined && !Array.isArray(config.compare)) {
         warnings.push(`compare must be a list of param sets: [{ "mu": 0 }, { "mu": 0.3 }]`);

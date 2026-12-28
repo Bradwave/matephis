@@ -12,6 +12,12 @@
  *                                     to μN; kinetic is μN against `moving`
  *   T    tension (T1, T2, …)         one per rope attached to the body; a pendulum's string
  *   Fel  elastic force (Fel1, …)     one per spring attached to the body (needs k and rest)
+ *   f_B  friction of B on this body  the reaction to B's friction
+ *   F_B  push of a body beside it    with "magnitudes": "solve", between bodies on one surface
+ *   Fa   air resistance              with "air": { "b" | "k" }
+ *   Fg   gravitation (Fg_B, …)       with "gravity": "universal", instead of P: one per body
+ *   R    reaction of the hinge       on a rod with a pivot
+ *   N1…  reactions of its supports   on a rod with "supports" (and f1… with friction)
  *
  * Seen from above ("plane": "horizontal") every body lies on the ground:
  *   P, N  weight and normal, perpendicular to the drawing (⊗ and ⊙)
@@ -27,21 +33,26 @@
  *   "applyAt": "physical" | "center"        contact / attachment points, or the centre of mass
  *
  * Directions come from the geometry. The normal force and static friction are
- * exact for a body at rest on its surface (they balance the other forces);
- * tensions use a simple textbook rule, not a solution of Newton's laws. Give
- * "mag" in an override for exact values.
+ * what the body's acceleration needs besides the other forces, m a − ΣF: they
+ * balance them at rest, and in a scene with time (or with "acc": [ax, ay] on
+ * the body) they follow a lift that speeds up or a car on a banked curve.
+ * Tensions, hinges and supports come from the equilibrium of the figure
+ * (statics.js). Bodies that cannot be in equilibrium (two different weights on
+ * a pulley) get a textbook rule for the tension, and a warning if its value is
+ * shown: "magnitudes": "solve" gives the true one.
  */
 import { sub, scale, norm, dot, len } from '../core/vec.js';
 import { parseRef } from '../core/anchors.js';
-import { massOf } from './shared.js';
+import { massOf, airDrag } from './shared.js';
 
 /** Body options that control automatic forces (added to every body type's keys). */
-export const AUTO_KEYS = ['forces', 'exclude', 'override', 'add', 'friction', 'moving', 'tendency', 'applyAt', 'mu', 'muK', 'magnitudes', 'v0', 'skid'];
+export const AUTO_KEYS = ['forces', 'exclude', 'override', 'add', 'friction', 'moving', 'tendency', 'applyAt', 'mu', 'muK', 'magnitudes', 'v0', 'skid',
+    'acc', 'air', 'roll', 'inertia', 'omega0', 'hold', 'side'];
 
-const LABELS = { P: '\\vec P', N: '\\vec N', f: '\\vec f', T: '\\vec T', Fel: '\\vec F_{el}' };
+const LABELS = { P: '\\vec P', N: '\\vec N', f: '\\vec f', T: '\\vec T', Fel: '\\vec F_{el}', Fa: '\\vec F_a', Fg: '\\vec F_g', R: '\\vec R_v' };
 const ENVIRONMENT = ['ground', 'ceiling', 'wall', 'slope', 'table'];
 /** Types whose `on` means "rests on" (for vectors it means "acts on"). */
-const RESTING = ['particle', 'block', 'ball', 'cart', 'car'];
+const RESTING = ['particle', 'block', 'ball', 'cart', 'car', 'disk'];
 
 /** Id of the object a point spec refers to, from the configuration only. */
 export function ownerId(v) {
@@ -56,12 +67,19 @@ export function ownerId(v) {
 /** Names with a running number when there is more than one: T, or T1, T2. */
 const numbered = (base, i, n) => (n > 1 ? `${base}${i + 1}` : base);
 
+/** Is there friction between a body and the surface it rests on? */
+function rubs(body, byId) {
+    const support = byId.get(body.on);
+    const mu = body.mu !== undefined || (support && support.mu !== undefined);
+    return body.friction !== 'none' && !!(body.friction || body.moving || body.tendency || mu || body.roll === true);
+}
+
 /**
  * Adds the automatic force objects after each body with "forces": "auto".
  * @param {object[]} objects - object configs
  * @returns {object[]} the list with the generated forces inserted
  */
-export function expandAutoForces(objects, plane = 'vertical') {
+export function expandAutoForces(objects, plane = 'vertical', config = {}) {
     const top = plane === 'horizontal';
     const byId = new Map(objects.filter(o => o.id).map(o => [o.id, o]));
     const out = [];
@@ -70,7 +88,15 @@ export function expandAutoForces(objects, plane = 'vertical') {
         if (body.forces !== 'auto' || !body.id) return;
         const id = body.id;
         const list = [];
-        list.push({ name: 'P', auto: { kind: 'weight' } });
+        if (config.gravity === 'universal') {
+            const others = objects.filter(o => o !== body && o.id && o.mass !== undefined && !ENVIRONMENT.includes(o.type));
+            others.forEach(o => list.push({
+                name: others.length > 1 ? `Fg_${o.id}` : 'Fg', auto: { kind: 'gravitation', from: o.id },
+                label: others.length > 1 ? `${LABELS.Fg.replace('_g', `_{g,${o.id}}`)}` : undefined,
+            }));
+        } else {
+            list.push({ name: 'P', auto: { kind: 'weight' } });
+        }
         if (body.type === 'pendulum') list.push({ name: 'T', auto: { kind: 'string' } });
         if (top) {
             list.push({ name: 'N', auto: { kind: 'normal' } });
@@ -80,16 +106,30 @@ export function expandAutoForces(objects, plane = 'vertical') {
             if (body.friction !== 'none' && (body.friction || mu || body.type === 'car')) list.push({ name: 'f', auto: { kind: 'friction' } });
         } else if (body.on !== undefined) {
             list.push({ name: 'N', auto: { kind: 'normal' } });
-            const support = byId.get(body.on);
-            const mu = body.mu !== undefined || (support && support.mu !== undefined);
-            if (body.friction !== 'none' && (body.friction || body.moving || body.tendency || mu)) {
+            if (rubs(body, byId)) {
                 list.push({ name: 'f', auto: { kind: 'friction' } });
             }
         }
         // Bodies resting on this one push on it
-        if (!top) objects.filter(o => o.on === id && o.id && RESTING.includes(o.type)).forEach(top => {
-            list.push({ name: `N_${top.id}`, auto: { kind: 'reaction', from: top.id }, label: `\\vec N'_{${top.id}}` });
+        if (!top) objects.filter(o => o.on === id && o.id && RESTING.includes(o.type)).forEach(rider => {
+            list.push({ name: `N_${rider.id}`, auto: { kind: 'reaction', from: rider.id }, label: `\\vec N'_{${rider.id}}` });
+            if (rubs(rider, byId) || (body.type === 'rod' && rider.friction !== 'none')) list.push({ name: `f_${rider.id}`, auto: { kind: 'dragged', from: rider.id }, label: `\\vec f'_{${rider.id}}` });
         });
+        // Bodies side by side on one surface can push each other (worked out by the solver)
+        if ((body.magnitudes || config.magnitudes) === 'solve' && !top && body.on !== undefined) {
+            objects.filter(o => o !== body && o.on === body.on && o.id && o.forces === 'auto' && RESTING.includes(o.type)).forEach(o => {
+                list.push({ name: `F_${o.id}`, auto: { kind: 'contact', from: o.id }, label: `\\vec F_{${o.id}}` });
+            });
+        }
+        if (body.air !== undefined && body.air !== false) list.push({ name: 'Fa', auto: { kind: 'air' } });
+        if (body.type === 'rod' && !top) {
+            if (body.pivot !== undefined && body.pivot !== false) list.push({ name: 'R', auto: { kind: 'hinge' } });
+            [].concat(body.supports !== undefined ? body.supports : []).forEach((s, i, all) => {
+                const n = all.length > 1 ? i + 1 : '';
+                list.push({ name: `N${n}`, auto: { kind: 'support', key: `N${i}` } });
+                if (s && s.friction === true) list.push({ name: `f${n}`, auto: { kind: 'support', key: `f${i}` } });
+            });
+        }
         const ropes = objects.filter(o => o.type === 'rope' && (ownerId(o.from) === id || ownerId(o.to) === id));
         ropes.forEach((rope, i) => {
             list.push({ name: numbered('T', i, ropes.length), auto: { kind: 'tension', rope, end: ownerId(rope.from) === id ? 'from' : 'to' } });
@@ -139,9 +179,17 @@ function otherForces(r, obj) {
     return sum;
 }
 
-/** Normal force magnitude: balances the other forces perpendicular to the surface, never pulls. */
+/** Normal force magnitude: what m a needs perpendicular to the surface besides the other forces; it never pulls. */
 function normalMagnitude(r, obj, n) {
-    return Math.max(0, -dot(otherForces(r, obj), n));
+    const a = r.accOf(obj.on);
+    return Math.max(0, massOf(r.objectById(obj.on), r) * dot(a, n) - dot(otherForces(r, obj), n));
+}
+
+/** Is the value of a force shown (on the drawing, or read by an expression of the scene)? */
+function valueShown(obj, r) {
+    if (obj.showValue) return true;
+    const { readouts, graphs } = r.config;
+    return JSON.stringify([readouts, graphs]).includes(`${obj.id}.`);
 }
 
 /** Sign of a motion word ("up", "down", "left", "right") along the unit tangent t. */
@@ -188,7 +236,7 @@ function resolveFromAbove(obj, r, body, bs, a, { m, W, com, where }) {
                 return { pos: com, vec: scale(norm(v), -mu * normal()) };
             }
             // Static: what the motion needs besides the other forces in the plane, m a − ΣF
-            const acc = k ? k.a : { x: 0, y: 0 };
+            const acc = r.accOf(obj.on);
             const others = otherForces(r, obj);
             return { pos: com, vec: { x: m * acc.x - others.x, y: m * acc.y - others.y, z: 0 } };
         }
@@ -226,9 +274,10 @@ export function resolveAutoForce(obj, r) {
         if (a.kind === 'friction' && sol.f.has(id)) {
             return { pos: applyPoint(body, r, bs, bs.contact), vec: scale(sol.dir.get(id), sol.f.get(id)) };
         }
+        if (a.kind === 'contact') return { pos: com, vec: sol.C.get(`${id}<${a.from}`) || { x: 0, y: 0, z: 0 } };
         if (a.kind === 'tension') {
-            const T = sol.T.has(a.rope) ? sol.T.get(a.rope) : [...sol.T.entries()].find(([rp]) => rp.id !== undefined && rp.id === a.rope.id);
-            const value = Array.isArray(T) ? T[1] : T;
+            const entry = [...sol.T.entries()].find(([rp]) => rp === a.rope || (rp.id !== undefined && rp.id === a.rope.id));
+            const value = entry ? entry[1][a.end] : undefined;
             if (value !== undefined) {
                 const rs = r.stateOf(a.rope);
                 if (!rs || !rs.points) return null;
@@ -249,6 +298,48 @@ export function resolveAutoForce(obj, r) {
             // (m g cos α alone; more with a body on top or a force pushing down)
             const n = bs.frame.n;
             return { pos: applyPoint(body, r, bs, bs.contact), vec: scale(n, normalMagnitude(r, obj, n)) };
+        }
+
+        case 'contact': // only the solver knows it
+            return { pos: com, vec: { x: 0, y: 0, z: 0 } };
+
+        case 'gravitation': {
+            const os = r.state(a.from), o = r.objectById(a.from);
+            if (!os) return null;
+            const d = sub(os.com || os.pos, com), D = len(d);
+            return { pos: com, vec: D > 0 ? scale(d, r.num('G', 'G') * m * massOf(o, r) / (D * D * D)) : { x: 0, y: 0, z: 0 } };
+        }
+
+        case 'air': {
+            const drag = airDrag(body, r, obj.on), k = r.timeline && r.timeline.kin.get(obj.on);
+            return drag ? { pos: com, vec: k ? drag(k.v) : { x: 0, y: 0, z: 0 } } : null;
+        }
+
+        case 'hinge': {
+            const R = r.equilibrium().R.get(obj.on);
+            if (!R || !bs.pivot) {
+                if (valueShown(obj, r)) r.warn(`${where}: the reaction of the hinge cannot be found: the rod is not in equilibrium, or has too many supports`);
+                return null;
+            }
+            return { pos: applyPoint(body, r, bs, bs.pivot), vec: R };
+        }
+
+        case 'support': {
+            const S = r.equilibrium().S.get(`${obj.on} ${a.key}`);
+            if (!S || S.value === undefined || S.value === null) {
+                r.warn(`${where}: cannot be found: the rod is not in equilibrium on its supports, or has too many`);
+                return null;
+            }
+            return { pos: applyPoint(body, r, bs, S.pos), vec: scale(S.dir, S.value) };
+        }
+
+        case 'dragged': {
+            // The friction of the body on top, reversed
+            const topF = r.objectById(`${a.from}.f`), ts = r.state(a.from);
+            if (!ts) return null;
+            const load = !topF && body.type === 'rod' ? r.equilibrium().load.get(a.from) : null;
+            const fs = topF ? r.stateOf(topF) : load && load.f ? { vec: scale(ts.frame.t, load.f) } : null;
+            return { pos: applyPoint(body, r, bs, ts.contact), vec: fs ? scale(fs.vec, -1) : { x: 0, y: 0, z: 0 } };
         }
 
         case 'reaction': {
@@ -272,6 +363,7 @@ export function resolveAutoForce(obj, r) {
             const support = r.objectById(body.on);
             const muSrc = body.mu !== undefined ? body.mu : support && support.mu !== undefined ? support.mu : undefined;
             const mu = muSrc !== undefined ? r.num(muSrc, `${where} mu`) : 0.3;
+            if (muSrc === undefined && valueShown(obj, r)) r.warn(`${where}: "mu" is not given, 0.3 is used where it matters`);
             // The normal force as drawn (it may be overridden), else from the balance
             const nObj = r.objectById(`${obj.on}.N`);
             const ns = nObj ? r.stateOf(nObj) : null;
@@ -285,11 +377,16 @@ export function resolveAutoForce(obj, r) {
                     r.warn(`${where}: kinetic friction needs "moving" along the surface (up, down, left, right)`);
                     return null;
                 }
-                return { pos, vec: scale(t, -s * mu * N) };
+                const muK = body.muK !== undefined ? r.num(body.muK, `${where} muK`) : mu;
+                return { pos, vec: scale(t, -s * muK * N) };
             }
-            // Static: holds the body, balancing the other forces along the surface, at most μN
-            const along_ = dot(otherForces(r, obj), t);
-            const mag = Math.min(Math.abs(along_), mu * N);
+            // Static: what the body needs along the surface to stay on it (m a − ΣF), at most μN
+            const along_ = dot(otherForces(r, obj), t) - m * dot(r.accOf(obj.on), t);
+            const mag = muSrc === undefined ? Math.abs(along_) : Math.min(Math.abs(along_), mu * N);
+            // Beyond it the force drawn is the one of a sliding body, unless it is said to stay at rest
+            if (body.friction === 'static' && Math.abs(along_) > mag * (1 + 1e-3) + 1e-6) {
+                r.warn(`${where}: staying at rest on its surface needs more friction than μN, so the body slides: "friction": "kinetic", or "magnitudes": "solve"`);
+            }
             if (body.tendency !== undefined && Math.abs(along_) < 1e-9) {
                 r.warn(`${where}: no force pushes the body along the surface, so static friction is zero`);
             }
@@ -302,6 +399,13 @@ export function resolveAutoForce(obj, r) {
             const pts = rs.points;
             const at = a.end === 'from' ? pts[0] : pts[pts.length - 1];
             const next = a.end === 'from' ? pts[1] : pts[pts.length - 2];
+            const eq = r.equilibrium();
+            if (eq.T.has(a.rope) && eq.T.get(a.rope) > 1e-9) {
+                return { pos: applyPoint(body, r, bs, at), vec: scale(norm(sub(next, at)), eq.T.get(a.rope)) };
+            }
+            if (valueShown(obj, r)) {
+                r.warn(`${where}: ${eq.status.get(obj.on) === 'indeterminate' ? 'the data are not enough to find the tension' : 'the bodies are not in equilibrium'}, its value is only indicative: use "magnitudes": "solve", or "override"`);
+            }
             // Schematic: the weight of what hangs on the rope (the mean, if both ends hang)
             const ends = [ownerId(a.rope.from), ownerId(a.rope.to)].map(id => r.objectById(id)).filter(Boolean);
             const hanging = ends.filter(o => o.on === undefined && !ENVIRONMENT.includes(o.type) && o.type !== 'pulley');
@@ -326,12 +430,11 @@ export function resolveAutoForce(obj, r) {
         }
 
         case 'string': {
-            // Pendulum: along the string towards the pivot, m g cos θ (at rest in that position);
-            // solved, m g cos θ + m v²/L with the speed of the bob
+            // Pendulum: along the string towards the pivot, m g cos θ (at rest in that position),
+            // plus m v²/L with the speed of the bob when it moves
             let T = W * Math.cos(bs.angle);
             const k = r.timeline && r.timeline.kin.get(obj.on);
-            const solved = (body.magnitudes || r.config.magnitudes) === 'solve';
-            if (solved && k && bs.length > 0) T += m * (k.v.x * k.v.x + k.v.y * k.v.y) / bs.length;
+            if (k && bs.length > 0) T += m * (k.v.x * k.v.x + k.v.y * k.v.y) / bs.length;
             return { pos: com, vec: scale(bs.frame.n, T) };
         }
     }

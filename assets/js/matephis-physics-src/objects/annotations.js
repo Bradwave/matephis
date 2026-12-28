@@ -7,7 +7,7 @@
  * over a quarter of the view), so forces in one figure stay comparable.
  */
 import { add, sub, scale, len, len3, outOfPlane, dot, norm, angleOf, fromAngle, perp, lerp, dist, wrapAngle } from '../core/vec.js';
-import { pointAlong, polylineLength, arcLengthMap } from '../core/geometry.js';
+import { pointAlong, polylineLength, arcLengthMap, splineCurve } from '../core/geometry.js';
 import { arrow, polyline, anchorFor, colorStyle } from '../core/draw.js';
 import { formatNumber } from '../../matephis-plot-src/parser/expression-parser.js';
 import { argNum, labelSymbol, massOf } from './shared.js';
@@ -542,6 +542,24 @@ function segmentPath(obj, r, where) {
     return { points, at: centre.at, length: centre.length, offset: (d) => build(d) };
 }
 
+/** Points, arc length and parallel curves of a curve f(p), p from p0 to p1. */
+function curveGeometry(f, p0, p1, n) {
+    const pts = Array.from({ length: n + 1 }, (_, i) => ({ ...f(p0 + (p1 - p0) * i / n), z: 0 })).filter(p => isFinite(p.x) && isFinite(p.y));
+    const samples = Math.max(400, n * 2);
+    const map = arcLengthMap(f, p0, p1, samples);
+    // Parallel curve d to the left, with its own arc length
+    const offset = (d) => {
+        const eps = Math.abs(p1 - p0) * 1e-5, sgn = Math.sign(p1 - p0) || 1;
+        const m = arcLengthMap((tt) => {
+            const p = f(tt), a = f(tt - eps), b = f(tt + eps);
+            const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+            return { x: p.x - sgn * (b.y - a.y) / l * d, y: p.y + sgn * (b.x - a.x) / l * d };
+        }, p0, p1, samples);
+        return m ? { at: m.at, length: m.length } : null;
+    };
+    return { pts, at: map ? map.at : null, exactLength: map ? map.length : null, offset };
+}
+
 /**
  * Geometry of a path from "points", "arc" or "parametric" (also a road's):
  * the drawn points, the length, and at(s), point and tangent at distance s
@@ -553,6 +571,11 @@ export function pathGeometry(obj, r, where = `path${obj.id ? ` '${obj.id}'` : ''
     if (Array.isArray(obj.points)) {
         pts = obj.points.map((p, i) => r.point(p, `${where} points[${i}]`));
         if (pts.some(p => !p)) return null;
+        if (obj.smooth === true && pts.length > 2) {
+            // A smooth curve through the points (a hill, a roller coaster)
+            const sp = splineCurve(pts);
+            ({ pts, at, exactLength, offset } = curveGeometry(sp.f, 0, sp.end, 240));
+        }
     } else if (obj.arc && typeof obj.arc === 'object') {
         const c = r.point(obj.arc.center, `${where} arc center`);
         const R = r.num(obj.arc.radius, `${where} arc radius`);
@@ -580,24 +603,7 @@ export function pathGeometry(obj, r, where = `path${obj.id ? ` '${obj.id}'` : ''
         const n = obj.samples !== undefined ? r.num(obj.samples, `${where} samples`) : 200;
         try {
             const fx = r.compiler.fn(String(pm.x), ['t'], { exclude: 't' }), fy = r.compiler.fn(String(pm.y), ['t'], { exclude: 't' });
-            pts = Array.from({ length: n + 1 }, (_, i) => {
-                const tt = t[0] + (t[1] - t[0]) * i / n;
-                return { x: fx(tt), y: fy(tt), z: 0 };
-            }).filter(p => isFinite(p.x) && isFinite(p.y));
-            const f = (tt) => ({ x: fx(tt), y: fy(tt) });
-            const samples = Math.max(400, n * 2);
-            const map = arcLengthMap(f, t[0], t[1], samples);
-            if (map) { at = map.at; exactLength = map.length; }
-            // Parallel curve d to the left, with its own arc length
-            offset = (d) => {
-                const eps = Math.abs(t[1] - t[0]) * 1e-5, sgn = Math.sign(t[1] - t[0]) || 1;
-                const m = arcLengthMap((tt) => {
-                    const p = f(tt), a = f(tt - eps), b = f(tt + eps);
-                    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-                    return { x: p.x - sgn * (b.y - a.y) / l * d, y: p.y + sgn * (b.x - a.x) / l * d };
-                }, t[0], t[1], samples);
-                return m ? { at: m.at, length: m.length } : null;
-            };
+            ({ pts, at, exactLength, offset } = curveGeometry((tt) => ({ x: fx(tt), y: fy(tt) }), t[0], t[1], n));
         } catch (e) {
             r.warn(`${where} parametric: ${e.message}`);
             return null;
@@ -641,12 +647,40 @@ export function pathGeometry(obj, r, where = `path${obj.id ? ` '${obj.id}'` : ''
     return { pos: pts[0], points: pts, length, at, closed, offsetCurve };
 }
 
+/**
+ * A path is asked for at every instant of a motion: its geometry is kept as
+ * long as the params it names keep their values (not when it refers to other
+ * objects, which may move).
+ */
+const GEOMETRY_KEYS = ['points', 'smooth', 'arc', 'parametric', 'segments', 'start', 'heading', 'samples'];
+const geometries = new WeakMap();
+function cachedGeometry(obj, r) {
+    let c = geometries.get(obj);
+    if (!c) {
+        const { x, y, t } = obj.parametric && typeof obj.parametric === 'object' ? obj.parametric : {};
+        const src = JSON.stringify([...GEOMETRY_KEYS.map(k => (k === 'parametric' ? t : obj[k]))]);
+        // The words of the expressions, without the parameter t of a parametric curve
+        const wordsOf = (s) => s.match(/[A-Za-z_]\w*/g) || [];
+        const own = JSON.stringify([x, y]);
+        const words = [...new Set([...wordsOf(src), ...wordsOf(own).filter(w => w !== 't')])];
+        const anchored = /[A-Za-z_]\w*\s*\.\s*[A-Za-z_]/.test(src + own)
+            || [obj.start, obj.arc && obj.arc.center, ...(Array.isArray(obj.points) ? obj.points : [])].some(v => v !== undefined && !Array.isArray(v));
+        c = { words, anchored };
+        geometries.set(obj, c);
+    }
+    if (c.anchored) return pathGeometry(obj, r);
+    const p = r.compiler.getParams();
+    const sig = c.words.map(w => p[w]).join('|');
+    if (c.sig !== sig || !c.value) { c.sig = sig; c.value = pathGeometry(obj, r); }
+    return c.value;
+}
+
 const path = {
-    keys: ['points', 'arc', 'parametric', 'segments', 'start', 'heading', 'samples', 'arrow', 'width'],
+    keys: ['points', 'smooth', 'arc', 'parametric', 'segments', 'start', 'heading', 'samples', 'arrow', 'width', 'mu'],
     layer: 'connections',
     anchorNames: ['start', 'end', 'point(u)'],
     resolve(obj, r) {
-        return pathGeometry(obj, r);
+        return cachedGeometry(obj, r);
     },
     anchor(st, name, arg, r) {
         if (name === 'start') return st.points[0];
@@ -765,7 +799,7 @@ function sourceOf(o, r) {
     if (o.by !== undefined) return o.by;
     const a = o.__auto;
     if (!a) return null;
-    if (a.kind === 'reaction') return a.from;
+    if (['reaction', 'dragged', 'contact', 'gravitation'].includes(a.kind)) return a.from;
     if (a.kind === 'normal' || a.kind === 'friction') {
         const body = r.objectById(o.on);
         return body ? body.on : null;

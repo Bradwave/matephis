@@ -2,8 +2,10 @@
  * Expressions in a physics scene: the plot engine's compiler, plus
  *   - properties of bodies and vectors beyond x, y, rad, deg:
  *       A.vx, A.vy, A.speed, A.ax, A.ay, A.acc   (bodies, while time runs)
+ *       A.omega, A.alpha                         (rad/s, rad/s²: bodies that turn or roll)
  *       A.angle                                  (radians, bodies and vectors)
  *       F.mag, F.z                               (vectors; z: out of the drawing)
+ *       F.work, F.power                          (forces, while time runs: J, W)
  *   - ids with dots, as automatic forces have: "A.N.mag" reads the normal
  *     force on A. They are renamed (A.N -> A__N) before compiling, and the
  *     resolver stores their values under the same name (see aliasId).
@@ -15,9 +17,12 @@ import { matchesNotAfter, replaceNotAfter } from '../../matephis-plot-src/parser
 const ID_BEFORE = /[A-Za-z0-9_.]/;
 
 /** Kinematic properties, computed from positions over time. */
-export const KIN_PROPS = ['vx', 'vy', 'speed', 'ax', 'ay', 'acc'];
+export const KIN_PROPS = ['vx', 'vy', 'speed', 'ax', 'ay', 'acc', 'omega', 'alpha'];
 
-const EXTRA_PROPS = [...KIN_PROPS, 'angle', 'mag', 'z'];
+/** Work done by a force since t = 0 and its power, summed up along the run. */
+export const WORK_PROPS = ['work', 'power'];
+
+const EXTRA_PROPS = [...KIN_PROPS, ...WORK_PROPS, 'angle', 'mag', 'z', 'N', 'inertia'];
 
 /** Name under which an object's values are stored for expressions. */
 export function aliasId(id) {
@@ -54,8 +59,17 @@ export class PhysicsCompiler extends ExpressionCompiler {
  * string of the config.
  */
 export function kinematicIds(cfg, ids) {
+    return idsWith(cfg, ids, KIN_PROPS);
+}
+
+/** Forces whose work or power expressions read ("A.f.work"), automatic ones included. */
+export function workIds(cfg, ids) {
+    return idsWith(cfg, ids, WORK_PROPS);
+}
+
+function idsWith(cfg, ids, props) {
     if (!ids.length) return [];
     const text = JSON.stringify(cfg);
-    const re = new RegExp(`(${[...ids].sort((a, b) => b.length - a.length).map(escape).join('|')})\\.(${KIN_PROPS.join('|')})\\b`, 'g');
+    const re = new RegExp(`(${[...ids].sort((a, b) => b.length - a.length).map(escape).join('|')})\\.(${props.join('|')})\\b`, 'g');
     return [...new Set(matchesNotAfter(text, re, ID_BEFORE).map(m => m[1]))];
 }

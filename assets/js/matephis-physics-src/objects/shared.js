@@ -57,3 +57,35 @@ export function labelSymbol(label) {
     const s = label.replace(/\$/g, '').replace(/\\(vec|overrightarrow|mathbf|boldsymbol)\s*/g, '').replace(/[{}]/g, '').trim();
     return s || null;
 }
+
+/** I = β m R² (about the centre) for the shapes a round body can have. */
+const SHAPES = { sphere: 2 / 5, 'hollow-sphere': 2 / 3, disk: 1 / 2, ring: 1 };
+
+/** β of a round body: from "inertia" (a shape, or kg·m²), else a full sphere (ball) or disk. */
+export function rollingFactor(obj, r, m, R) {
+    if (obj.inertia === undefined) return obj.type === 'ball' ? SHAPES.sphere : SHAPES.disk;
+    if (SHAPES[obj.inertia] !== undefined) return SHAPES[obj.inertia];
+    return m > 0 && R > 0 ? r.num(obj.inertia, 'inertia') / (m * R * R) : NaN;
+}
+
+/** Moment of inertia (kg·m²) about the centre of mass: "inertia", else from the shape drawn. */
+export function inertiaOf(obj, r, st) {
+    const m = massOf(obj, r);
+    if (obj.inertia !== undefined && SHAPES[obj.inertia] === undefined) return r.num(obj.inertia, 'inertia');
+    if (st && st.a && st.b) return m * ((st.b.x - st.a.x) ** 2 + (st.b.y - st.a.y) ** 2) / 12;
+    if (st && st.radius) return rollingFactor(obj, r, m, st.radius) * m * st.radius * st.radius;
+    if (st && st.w && st.h) return m * (st.w * st.w + st.h * st.h) / 12;
+    return 0;
+}
+
+/** Air resistance, "air": { "b": kg/s } (−b v) and / or { "k": kg/m } (−k |v| v), as v => force; null without. */
+export function airDrag(obj, r, where = obj.id) {
+    if (obj.air === undefined || obj.air === false) return null;
+    if (!obj.air || typeof obj.air !== 'object' || (obj.air.b === undefined && obj.air.k === undefined)) {
+        r.warn(`${where} air: { "b": ... } (kg/s, F = b v) or { "k": ... } (kg/m, F = k v²)`);
+        return null;
+    }
+    const b = obj.air.b !== undefined ? r.num(obj.air.b, `${where} air b`) : 0;
+    const k = obj.air.k !== undefined ? r.num(obj.air.k, `${where} air k`) : 0;
+    return (v) => scale(v, -(b + k * Math.hypot(v.x, v.y)));
+}

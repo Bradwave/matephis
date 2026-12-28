@@ -16,7 +16,7 @@ plot:
   js: "2.41"
   css: "2.18"
 physics:
-  js: "1.27"
+  js: "1.28"
   css: "1.1"
 sets:
   js: "1.18"

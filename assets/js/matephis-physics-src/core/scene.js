@@ -21,7 +21,7 @@ import { SliderManager, paramScale } from '../../matephis-plot-src/ui/slider-man
 import { LightboxBridge } from '../../matephis-plot-src/ui/lightbox-bridge.js';
 import { WarningsMixin } from '../../matephis-plot-src/ui/warnings.js';
 import { chromeColors, resetChrome } from '../../matephis-plot-src/core/theme.js';
-import { validateConfig, defaultLimits, DEFAULT_ASPECT_RATIO, DEFAULT_G } from './config.js';
+import { validateConfig, defaultLimits, DEFAULT_ASPECT_RATIO, DEFAULT_G, DEFAULT_BIG_G } from './config.js';
 import { formatAngle } from './angles.js';
 import { fitView, gridValues } from './world.js';
 import { toTeX, normalizeLabel, estimateTextSize, labelBox, boxesOverlap, segmentHitsBox } from './labels.js';
