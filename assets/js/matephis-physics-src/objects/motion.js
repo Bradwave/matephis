@@ -48,7 +48,7 @@ const ghosts = {
         };
         st.items.forEach(item => {
             const gg = ctx.svg('g', { opacity: obj.opacity !== undefined ? r.num(obj.opacity, 'ghosts opacity') : 0.45 }, g);
-            type.render(copy, item.state, ctx, gg);
+            if (!ctx.look || !ctx.look.render(copy, item.state, ctx, gg)) type.render(copy, item.state, ctx, gg);
             const at = item.state.com || item.state.pos;
             vectors.forEach(kind => {
                 const vec = kind === 'velocity' ? item.v : kind === 'acceleration' ? item.a : null;

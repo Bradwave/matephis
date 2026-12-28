@@ -13,7 +13,7 @@ export const ROOT_KEYS = [
     "grid", "axes", "plane", "angleUnit", "g", "params", "animate", "showSliders", "sliderBorder", "sliderLayout",
     "objects", "debug", "fontSize", "forceScale", "vectorScale", "labelHalo", "applyAt", "controls",
     "time", "state", "ode", "events", "graphs", "readouts", "outOfPlane", "compare", "magnitudes",
-    "preset", "use", "views", "frames", "frame", "columns", "gap", "seed",
+    "preset", "use", "views", "frames", "frame", "columns", "gap", "seed", "look", "cues",
 ];
 
 /** Root keys from the spec that later phases implement. */

@@ -43,6 +43,7 @@ import { Graphs, graphPosition } from './graphs.js';
 import { Clock } from './clock.js';
 import { DragController } from './drag.js';
 import { OBJECT_TYPES, LAYERS } from '../objects/index.js';
+import { Look } from './look.js';
 import { lazyEnabled, flushPending, placeBlock, placeholder, slidersHeight } from '../../matephis-plot-src/core/lazy-init.js';
 
 let uidCounter = 0;
@@ -85,6 +86,8 @@ export class MatephisPhysics {
         this.wrapper.matephisPhysics = this;
         this.container.appendChild(this.wrapper);
         this._applyLayout();
+
+        this.look = Look.of(this, MatephisPhysics.look);
 
         const objects = (Array.isArray(cfg.objects) ? cfg.objects : []).filter(o => o && typeof o === 'object' && OBJECT_TYPES[o.type]);
         const ids = objects.map(o => o.id).filter(id => typeof id === 'string' && id !== '');
@@ -171,6 +174,7 @@ export class MatephisPhysics {
         // Free-body diagrams and energy charts go in panels under the scene
         this.panelHost = document.createElement('div');
         this.panelHost.className = 'matephis-physics-panels';
+        if (this.look && this.look.dark) this.look.mountStage(this.panelHost);
         this.wrapper.appendChild(this.panelHost);
 
         // Buttons from "controls", then the ones objects bring ("button" on a free-body diagram)
@@ -349,6 +353,7 @@ export class MatephisPhysics {
         this.padding = typeof cfg.padding === 'number' ? cfg.padding : 12;
         this.plotStage = document.createElement("div");
         this.plotStage.className = "matephis-plot-stage";
+        if (this.look) this.look.mountStage(this.plotStage);
         (this.stageHost || this.wrapper).appendChild(this.plotStage);
         if (!this.viewDefs) {
             this.width = Math.max(50, targetWidth);
@@ -564,7 +569,7 @@ export class MatephisPhysics {
 
     /** Dark theme? Hosts can override with MatephisPhysics.isDarkHook = () => boolean. */
     _isDark() {
-        if (this.config.theme === 'dark') return true;
+        if (this.config.theme === 'dark' || (this.look && this.look.dark)) return true;
         if (typeof MatephisPhysics.isDarkHook === 'function') return !!MatephisPhysics.isDarkHook();
         const themed = this.wrapper && typeof this.wrapper.closest === 'function' ? this.wrapper.closest('[data-theme]') : null;
         if (themed) return themed.getAttribute('data-theme') === 'dark';
@@ -596,7 +601,7 @@ export class MatephisPhysics {
      * Text with a halo; "$...$" goes through MathJax when the page loads it.
      * A label with a TeX command and no "$" ("\\vec F") is treated as math.
      */
-    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color, size, weight = 'normal', parent } = {}) {
+    _text(x, y, raw, { anchor = 'middle', baseline = 'middle', color, size, weight = 'normal', parent, halo: outlined = true } = {}) {
         // Halo and default ink from the plot chrome tokens (--mp-plot-halo, --mp-plot-axis, #128)
         const chrome = chromeColors(this);
         if (!color) color = chrome.axis;
@@ -612,14 +617,16 @@ export class MatephisPhysics {
                 "dominant-baseline": baseline, fill: color, "font-size": `${fontSize}px`, "font-weight": weight,
             }, parent);
             t.textContent = str;
-            t.style.paintOrder = "stroke";
-            t.style.stroke = chrome.halo;
-            t.style.strokeWidth = "2.5px";
+            if (outlined) {
+                t.style.paintOrder = "stroke";
+                t.style.stroke = chrome.halo;
+                t.style.strokeWidth = "2.5px";
+            }
             return t;
         };
         if (str.includes('$') && texReady(this)) {
             // Formulas get the same outline as plain labels unless "labelHalo": false
-            const halo = this.config.labelHalo !== false ? { color: chrome.halo } : null;
+            const halo = outlined && this.config.labelHalo !== false ? { color: chrome.halo } : null;
             return renderMathJaxLabel(toTeX(str), x, y, fontSize, color, anchor, baseline, parent, plain, { halo, owner: this });
         }
         return plain();
@@ -702,6 +709,7 @@ export class MatephisPhysics {
 
         this._svg("rect", { x: 0, y: 0, width: this.width, height: this.height, fill: "none", class: "matephis-plot-bg" }, this.bgGroup);
 
+        if (this.look) this.look.drawPaper(cs, this.gridGroup);
         this._drawGrid(cs);
         this._drawAxes(cs);
         this._notes = [];
@@ -847,6 +855,7 @@ export class MatephisPhysics {
                 this._notes.push(`${name} = ${value} (${st.vec.z > 0 ? 'uscente' : 'entrante'})`);
             },
             types: OBJECT_TYPES,
+            look: this.look,
             /** Colours for action–reaction pairs: distinct from the default force colour. */
             pairColor: (i) => {
                 const d = this.palettes.default;
@@ -975,7 +984,8 @@ export class MatephisPhysics {
                     if (!st || def.panel || def.layer === 'environment' || ['label', 'dimension', 'angle', 'frame'].includes(obj.type)) return;
                     if (!this._isShown(obj)) return;
                     try {
-                        def.render({ ...obj, label: undefined, showValue: false, angleLabel: undefined }, st, ctx, g);
+                        const bare = { ...obj, label: undefined, showValue: false, angleLabel: undefined };
+                        if (!this.look || !this.look.render(bare, st, ctx, g)) def.render(bare, st, ctx, g);
                     } catch (e) { /* the main scene reports problems */ }
                 });
             });
@@ -1049,6 +1059,7 @@ export class MatephisPhysics {
     _renderObjects(cs, states, main, T, frame) {
         const r = this.resolver;
         const ctx = this._renderContext(cs);
+        const plainView = !T;
         // Overlapping vectors on the same line are spread sideways
         const segs = [];
         r.objects.forEach(obj => {
@@ -1070,7 +1081,7 @@ export class MatephisPhysics {
         const panels = [];
         // Layer by layer (list order within a layer), so labels placed in upper
         // layers already see the lines drawn underneath
-        const layerOf = (obj) => (LAYERS.includes(obj.layer) ? obj.layer : OBJECT_TYPES[obj.type].layer);
+        const layerOf = (obj) => (this.look && obj.type === 'trace' && !obj.layer ? 'environment' : LAYERS.includes(obj.layer) ? obj.layer : OBJECT_TYPES[obj.type].layer);
         const ordered = r.objects.map((obj, index) => [obj, index])
             .sort((p, q) => LAYERS.indexOf(layerOf(p[0])) - LAYERS.indexOf(layerOf(q[0])) || p[1] - q[1]);
         ordered.forEach(([obj, index]) => {
@@ -1102,11 +1113,12 @@ export class MatephisPhysics {
                 }
             }
             try {
-                def.render(obj, state, ctx, g);
+                if (!this.look || !this.look.render(obj, state, ctx, g)) def.render(obj, state, ctx, g);
             } catch (e) {
                 this._addWarning(`${describe(obj)}: ${e.message}`);
             }
         });
+        if (this.look && plainView) this.look.drawCues(ctx, states, this.layerGroups);
         if (fict.length) this._drawFictitious(ctx, fict);
         // Panels sit outside the views: once, from the main one
         if (!main) return;

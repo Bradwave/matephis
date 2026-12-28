@@ -204,6 +204,7 @@ export class Simulation {
         this.ghosts = new Map();
         r.objects.filter(o => o.type === 'ghosts' && o.of).forEach(o => this.ghosts.set(o, this._ghosts(o, view)));
         this._frames(view);
+        if (this.scene.look) this.life = this.scene.look.record(this, view);
         this._sample(view);
     }
 

@@ -59,6 +59,7 @@ export function hatch(ctx, a, b, inward, g, { spacing = 9, size = 9 } = {}) {
  * @param {boolean} [opts.noObstacle] - do not register the arrow for label placement
  */
 export function arrow(ctx, s0, s1, opts = {}, g) {
+    if (ctx.look) return ctx.look.arrow(ctx, s0, s1, opts, g);
     const { color, width = 2, head = 'filled', dash, opacity } = opts;
     const dx = s1.x - s0.x, dy = s1.y - s0.y;
     const L = Math.hypot(dx, dy);
