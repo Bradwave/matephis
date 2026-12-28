@@ -1,0 +1,48 @@
+# La carta
+
+A map of the site drawn as a hiking map, and a small piece of it beside every page. Prototype, on top of the
+redesign prototype v5. Nothing here is used by the live site yet.
+
+## What the drawing means
+
+| On the map | In the site |
+| --- | --- |
+| Summit | a page of exercises |
+| Contour line | a grade: grey up to EE/F, red from F, as in the altimetry |
+| Area inside the line of a grade | how many exercises have that grade or more. A wide foot is a long page, a tall top a hard one |
+| Group of summits | a topic |
+| Mark on low ground | theory, activity, questions, mock test |
+| Solid trail | the order of study between topics |
+| Dashed trail | from the start of a topic to one of its pages |
+| Straight line with ticks | two pages of different topics that link to each other in the text. Shown when you point at one of them or open its topic |
+| Black trail, filled summit | exercises you have marked as done |
+| Red ring | the page you come from |
+| Line of dashes and dots | the border between Matematica and Fisica |
+
+The scale under the map is also a control: slide along it and the ground of that grade fills, with the number of
+exercises on each summit. Pressing a summit then opens the page at the first exercise of that grade.
+
+## How it is made
+
+- `luoghi.json`: where each topic stands and the order of study. **The only thing to edit by hand.** A new page finds
+  its place by itself; a new topic needs one line here, or the build stops and says which one is missing.
+- `sito.mjs`: reads topics, pages, grades and text links.
+- `terreno.mjs`: summits, contour lines, trails, border. Same input, same map. No dependencies.
+- `carta.mjs`: writes `carta.html`, `carta-dati.js` and the small map inside every page.
+- `carta.js`, `carta-vista.js`, `carta.css`: what the browser gets.
+
+```sh
+node docs/carta/carta.mjs <a clean copy of the v5 prototype>
+```
+
+All the geometry is computed in the build. The small map is an SVG already in the page: no request, no library, and it
+works without JavaScript. The full map is a canvas with real links over it, redrawn only when something moves.
+
+## To move it into the site
+
+1. `sito.mjs` reads the home of the prototype. In the site it should read the front matter of `_notes`, from the same
+   place the new home takes it.
+2. `carta.mjs` rewrites finished pages. In the site the small map is an include in the layout of a note, inside `.rel`,
+   and the script goes with the others in `tools/build/`.
+3. `_plugins/notes_graph_generator.rb` writes `/assets/notes-graph.json` for every page; the map does not need it.
+4. In `v5.js` the block of the home must run only where there is a `.hero`: the build makes that one change.

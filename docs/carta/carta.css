@@ -1,0 +1,78 @@
+/* The map of the site (carta.html) and the small map beside every page. Colours come from the tokens only.
+   Grey lines up to EE/F, red from F, as in the altimetry. Black is what you have done. The red mark is where you are. */
+
+/* ---- The whole map ---- */
+.map, html:has(> .map) { height: 100%; overflow: hidden; }
+html:has(> .map) { scrollbar-gutter: auto; }
+.map .bar-in { max-width: none; } .map #b-search { margin-right: 0; }
+.carta { position: fixed; inset: var(--bar) 0 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.carta.drag { cursor: grabbing; } .carta.aim { cursor: pointer; }
+.carta canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.names > * { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--mp-ink); text-decoration: none; will-change: transform;
+  text-shadow: 0 0 3px var(--mp-surface), 1px 1px 1px var(--mp-surface), -1px 1px 1px var(--mp-surface), 1px -1px 1px var(--mp-surface), -1px -1px 1px var(--mp-surface); }
+.names > :not(.in):not(:focus-visible) { visibility: hidden; }
+.names > .off { visibility: hidden; }
+.names :is(a, button):focus-visible { outline: 2px solid var(--mp-accent); outline-offset: 2px; }
+.names button { padding: 6px 4px; border: 0; background: none; cursor: inherit; font: 600 1rem/1.15 var(--mp-font-title); text-align: center; }
+.names a { display: flex; align-items: center; min-height: 28px; font: 400 .82rem/1.2 var(--mp-font); cursor: inherit; }
+.names a > span { padding: 4px 4px 4px 14px; } .names a b { padding: 4px 0 4px 14px; font-weight: 600; } .names a b:empty { display: none; } .names a b:not(:empty) + span { padding-left: 6px; }
+.names a .ic { width: 18px; height: 18px; margin-left: -9px; padding: 1px; background: var(--mp-surface); color: var(--mp-soft); } .names a .ic + b + span, .names a .ic + span { padding-left: 5px; }
+.names .me { font-weight: 600; }
+.names .hot, .names .sel { color: var(--mp-accent); } .names .hot .ic { color: var(--mp-accent); }
+.names .big { font: 400 1.5rem/1 var(--mp-font-title); letter-spacing: .02em; color: var(--mp-muted); pointer-events: none; }
+.graded .names a:not(.has) { visibility: hidden; }
+.far .names a:not(.hot):not(.me) > span { display: none; }
+
+/* the scale: what a line means, and where the exercises of a grade are */
+.grades { position: absolute; z-index: 2; left: 24px; bottom: 16px; cursor: default; background: var(--mp-surface); box-shadow: 0 0 10px 10px var(--mp-surface); }
+.grades p { margin: 0 0 2px 1px; font-size: .84rem; line-height: 1.4; color: var(--mp-soft); }
+.grades div { display: flex; touch-action: none; }
+.grades button { position: relative; flex: none; min-width: 44px; height: 44px; padding: 0 4px; border: 0; background: none; font: 500 .88rem var(--mp-font); color: var(--mp-soft); cursor: pointer; }
+.grades button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--mp-muted); }
+.grades button.hi { color: var(--mp-accent); } .grades button.hi::after { background: var(--mp-accent); }
+.grades button.on { font-weight: 700; } .grades button.on::after { height: 4px; bottom: 5px; }
+.grades button:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -4px; }
+
+/* a topic: the list of the home, beside the map or from below */
+.panel { position: absolute; z-index: 3; right: 0; top: 0; bottom: 0; width: 25rem; padding: 6px 24px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--mp-surface); border-left: 1px solid var(--mp-line); cursor: auto; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+.carta:not(.open) .panel { display: none; } .panel section:not(.on) { display: none; }
+.panel > .ib { position: sticky; float: right; top: 0; margin-right: -11px; background: var(--mp-surface); }
+.panel h2 { margin: 0 0 .5rem; padding: 0; border: 0; font: 600 1.35rem/44px var(--mp-font-title); outline: none; }
+.panel .way { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); margin: 0; font-size: .88rem; line-height: 1.5; color: var(--mp-muted); }
+.panel .way > span:first-child, .panel .way a { padding: 3px 0; }
+.panel .way a { display: inline-block; margin-right: 14px; color: var(--mp-text); text-decoration: none; }
+@media (hover: hover) { .panel .way a:hover { color: var(--mp-accent); } }
+.panel .kinds { margin-top: 1.25rem; grid-template-columns: 5.4rem minmax(0, 1fr); }
+
+@media (max-width: 900px) {
+  .grades { box-shadow: none; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(4px + env(safe-area-inset-bottom)); } .grades p { margin-left: 8px; } .grades button { flex: 1; min-width: 0; padding: 0; font-size: .84rem; }
+  .panel { left: 0; top: auto; width: auto; max-height: 52%; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); border: solid var(--mp-line); border-width: 1px 0 0; }
+  .panel .kinds { grid-template-columns: minmax(0, 1fr); } .panel .way { line-height: 1.4; } .panel .way > span:first-child, .panel .way a { padding: 8px 0; }
+}
+
+/* ---- The home: one more button in the bar, so the field leaves it some room ---- */
+@media (max-width: 760px) { .home .find-slot { width: calc(min(37.5rem, 100%) * (1 - var(--in, 0)) + (100% - 156px) * var(--in, 0)); transform: translateX(calc(-22px * var(--in, 0))); } }
+
+/* ---- The small map of a page ---- */
+.rel { position: relative; }
+.rel h2 { line-height: 28px; margin-bottom: 4px; }
+.rel-swap { position: absolute; right: -11px; top: -8px; color: var(--mp-soft); } .rel-swap svg { width: 18px; height: 18px; }
+.rel:not(.as-list) > ul, .rel.as-list > :is(.rel-map, .rel-cap) { display: none; }
+.rel-map { position: relative; height: 200px; overflow: hidden; }
+.rel-map .all { position: absolute; inset: 0; padding: 0; }
+.rel-map svg { position: absolute; left: calc(50% - 180px); top: 0; pointer-events: none; background: none; }
+.rel-map svg path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.rel-map .lo { stroke: var(--mp-muted); stroke-width: 1.3; opacity: .75; } .rel-map .hi { stroke: var(--mp-accent); stroke-width: 1.5; opacity: .75; }
+.rel-map .via { stroke: var(--mp-soft); stroke-width: 3; } .rel-map .sp { stroke: var(--mp-soft); stroke-width: 2; stroke-dasharray: 7 6; stroke-linecap: butt; }
+.rel-map svg a { padding: 0; } .rel-map circle { fill: transparent; pointer-events: all; }
+.rel-map svg a path { fill: var(--mp-surface); stroke: var(--mp-muted); stroke-width: 2.5; }
+.rel-map svg a.on path { stroke: var(--mp-ink); stroke-width: 4; } .rel-map svg a.done path { fill: var(--mp-ink); stroke: var(--mp-ink); }
+.rel-map .me circle { fill: var(--mp-surface); stroke: var(--mp-accent); stroke-width: 3; } .rel-map .me path { fill: var(--mp-accent); transform: scale(.8); }
+.rel-map svg a:is(.hot, :focus-visible) path { stroke: var(--mp-accent); stroke-width: 5; } .rel-map svg a { outline: none; }
+.rel-map .all:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -2px; }
+.rel-cap { margin: 6px 0 0; min-height: 2.8em; line-height: 1.4; font-size: inherit; } .rel-cap a { padding: 0; color: var(--mp-soft); } .rel-cap i { font-style: normal; color: var(--mp-muted); }
+@media (max-width: 900px) {
+  .drawer .rel { margin: 12px 16px 4px; font-size: .94rem; } .rel h2 { font-size: .84rem; } .drawer .rel a { font-size: .94rem; } .rel li a { padding: 9px 0; }
+  .rel-swap { right: -11px; } .rel-cap a { padding: 6px 0; }
+  .rel-map svg { left: calc(50% - 180px); }
+}
