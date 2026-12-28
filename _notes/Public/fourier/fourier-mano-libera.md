@@ -13,7 +13,7 @@ Il nostro obiettivo è rappresentare un disegno qualsiasi (realizzato a mano lib
 
 Create una copia della tela p5.js su cui avete implementato la visualizzazione dei polinomi trigonometrici (vedi [[Parte 3 — In cammino con p5.js!]]).
 
-1. Tramite l'applicazione drawxy.matephis.com, create un disegno a piacere. Nella sezione *DFT Analysis* copiate i corrispondenti valori di `v`, `R` e `phi` (che sono stati calcolati tramite una trasformata di Fourier) e incollateli nell'editor. Selezionate il maggior numero possibile di coefficienti di Fourier.
+1. Tramite l'applicazione [drawxy](https://bradwave.github.io/fourier-tools/drawxy/), create un disegno a piacere. Nella sezione *DFT Analysis* copiate i corrispondenti valori di `v`, `R` e `phi` (che sono stati calcolati tramite una trasformata di Fourier) e incollateli nell'editor. Selezionate il maggior numero possibile di coefficienti di Fourier.
 2. Adattate il codice in modo da visualizzare il polinomio trigonometrico definito da `v`, `R` e `phi`. ***Suggerimento:*** come centro di rotazione si usa il punto di coordinate $(R_0 \cos(\varphi_0), R_0 \sin(\varphi_0))$.
 
 Si può controllare il numero di coefficienti utilizzati direttamente all'interno della nostra applicazione web tramite uno slider.
@@ -39,7 +39,7 @@ if (Math.abs(v[i]) < maxSpeed + 1) {
 
 ## Dentro l'ingranaggio
 
-Cerchiamo ora di capire come funziona l'applicazione drawxy.matephis.com, implementando noi stessi la trasformata di Fourier.
+Cerchiamo ora di capire come funziona l'applicazione [drawxy](https://bradwave.github.io/fourier-tools/drawxy/), implementando noi stessi la trasformata di Fourier.
 
 La procedura generale da seguire è la seguente:
 - partiamo dalle coordinate `drawingX` e `drawingY` di una particolare figura;

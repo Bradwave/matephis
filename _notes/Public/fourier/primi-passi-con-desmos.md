@@ -9,7 +9,7 @@ plot: true
 ---
 ## Disegni e moti in 2D
 
-Visita il sito [motus2d.matephis.com](https://motus2d.matephis.com):
+Visita il sito [motus.matephis.com/2d](https://motus.matephis.com/2d/):
 
 - muovi il punto sul piano;
 - premi `R` per registrare il movimento e tracciare un disegno.
@@ -52,7 +52,7 @@ Osservate ora il seguente disegno:
 
 ## Uno spirografo matematico
 
-Visita il sito [motus2d.matephis.com](https://motus2d.matephis.com) e registra una rotazione alla distanza di 1 unità dall'origine, alla velocità angolare costante di 90° al secondo.
+Visita il sito [motus.matephis.com/2d](https://motus.matephis.com/2d/) e registra una rotazione alla distanza di 1 unità dall'origine, alla velocità angolare costante di 90° al secondo.
 
 1. Quali funzioni sono rappresentate nei grafici $x-t$, $y-t$?
 2. Cosa succede ai grafici $x-t$ e $y-t$ se si raddoppia il raggio di rotazione, ma si mantiene la medesima velocità angolare di 90°/s (ovvero $\frac \pi 2$ radianti al secondo)?

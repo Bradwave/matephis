@@ -85,9 +85,9 @@ Considera la parabola di equazione $y = -0.1x^2 + 0.4x - 0.1$ e la retta di equa
 
 - Se la retta di equazione $y = 0.4x - 0.1$ rappresentasse il grafico tempo-posizione di un oggetto che si muove su una linea retta, come si muoverebbe tale oggetto?
 - Che cosa rappresentano fisicamente i numeri $0.4$ e $0.1$?
-- Replica il moto tramite l'applicazione online [motus.matephis.com](https://motus.matephis.com/).
+- Replica il moto tramite l'applicazione online [motus.matephis.com/1d](https://motus.matephis.com/1d/).
 
 Supponi adesso che anche l'equazione $y = -0.1x^2 + 0.4x - 0.1$ rappresenti il grafico tempo-posizione di un oggetto che si muove su una linea retta.
 
 - Osserva il grafico della parabola su Desmos. Nell'istante di tempo iniziale, la velocità dell'oggetto è positiva, negativa o nulla? Quanto misura la velocità iniziale?
-- Come dovresti muovere il punto per ottenere un grafico tempo-posizione avente la forma della parabola? Prova a replicarlo tramite l'applicazione online [motus.matephis.com](https://motus.matephis.com/).
+- Come dovresti muovere il punto per ottenere un grafico tempo-posizione avente la forma della parabola? Prova a replicarlo tramite l'applicazione online [motus.matephis.com/1d](https://motus.matephis.com/1d/).

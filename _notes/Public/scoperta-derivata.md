@@ -139,9 +139,9 @@ Di seguito è riportato il grafico della posizione verticale $y$ in funzione del
 
 ## In moto
 
-L'applicazione [Motus operandi](https://motus.matephis.com) consente di visualizzare i grafici posizione-tempo e velocità-tempo di una pallina, che può essere mossa lungo una rotaia retta. Per registrare il moto della pallina occorre tenere premuto il tasto `R` oppure il pulsante circolare posto a lato della rotaia.
+L'applicazione [Motus operandi](https://motus.matephis.com/1d/) consente di visualizzare i grafici posizione-tempo e velocità-tempo di una pallina, che può essere mossa lungo una rotaia retta. Per registrare il moto della pallina occorre tenere premuto il tasto `R` oppure il pulsante circolare posto a lato della rotaia.
 
-<iframe width="100%" height="600px" src="https://motus.matephis.com" style="border: 0px; margin-bottom: 20px"></iframe>
+<iframe width="100%" height="600px" src="https://motus.matephis.com/1d/" style="border: 0px; margin-bottom: 20px"></iframe>
 
 1. Come occorre muovere la pallina affinché il grafico della posizione sia una retta orizzontale? In questo caso, quale sarà il grafico della velocità?
 2. Muovi la pallina in modo che il grafico della velocità sia la retta orizzontale $v = 0.5$. Visualizza ora il grafico della velocità (premendo il pulsante con il simbolo del tachimetro) e verifica la correttezza del moto effettuato. Cosa noti? 

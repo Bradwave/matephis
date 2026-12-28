@@ -41,9 +41,9 @@ La tripletta di valori $v_n$, $R_n$, $\phi_n$ è detta **coefficiente di Fourier
 
 Quindi, per rappresentare un qualsiasi disegno (che rispetti i requisiti sopra descritti) è importante conoscere gli opportuni valori di $R_n$, $v_n$, $\phi_n$.
 
-L'applicazione [drawxy.matephis.com](https://drawxy.matephis.com) consente di creare dei disegni e di ricavare i corrispondenti coefficienti di Fourier. Per ovvie ragioni di carattere tecnico, non sarà possibile rappresentare su Desmos delle somme infinite, quindi ci dovremmo accontentare di approssimare i disegni usando un numero finito (ma comunque considerevole) di punti rotanti.
+L'applicazione [drawxy](https://bradwave.github.io/fourier-tools/drawxy/) consente di creare dei disegni e di ricavare i corrispondenti coefficienti di Fourier. Per ovvie ragioni di carattere tecnico, non sarà possibile rappresentare su Desmos delle somme infinite, quindi ci dovremmo accontentare di approssimare i disegni usando un numero finito (ma comunque considerevole) di punti rotanti.
 
-1. Tramite l'applicazione [drawxy.matephis.com](https://drawxy.matephis.com), create dei disegni a piacere. Nella sezione *DFT Analysis* copiate i corrispondenti valori di $R_n$, $v_n$ e $\phi_n$ e incollateli su Desmos.
+1. Tramite l'applicazione [drawxy](https://bradwave.github.io/fourier-tools/drawxy/), create dei disegni a piacere. Nella sezione *DFT Analysis* copiate i corrispondenti valori di $R_n$, $v_n$ e $\phi_n$ e incollateli su Desmos.
 2. Come variano i raggi di rotazione all'aumentare della velocità angolare?
 3. Tramite uno slider $N$ controllate il numero di punti rotanti sommati. Fate variare $N$. **Cosa notate?** Servono molti punti rotanti per approssimare il disegno?
 4. Provate a realizzare dei disegni con degli spigoli. **Cosa notate?**
@@ -63,7 +63,7 @@ L'applicazione [drawxy.matephis.com](https://drawxy.matephis.com) consente di cr
 
 Sarebbe possibile rappresentare il disegno semplicemente elencando una serie di punti appartenenti ad esso e congiungendoli, perché ricorrere allora alla serie di Fourier?
 
-Su [drawxy.matephis.com](https://drawxy.matephis.com), copiate l'elenco di punti che costituiscono il disegno precedentemente realizzato (cercate `(x, y) - Desmos format`) e incollateli su Desmos, quindi congiungete i punti tramite l'apposita funzione.
+Su [drawxy](https://bradwave.github.io/fourier-tools/drawxy/), copiate l'elenco di punti che costituiscono il disegno precedentemente realizzato (cercate `(x, y) - Desmos format`) e incollateli su Desmos, quindi congiungete i punti tramite l'apposita funzione.
 
 Tramite l'apposito slider sull'app *drawxy*, riducete drasticamente il numero di punti utilizzati per approssimare il disegno e importateli su Desmos. Confrontate il disegno ottenuto congiungendo i punti con quello che si ottiene tramite la serie di Fourier, con numero di coefficienti pari al numero di punti.
 
