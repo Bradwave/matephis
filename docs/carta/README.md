@@ -15,13 +15,14 @@ redesign prototype v5. Nothing here is used by the live site yet.
 | Solid trail | the order of study between topics |
 | Thin dashed trail | from the start of a topic to one of its pages |
 | Winding trail | the exercises of a page from the easiest to the hardest. The more they are, the longer it is; it turns red where it crosses the line of F |
-| Straight line with ticks | two pages of different topics that link to each other in the text. Shown when you point at one of them or at its topic, or open it. Not drawn where a trail joins the two topics already |
+| Straight line with ticks | two pages of different topics that link to each other in the text. Always there as a thin line; thicker and with ticks when you point at one of them or at its topic, or open it. Not drawn where a trail joins the two topics already |
 | Full line on a winding trail | exercises you have marked as done, from the foot. The rest is dashed. A filled summit is a page with all of them done |
 | Red ring | the page you come from |
 | Line of dashes and dots | the border between Matematica and Fisica |
 
 Black, red and the page: **no grey**, and nothing is made paler. What matters less is a thinner line, or is not drawn.
-The map explains itself: no captions.
+The map explains itself: no captions. On a dark page the lines are thinner and every other contour line is left out,
+because light lines look heavier.
 
 The scale under the map is also a control: slide along it and the ground of that grade fills, with the number of
 exercises on each summit. The names of the topics that have none step back. Pressing a summit then opens the page at the first exercise of that grade.

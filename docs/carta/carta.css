@@ -76,6 +76,7 @@ html:has(> .map) { scrollbar-gutter: auto; }
 .rel-map .lo { stroke: var(--mp-ink); stroke-width: 1.2; } .rel-map .hi { stroke: var(--mp-accent); stroke-width: 1.4; }
 .rel-map .via { stroke: var(--mp-ink); stroke-width: 3; } .rel-map .sp { stroke: var(--mp-ink); stroke-width: 1.8; stroke-dasharray: 7 6; stroke-linecap: butt; }
 .rel-map .up { stroke: var(--mp-ink); stroke-width: 2.6; stroke-dasharray: 10 5; stroke-linecap: butt; } .rel-map .up.hi { stroke: var(--mp-accent); stroke-width: 2.6; }
+[data-theme="dark"] .rel-map { & .lo { stroke-width: .8; } & .hi { stroke-width: 1; } & .sp { stroke-width: 1.2; } & .via { stroke-width: 2.4; } & :is(.up, .up.hi) { stroke-width: 2; } }   /* a light line on a dark page looks thicker than it is */
 .rel-map svg a { padding: 0; } .rel-map circle { fill: transparent; pointer-events: all; }
 .rel-map svg a path { fill: var(--mp-surface); stroke: var(--mp-ink); stroke-width: 2; }
 .rel-map svg a.on path { stroke: var(--mp-ink); stroke-width: 4; } .rel-map svg a.done path { fill: var(--mp-ink); stroke: var(--mp-ink); }

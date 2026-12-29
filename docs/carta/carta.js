@@ -20,7 +20,7 @@ for (const p of D.pages) if (D.climbs[p.id]) { const [a, b] = D.climbs[p.id].map
 const ups = new Map(D.topics.map(t => [t.id, P(D.trails.filter(r => r.k && r.a === t.id && page.get(r.b).climb).map(r => r.d).join(''))]));   // from the start of a topic to the foot of its summits
 const last = load('last', null)?.n;
 let me = page.get(location.hash.slice(1)) || page.get(last), grade = 0, open = null, hot = null, way = [], hike = null, over = null, here = null, C = {};
-const colours = () => { const s = getComputedStyle(root), probe = document.createElement('i'); root.append(probe); for (const [k, v] of Object.entries({ paper: 'surface', hi: 'accent', ink: 'ink', tint: 'accent-tint' })) { probe.style.color = `var(--mp-${v})`; C[k] = getComputedStyle(probe).color; } probe.remove(); };
+const colours = () => { const s = getComputedStyle(root), probe = document.createElement('i'); root.append(probe); for (const [k, v] of Object.entries({ paper: 'surface', hi: 'accent', ink: 'ink', tint: 'accent-tint' })) { probe.style.color = `var(--mp-${v})`; C[k] = getComputedStyle(probe).color; } probe.remove(); C.fine = doc.dataset.theme === 'dark' ? .62 : 1; };   // a light line on a dark page looks thicker than it is
 
 let W = 0, H = 0, dpr = 1, x = MW / 2, y = MH / 2, s = 1, raf = 0;
 /** What the panel does not cover */
@@ -37,16 +37,16 @@ function draw() {
   ctx.setTransform(k, 0, 0, k, dpr * (W / 2 - x * s), dpr * (H / 2 - y * s)); ctx.lineJoin = 'round';
   const line = (p, c, w, dash = []) => { ctx.strokeStyle = c; ctx.lineWidth = w * px; ctx.setLineDash(dash.map(v => v * px)); ctx.stroke(p); };
   const on = p => near || hike?.has(p.id) || p.t.includes(over), few = grade || hike;   // it comes with the zoom, not with time. No paler tone: what matters less is a thinner line, or none
-  line(border, C.ink, .7, [14, 5, 2, 5]);
+  line(border, C.ink, .7 * C.fine, [14, 5, 2, 5]);
   if (grade) { ctx.fillStyle = C.tint; ctx.fill(band[grade - 1], 'evenodd'); }
   /* seen from far away a mountain has four lines */
-  lines.forEach((p, i) => { const a = FAR.includes(i) ? 1 : near, c = i > 3 ? C.hi : C.ink, w = (i === 4 ? 1.4 : .7) * a; if (!few) { if (w) line(p, c, w); } else if (!i) line(p, c, .7); else if (hike && w) for (const q of hike.rings[i]) line(q, c, w); });
+  lines.forEach((p, i) => { const a = FAR.includes(i) ? 1 : C.fine < 1 && i % 2 ? 0 : near, c = i > 3 ? C.hi : C.ink, w = (i === 4 ? 1.4 : .7) * a * C.fine; if (!few) { if (w) line(p, c, w); } else if (!i) line(p, c, .7 * C.fine); else if (hike && w) for (const q of hike.rings[i]) line(q, c, w); });
   if (grade) line(band[grade - 1], grade > 4 ? C.hi : C.ink, 1.6);
-  line(vie, C.ink, clamp(1.6 * s ** .4, 1.1, 2.4) * (hike ? .5 : 1)); for (const p of way) line(p, C.ink, clamp(3.4 * s ** .4, 3, 5));   // the approach
-  const foot = clamp(1.1 * s ** .4, .8, 1.7); if (near && !few) line(sale, C.ink, foot * near, [4, 3.2]); for (const t of hike ? hike.topics : over && !near ? [over] : []) line(ups.get(t), C.ink, foot, [4, 3.2]);
-  { const w = clamp(1.7 * s ** .4, 1.4, 2.4); for (const p of D.pages) if (p.up && on(p)) { const a = hike ? +hike.has(p.id) : p.t.includes(over) ? 1 : grade ? 0 : near; if (!a) continue; p.up.forEach((q, i) => { if (q) line(q, i ? C.hi : C.ink, w * a, [6, 2.6]); }); if (p.done) line(p.done, C.ink, (w + 1.2) * a); } }
-  /* two pages of different topics that quote each other: a lift, straight over the ground */
-  { const mine = p => p === hot || p.t.includes(open) || p.t.includes(over); for (const [a, b] of D.lifts) { const A = page.get(a), B = page.get(b); if (!mine(A) && !mine(B)) continue; const l = Math.hypot(B.x - A.x, B.y - A.y), u = (B.x - A.x) / l, v = (B.y - A.y) / l, p = new Path2D(); p.moveTo(A.x * 2, A.y * 2); p.lineTo(B.x * 2, B.y * 2); const n = Math.floor(l * s / 26); for (let i = 1; i < n; i++) { const t = i / n, cx = (A.x + (B.x - A.x) * t) * 2, cy = (A.y + (B.y - A.y) * t) * 2; p.moveTo(cx - v * 3 * px, cy + u * 3 * px); p.lineTo(cx + v * 3 * px, cy - u * 3 * px); } line(p, C.ink, 1); } }
+  line(vie, C.ink, clamp(1.6 * s ** .4, 1.1, 2.4) * (hike ? .5 : 1) * (C.fine + 1) / 2); for (const p of way) line(p, C.ink, clamp(3.4 * s ** .4, 3, 5));   // the approach
+  const foot = clamp(1.1 * s ** .4, .8, 1.7) * C.fine; if (near && !few) line(sale, C.ink, foot * near, [4, 3.2]); for (const t of hike ? hike.topics : over && !near ? [over] : []) line(ups.get(t), C.ink, foot, [4, 3.2]);
+  { const w = clamp(1.7 * s ** .4, 1.4, 2.4) * (C.fine + 1) / 2; for (const p of D.pages) if (p.up && on(p)) { const a = hike ? +hike.has(p.id) : p.t.includes(over) ? 1 : grade ? 0 : near; if (!a) continue; p.up.forEach((q, i) => { if (q) line(q, i ? C.hi : C.ink, w * a, [6, 2.6]); }); if (p.done) line(p.done, C.ink, (w + 1.2) * a); } }
+  /* two pages of different topics that quote each other: a lift, straight over the ground. Always there as a thin line; its ticks come when you point at one of its ends */
+  { const mine = p => p === hot || p.t.includes(open) || p.t.includes(over); for (const [a, b] of D.lifts) { const A = page.get(a), B = page.get(b); const full = mine(A) || mine(B); if (!full && few) continue; const l = Math.hypot(B.x - A.x, B.y - A.y), u = (B.x - A.x) / l, v = (B.y - A.y) / l, p = new Path2D(); p.moveTo(A.x * 2, A.y * 2); p.lineTo(B.x * 2, B.y * 2); const n = full ? Math.floor(l * s / 26) : 0; for (let i = 1; i < n; i++) { const t = i / n, cx = (A.x + (B.x - A.x) * t) * 2, cy = (A.y + (B.y - A.y) * t) * 2; p.moveTo(cx - v * 3 * px, cy + u * 3 * px); p.lineTo(cx + v * 3 * px, cy - u * 3 * px); } line(p, C.ink, (full ? 1 : .6) * C.fine); } }
   /* the marks keep their size on the screen */
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]); const z = clamp(.75 + s * .35, .8, 1.35);
   for (const t of D.topics) if (t.bare || near < 1) { if (hike && !hike.topics.includes(t.id)) continue; ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X(t.hub[0]), Y(t.hub[1]), 2.6 * z, 0, 7); ctx.fill(); }
@@ -59,7 +59,7 @@ function draw() {
   if (here) { ctx.beginPath(); ctx.arc(X(here[0]), Y(here[1]), 5, 0, 7); ctx.fillStyle = C.hi; ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.fill(); ctx.stroke(); }   // the point of the altimetry you are on
   label();
 }
-const FAR = [0, 2, 4, 6];   // the lines of T, EE, F and AD
+const FAR = [0, 2, 4, 6];   // the lines of T, EE, F and AD. On a dark page every other line is enough from close too
 let near = 0;
 /** The marks that are on the map now. Only what is drawn answers to a press */
 const drawn = p => p === me || p === hot || (p.climb || near > 0) && !(grade && !p.by?.[grade]) && !(hike && !hike.has(p.id));
