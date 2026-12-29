@@ -5,6 +5,7 @@
 const K = 8.6;          // map units for the square root of one exercise
 const STEP = 5;         // side of a cell of the height field
 const SKIRT = 34;       // from the first line down to the plain
+const LONG = 3.7;       // how much trail one exercise is worth
 
 /* the same seed gives the same map at every build */
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -80,7 +81,7 @@ export function build(site, places) {
   const F = (x, y) => { const u = Math.min(nx - 1.001, Math.max(0, x / STEP)), v = Math.min(ny - 1.001, Math.max(0, y / STEP)), i = u | 0, j = v | 0, a = u - i, b = v - j, o = j * nx + i; return (field[o] * (1 - a) + field[o + 1] * a) * (1 - b) + (field[o + nx] * (1 - a) + field[o + nx + 1] * a) * b; };
 
   /* 3. contour lines, one set for each grade */
-  const lines = []; for (let g = 1; g <= 11; g++) { const l = contour(field, nx, ny, g).map(c => ({ closed: c.closed, pts: smooth(c.pts.map(([x, y]) => [x * STEP, y * STEP]), c.closed) })).filter(c => c.pts.length > 5); lines.push(l); }
+  const lines = []; for (let g = 1; g <= 11; g++) { const l = contour(field, nx, ny, g).map(c => ({ closed: c.closed, pts: smooth(c.pts.map(([x, y]) => [x * STEP, y * STEP]), c.closed) })).filter(c => c.pts.length > 5 && (!c.closed || area(c.pts) > 260 || solid.some(p => Math.hypot(p.x - c.pts[0][0], p.y - c.pts[0][1]) < 24))); lines.push(l); }   // a puddle between two summits says nothing
 
   /* 4. everything that is not a sheet stands on low ground beside its topic, on the side people come from */
   const taken = peaks.map(p => ({ x: p.x, y: p.y, r: Math.max(18, p.R * .5) }));
@@ -120,7 +121,7 @@ export function build(site, places) {
   const owned = new Set(), at = new Map(), trails = [];
   const lay = (kind, a, b, A, B, climb) => {
     const path = walk(A, B, climb), pts = path.map(v => [v % gx * M, (v / gx | 0) * M]); pts[0] = A; pts[pts.length - 1] = B;
-    for (let k = 0; k < (kind === 'via' ? 10 : 3); k++) for (let i = 1, a = pts[0]; i < pts.length - 1; i++) { const q = pts[i]; if (!used[path[i]]) pts[i] = [0, 1].map(j => (a[j] + 2 * q[j] + pts[i + 1][j]) / 4); a = q; }
+    for (let k = 0; k < (kind === 'via' ? 10 : 12); k++) for (let i = 1, a = pts[0]; i < pts.length - 1; i++) { const q = pts[i]; if (!used[path[i]]) pts[i] = [0, 1].map(j => (a[j] + 2 * q[j] + pts[i + 1][j]) / 4); a = q; }
     path.forEach((v, i) => { if (used[v] && at.has(v)) pts[i] = at.get(v); else at.set(v, pts[i]); });
     const fresh = []; let run = null;
     for (let i = 1; i < path.length; i++) { const k = Math.min(path[i], path[i - 1]) + '-' + Math.max(path[i], path[i - 1]); if (owned.has(k)) { run = null; continue; } owned.add(k); if (!run) fresh.push(run = [i - 1]); run.push(i); }
@@ -129,9 +130,19 @@ export function build(site, places) {
     trails.push({ kind, a, b, pts: ease(pts), parts: parts.map(ease) });
   };
   for (const [a, b] of places.routes) { const f = topics.find(t => t.id === a), g = topics.find(t => t.id === b); lay('via', a, b, f.hub, g.hub, 1.1); }
+  /* the climb to a summit: it winds as long as the page has exercises, and meets the line of a grade where they get that hard */
+  for (const p of solid) {
+    const hub = topics.find(t => t.id === p.topics[0]).hub, a0 = Math.atan2(hub[1] - p.y, hub[0] - p.x), on = (a, r) => [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r];
+    let th0 = a0, best = 1e9; for (let d = -1.9; d <= 1.9; d += .1) { let c = Math.abs(d) * 16; for (const e of [-.9, -.45, 0, .45, .9]) for (const k of [1.15, 1.4]) { const h = F(...on(a0 + d + e, p.R * k + 6)); if (h > .7) c += h * 5; } if (c < best) { best = c; th0 = a0 + d; } }
+    const edge = (a, h, r0) => { let q = 0; for (let r = 1; r < r0 * 1.5 + 4; r += 1) { if (F(...on(a, r)) < h) break; q = r; } return Math.max(q, r0 * .5); };
+    const N = p.bars.reduce((s, b) => s + b[1], 0), foot = on(th0, edge(th0, .55, p.R + SKIRT * .5)); let a = th0, dir = hash(p.id) % 2 ? 1 : -1, v = 0, pts = [foot];
+    for (let i = 0; i < N; i += .5) { const r = K * Math.sqrt(N - i), q = edge(a, heightAt(p.shape, r), r), w = Math.min(1.05, .42 + 15 / r); pts.push(on(a, q)); v += (dir - v) * .24; a += v * LONG / 2 / Math.max(q, 7); if ((a - th0) * dir > w) dir = -dir; }   // it turns slowly, so a bend is round
+    pts.push([p.x, p.y]); pts = even(pts, 2); for (let k = 0; k < 9; k++) pts = pts.map((q, i) => i && i < pts.length - 1 ? [0, 1].map(j => (pts[i - 1][j] + 2 * q[j] + pts[i + 1][j]) / 4) : q);
+    const k = pts.findIndex(q => F(...q) >= 5); p.foot = foot; p.climb = { pts: thin(pts, .15), lo: thin(k < 0 ? pts : pts.slice(0, k + 1), .15), hi: k < 0 ? [] : thin(pts.slice(k), .15) };
+  }
   for (const t of topics) {
     const mine = t.pages.map(id => pages.get(id)).filter(p => p.id !== t.gate).sort((p, q) => Math.hypot(p.x - t.hub[0], p.y - t.hub[1]) - Math.hypot(q.x - t.hub[0], q.y - t.hub[1]));
-    for (const p of mine) lay('sale', t.id, p.id, t.hub, [p.x, p.y], .32);
+    for (const p of mine) lay('sale', t.id, p.id, t.hub, p.foot || [p.x, p.y], 1.1);
   }
 
   /* 6. the order of a topic: first read, then try, then the sheets from the easiest, then the tests */
@@ -176,11 +187,14 @@ function contour(f, nx, ny, lv) {
   return out;
 }
 function smooth(p, closed) {
-  for (let k = 0; k < 2; k++) p = p.map((q, i) => { const a = p[i - 1] || (closed ? p.at(-1) : q), b = p[i + 1] || (closed ? p[0] : q); return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
-  return thin(p, .35);
+  for (let k = 0; k < 6; k++) p = p.map((q, i) => { const a = p[i - 1] || (closed ? p.at(-1) : q), b = p[i + 1] || (closed ? p[0] : q); return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
+  return thin(p, .22);
 }
+const area = p => Math.abs(p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+/* the same line in steps of the same length */
+function even(p, d) { const out = [p[0]]; let left = d; for (let i = 1; i < p.length; i++) { let [a, b] = [p[i - 1], p[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (l >= left && l) { a = [0, 1].map(j => a[j] + (b[j] - a[j]) * left / l); out.push(a); l -= left; left = d; } left -= l; } out.push(p.at(-1)); return out; }
 /* a trail bends gently: Chaikin twice, with both ends where they are */
-function ease(p, n = 0) { for (let k = 0; k < n; k++) p = p.map((q, i) => i && i < p.length - 1 ? [0, 1].map(j => (p[i - 1][j] + 2 * q[j] + p[i + 1][j]) / 4) : q); for (let k = 0; k < 2; k++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]]; if (i) q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]); if (i < p.length - 2) q.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(p.at(-1)); p = q; } return thin(p, .4); }
+function ease(p, n = 0) { for (let k = 0; k < n; k++) p = p.map((q, i) => i && i < p.length - 1 ? [0, 1].map(j => (p[i - 1][j] + 2 * q[j] + p[i + 1][j]) / 4) : q); for (let k = 0; k < 2; k++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]]; if (i) q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]); if (i < p.length - 2) q.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(p.at(-1)); p = q; } return thin(p, .22); }
 export function thin(p, e) {
   if (p.length < 3) return p; const keep = new Uint8Array(p.length); keep[0] = keep[p.length - 1] = 1; const st = [[0, p.length - 1]];
   while (st.length) { const [a, b] = st.pop(); let m = 0, k = 0; const [x, y] = p[a], dx = p[b][0] - x, dy = p[b][1] - y, l = Math.hypot(dx, dy); for (let i = a + 1; i < b; i++) { const d = l < 1e-6 ? Math.hypot(p[i][0] - x, p[i][1] - y) : Math.abs((p[i][0] - x) * dy - (p[i][1] - y) * dx) / l; if (d > m) { m = d; k = i; } } if (m > e) { keep[k] = 1; st.push([a, k], [k, b]); } }

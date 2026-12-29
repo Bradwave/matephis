@@ -7,21 +7,27 @@ const wide = matchMedia('(min-width: 901px)'), calm = matchMedia('(prefers-reduc
 const page = new Map(D.pages.map(p => [p.id, p])), topic = new Map(D.topics.map(t => [t.id, t])), GRADES = ['', 'T', 'E', 'EE', 'EE/F', 'F', 'PD', 'AD', 'D', 'TD', 'ED'], [MW, MH] = D.size;
 
 /* ---- the drawing, in steps of half a unit ---- */
-const P = d => new Path2D(d), border = P(D.border), lines = D.lines.map(l => P(l.join('')));
+const points = d => { const n = d.match(/-?\d+/g).map(Number), out = [[n[0], n[1]]]; for (let i = 2; i < n.length; i += 2) out.push([out.at(-1)[0] + n[i], out.at(-1)[1] + n[i + 1]]); return out; };
+/** The points of a line are few: a curve goes from the middle of a side to the middle of the next */
+const trace = (l, closed, p = new Path2D()) => { const n = l.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; p.moveTo(...(closed ? mid(l[n - 1], l[0]) : l[0])); for (let i = closed ? 0 : 1; i < n - (closed ? 0 : 1); i++) p.quadraticCurveTo(...l[i], ...(closed || i < n - 2 ? mid(l[i], l[(i + 1) % n]) : l[i + 1])); if (n === 2) p.lineTo(...l[1]); if (closed) p.closePath(); return p; };
+const P = d => { const p = new Path2D(); for (const l of d.match(/M[^M]+/g) || []) trace(points(l), l.endsWith('z'), p); return p; }, border = P(D.border), lines = D.lines.map(l => P(l.join('')));
 const band = D.bands.map(([a, b], i) => P(a.map(k => D.lines[i][k]).join('') + b.map(k => D.lines[i + 1][k]).join('')));                      // from the line of a grade to the next: its exercises
 const vie = P(D.trails.filter(t => !t.k).map(t => t.d).join('')), sale = P(D.trails.filter(t => t.k).map(t => t.d).join(''));
 for (const p of D.pages) p.f = p.n ? Math.min(1, load('done-' + p.id, []).length / p.n) : 0;
-const walked = D.trails.filter(t => t.k && page.get(t.b)?.f).map(t => ({ p: P(t.w), l: t.l, f: page.get(t.b).f }));
+/* the climb to a summit: grey, then red from the line of F. What is done is black, from the foot */
+const route = (pts, f) => { let l = 0; const len = pts.map((p, i) => l += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), t = l * f, k = len.findIndex(v => v >= t), a = pts[Math.max(0, k - 1)], b = pts[k < 0 ? pts.length - 1 : k], q = k > 0 ? (t - len[k - 1]) / (len[k] - len[k - 1] || 1) : 0, to = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; return { at: to, done: [...pts.slice(0, Math.max(1, k)), to] }; };
+for (const p of D.pages) if (D.climbs[p.id]) { const [a, b] = D.climbs[p.id].map(d => d ? points(d).map(q => [q[0] / 2, q[1] / 2]) : []); p.climb = [...a, ...b.slice(1)]; p.up = [a, b].map(l => l.length > 1 ? trace(l) : null); if (p.f) p.done = trace(route(p.climb, p.f).done); }
+const ups = new Map(D.topics.map(t => [t.id, P(D.trails.filter(r => r.k && r.a === t.id && page.get(r.b).climb).map(r => r.d).join(''))]));   // from the start of a topic to the foot of its summits
 const last = load('last', null)?.n;
-let me = page.get(location.hash.slice(1)) || page.get(last), grade = 0, open = null, hot = null, way = [], C = {};
+let me = page.get(location.hash.slice(1)) || page.get(last), grade = 0, open = null, hot = null, way = [], hike = null, over = null, here = null, C = {};
 const colours = () => { const s = getComputedStyle(root), probe = document.createElement('i'); root.append(probe); for (const [k, v] of Object.entries({ paper: 'surface', lo: 'muted', hi: 'accent', soft: 'soft', ink: 'ink', tint: 'accent-tint', grey: 'surface-3', line: 'line-strong' })) { probe.style.color = `var(--mp-${v})`; C[k] = getComputedStyle(probe).color; } probe.remove(); };
 
 let W = 0, H = 0, dpr = 1, x = MW / 2, y = MH / 2, s = 1, raf = 0;
 /** What the panel does not cover */
 const FOOT = 84;   // the scale
 const room = () => { if (!open) return [0, 0, W, H - FOOT]; const r = panel.getBoundingClientRect(); return wide.matches ? [0, 0, W - r.width, H] : [0, 0, W, H - r.height]; };
-const whole = () => Math.min(W / (MW + 20), (H - FOOT) / (MH + 20)), least = () => Math.min(whole(), .5), MOST = 3.2;
-const bound = () => { s = clamp(s, least(), MOST); const a = MW / 2 - 40, b = MH / 2 - 40; x = clamp(x, MW / 2 - a, MW / 2 + a); y = clamp(y, MH / 2 - b, MH / 2 + b); };
+const whole = () => Math.min(W / (MW + 20), (H - FOOT) / (MH + 20)), least = () => Math.min(whole(), .5), MOST = 3.2, NEAR = () => clamp(whole() * 1.22, .86, 1.5);   // from here on, the detail: every line, every trail, the names of the pages
+const bound = () => { s = clamp(s, least(), MOST); const [, , r, d] = room(), u = open ? (W - r) / 2 / s : 0, v = open ? (H - d) / 2 / s : 0; x = clamp(x, 40, MW - 40 + u); y = clamp(y, 40, MH - 40 + v); };   // what the panel covers can be brought out
 const X = u => (u - x) * s + W / 2, Y = v => (v - y) * s + H / 2;
 const ask = () => { raf ||= requestAnimationFrame(draw); };
 
@@ -30,33 +36,36 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(k, 0, 0, k, dpr * (W / 2 - x * s), dpr * (H / 2 - y * s)); ctx.lineJoin = 'round';
   const line = (p, c, w, dash = [], a = 1) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w * px; ctx.setLineDash(dash.map(v => v * px)); ctx.stroke(p); ctx.globalAlpha = 1; };
-  line(border, C.lo, 1, [14, 5, 2, 5], .8);
+  const near = hike ? +(s >= NEAR()) : clamp((s / NEAR() - .84) / .16, 0, 1), on = p => near || hike?.has(p.id) || p.t.includes(over), rest = grade || hike ? .35 : 1;   // it comes with the zoom, not with time
+  line(border, C.lo, 1, [14, 5, 2, 5], .45 + .35 * near);
   for (const p of way) line(p, C.line, 9, [], .75);                                       // the approach, as with a highlighter
   if (grade) { ctx.fillStyle = grade > 4 ? C.tint : C.grey; ctx.fill(band[grade - 1], 'evenodd'); }
-  /* seen from far away, one line in two */
-  const some = s < .42;
-  lines.forEach((p, i) => { if (some && i % 2 && i !== 4) return; line(p, i > 3 ? C.hi : C.lo, i === 4 ? 1.3 : .8, [], grade ? .35 : i === 4 ? 1 : .8); });
+  /* seen from far away a mountain has four lines */
+  lines.forEach((p, i) => { const a = FAR.includes(i) ? 1 : near; if (a) line(p, i > 3 ? C.hi : C.lo, i === 4 ? 1.3 - .3 * near : .8, [], a * (grade || hike ? .35 : i === 4 ? 1 - .3 * near : .8 - .2 * near)); });
   if (grade) line(band[grade - 1], grade > 4 ? C.hi : C.soft, 1.6);
-  line(vie, C.soft, clamp(1.6 * s ** .4, 1.1, 2.4)); if (s > .3) line(sale, C.soft, clamp(1.1 * s ** .4, .8, 1.7), [4, 3.2]);
+  line(vie, C.soft, clamp(1.6 * s ** .4, 1.1, 2.4), [], hike ? .35 : 1); if (near) line(sale, C.soft, clamp(1.1 * s ** .4, .8, 1.7), [4, 3.2], near * rest); for (const t of hike ? hike.topics : over && !near ? [over] : []) line(ups.get(t), C.soft, clamp(1.1 * s ** .4, .8, 1.7), [4, 3.2]);
+  { const w = clamp(1.7 * s ** .4, 1.4, 2.4); for (const p of D.pages) if (p.up && on(p)) { const a = hike ? hike.has(p.id) ? 1 : near * .35 : p.t.includes(over) ? 1 : near * rest; p.up.forEach((q, i) => { if (q) line(q, i ? C.hi : C.soft, w, [6, 2.6], a); }); if (p.done) line(p.done, C.ink, w + .9, [], a); } }
   /* two pages of different topics that quote each other: a lift, straight over the ground */
-  { const mine = p => p === hot || p.t.includes(open); for (const [a, b] of D.lifts) { const A = page.get(a), B = page.get(b); if (!mine(A) && !mine(B)) continue; const l = Math.hypot(B.x - A.x, B.y - A.y), u = (B.x - A.x) / l, v = (B.y - A.y) / l, p = new Path2D(); p.moveTo(A.x * 2, A.y * 2); p.lineTo(B.x * 2, B.y * 2); const n = Math.floor(l * s / 26); for (let i = 1; i < n; i++) { const t = i / n, cx = (A.x + (B.x - A.x) * t) * 2, cy = (A.y + (B.y - A.y) * t) * 2; p.moveTo(cx - v * 3 * px, cy + u * 3 * px); p.lineTo(cx + v * 3 * px, cy - u * 3 * px); } line(p, C.ink, 1); } }
-  for (const w of walked) line(w.p, C.ink, 2.4, w.f < 1 ? [w.l * w.f / px, 1e6] : []);    // black, as far as you have come
+  { const mine = p => p === hot || p.t.includes(open) || p.t.includes(over); for (const [a, b] of D.lifts) { const A = page.get(a), B = page.get(b); if (!mine(A) && !mine(B)) continue; const l = Math.hypot(B.x - A.x, B.y - A.y), u = (B.x - A.x) / l, v = (B.y - A.y) / l, p = new Path2D(); p.moveTo(A.x * 2, A.y * 2); p.lineTo(B.x * 2, B.y * 2); const n = Math.floor(l * s / 26); for (let i = 1; i < n; i++) { const t = i / n, cx = (A.x + (B.x - A.x) * t) * 2, cy = (A.y + (B.y - A.y) * t) * 2; p.moveTo(cx - v * 3 * px, cy + u * 3 * px); p.lineTo(cx + v * 3 * px, cy - u * 3 * px); } line(p, C.ink, 1); } }
   /* the marks keep their size on the screen */
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]); const z = clamp(.75 + s * .35, .8, 1.35);
-  for (const t of D.topics) if (t.bare) { ctx.fillStyle = C.soft; ctx.beginPath(); ctx.arc(X(t.hub[0]), Y(t.hub[1]), 2.6 * z, 0, 7); ctx.fill(); }
+  for (const t of D.topics) if (t.bare || near < 1) { ctx.globalAlpha = hike && !hike.topics.includes(t.id) ? .35 : 1; ctx.fillStyle = C.soft; ctx.beginPath(); ctx.arc(X(t.hub[0]), Y(t.hub[1]), 2.6 * z, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   for (const p of D.pages) {
-    const u = X(p.x), v = Y(p.y); if (u < -20 || v < -20 || u > W + 20 || v > H + 20) continue; if (grade && !p.by?.[grade] && p !== me && p !== hot) ctx.globalAlpha = .35;
+    if (!shown(p)) continue; const u = X(p.x), v = Y(p.y); if (u < -20 || v < -20 || u > W + 20 || v > H + 20) continue; ctx.globalAlpha = p === me || p === hot ? 1 : (p.climb ? 1 : near) * (grade && !p.by?.[grade] || hike && !hike.has(p.id) ? .35 : 1);
     ctx.beginPath(); if (p.k === 2) { ctx.moveTo(u, v - 6.5 * z); ctx.lineTo(u + 5.8 * z, v + 4 * z); ctx.lineTo(u - 5.8 * z, v + 4 * z); ctx.closePath(); } else ctx.arc(u, v, 3.1 * z, 0, 7);
     ctx.fillStyle = p === me || p === hot ? C.hi : p.k === 2 && p.f < 1 ? C.paper : p.k === 2 ? C.ink : C.paper; ctx.strokeStyle = p === me || p === hot ? C.hi : C.ink; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
     if (p === me) { ctx.beginPath(); ctx.arc(u, v, 12 * z, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = C.hi; ctx.stroke(); }
   }
+  if (here) { ctx.beginPath(); ctx.arc(X(here[0]), Y(here[1]), 5, 0, 7); ctx.fillStyle = C.hi; ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.fill(); ctx.stroke(); }   // the point of the altimetry you are on
   label();
 }
+const FAR = [0, 2, 4, 6];   // the lines of T, EE, F and AD
+const shown = p => p.climb || p === me || p === hot || s > NEAR() * .84;
 
 /* ---- the names: real links. Those that fit are shown, the most important first ---- */
 const icons = {}; for (const dt of panel.querySelectorAll('dt')) icons[dt.textContent] ??= dt.firstElementChild;
 const KINDS = ['Teoria', 'Attività', 'Esercizi', 'Domande', 'Facsimile'], L = [];
-for (const [sub, u, v] of [['Matematica', 738, 40], ['Fisica', 776, 40]]) { const e = document.createElement('span'); e.className = 'big'; e.textContent = sub; names.append(e); L.push({ e, x: u, y: v, big: 1, dx: sub === 'Fisica' ? 0 : 1 }); }
+for (const [sub, u, v] of [['Matematica', D.top - 19, 40], ['Fisica', D.top + 19, 40]]) { const e = document.createElement('span'); e.className = 'big'; e.textContent = sub; names.append(e); L.push({ e, x: u, y: v, big: 1, dx: sub === 'Fisica' ? 0 : 1 }); }
 for (const t of D.topics) { const e = document.createElement('button'); e.type = 'button'; e.textContent = t.name; e.onclick = ev => { if (!moved) show(t.id, ev.detail === 0); }; names.append(e); L.push({ e, t, x: t.at[0], y: t.at[1 + t.at[3]], other: t.at[2 - t.at[3]], low: t.at[3] }); }
 for (const p of [...D.pages].sort((a, b) => (b.k === 2) - (a.k === 2) || b.n - a.n)) {
   const e = document.createElement('a'); e.href = p.id + '.html'; e.title = p.title; e.draggable = false; const c = document.createElement('b'), n = document.createElement('span'); n.textContent = p.name; if (p.k !== 2) e.append(icons[KINDS[p.k]].cloneNode(true)); e.append(c, n); names.append(e); p.e = e; p.c = c; L.push({ e, p, x: p.x, y: p.y });
@@ -66,7 +75,7 @@ if (me) me.e.classList.add('me');
 const size = () => { for (const l of L) { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; } };
 let far = null, stale = true;
 function label() {
-  const f = s < .95; if (f !== far) { far = f; root.classList.toggle('far', f); stale = true; } if (stale) { size(); stale = false; }
+  const f = s < NEAR(); if (f !== far) { far = f; root.classList.toggle('far', f); stale = true; } if (stale) { size(); stale = false; }
   const g = grades.getBoundingClientRect(), o = root.getBoundingClientRect(), put = [[g.left - o.left - 8, g.top - o.top - 8, g.right - o.left + 8, H]], free = (a, b, c, d) => put.every(r => c < r[0] || a > r[2] || d < r[1] || b > r[3]);
   const want = l => l.p === hot || l.p === me && !!me ? 0 : l.t ? 1 : l.p ? 2 : 3;
   for (const l of [...L].sort((a, b) => want(a) - want(b))) {
@@ -76,6 +85,8 @@ function label() {
     l.e.classList.toggle('in', !!show); if (show || document.activeElement === l.e) { l.e.style.transform = `translate(${Math.round(a)}px, ${Math.round(b)}px)`; } if (show) put.push([a + 3, b + 4, a + l.w - 3, b + l.h - 4]);
   }
 }
+/** Seen from far away, the topic under the mouse shows its trails, and where its pages lead */
+const aim = t => { if (t !== over) { over = t; ask(); } };
 const heat = p => { if (p === hot) return; hot?.e.classList.remove('hot'); hot = p; p?.e.classList.add('hot'); root.classList.toggle('aim', !!p); stale = true; ask(); };
 
 /* ---- moving. A jump is short, so the eye can follow it ---- */
@@ -87,21 +98,52 @@ function goTo(a, b, c) {
 }
 const zoomAt = (f, u, v) => { cancelAnimationFrame(trip); const a = (u - W / 2) / s + x, b = (v - H / 2) / s + y; s = clamp(s * f, least(), MOST); x = a - (u - W / 2) / s; y = b - (v - H / 2) / s; bound(); ask(); };
 /** A box of the map in the middle of what is free, not closer than needed to read the names */
-const frame = (b, c = 1.35) => { const [l, t, r, d] = room(), w = b[2] - b[0] + 130, h = b[3] - b[1] + 90, q = clamp(Math.min((r - l) / w, (d - t) / h), least(), c); goTo((b[0] + b[2]) / 2 - ((l + r) / 2 - W / 2) / q, (b[1] + b[3]) / 2 - ((t + d) / 2 - H / 2) / q, q); };
+const frame = (b, c = 1.35) => { const [l, t, r, d] = room(), w = b[2] - b[0] + 130, h = b[3] - b[1] + 90, q = clamp(Math.min((r - l) / w, (d - t) / h), least(), Math.max(c, NEAR() * 1.1)); goTo((b[0] + b[2]) / 2 - ((l + r) / 2 - W / 2) / q, (b[1] + b[3]) / 2 - ((t + d) / 2 - H / 2) / q, q); };
 
 /* ---- a topic: its list, and the way that leads there ---- */
 let back = null;
 function show(id, focus) {
-  const t = topic.get(id); if (!t) return; if (!open) back = [x, y, s]; const first = open !== id; open = id;
+  over = null;  const t = topic.get(id); if (!t) return; if (!open) back = [x, y, s]; const first = open !== id; open = id;
   for (const q of panel.querySelectorAll('section')) q.classList.toggle('on', q.id === 't-' + id); panel.scrollTop = 0; root.classList.add('open');
   for (const l of L) if (l.t) l.e.classList.toggle('sel', l.t === t);
-  const seen = new Set([id]), todo = [id]; way = []; while (todo.length) { const b = todo.pop(); for (const r of D.trails) if (!r.k && r.b === b) { way.push(P(r.w)); if (!seen.has(r.a)) { seen.add(r.a); todo.push(r.a); } } }
-  if (first) { frame(t.box); history.replaceState(null, '', '#t-' + id); } if (focus) panel.querySelector('section.on h2').focus(); ask();
+  if (first) { walkTo(t, false); frame(t.box); history.replaceState(null, '', '#t-' + id); } if (focus) panel.querySelector('section.on h2').focus(); ask();
 }
-function hide() { if (!open) return; open = null; way = []; root.classList.remove('open'); for (const l of L) l.e.classList.remove('sel'); history.replaceState(null, '', location.pathname + location.search); if (back) goTo(...back); back = null; ask(); }
+function hide() { if (!open) return; open = null; way = []; hike = here = null; root.classList.remove('open'); for (const l of L) l.e.classList.remove('sel', 'off-way'); history.replaceState(null, '', location.pathname + location.search); if (back) goTo(...back); back = null; ask(); }
 panel.querySelector('.ib').onclick = hide;
 panel.addEventListener('click', e => { const a = e.target.closest('.way a'); if (a) { e.preventDefault(); show(a.hash.slice(3), e.detail === 0); } });
 panel.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const a = e.target.closest('.kinds a'); heat(a ? page.get(a.getAttribute('href').slice(0, -5)) : null); });
+
+/* ---- its altimetry: the bars of the home, one page after the other, each from its easiest exercise. Point at it and you are on the trail ---- */
+let walk = [], total = 0;
+const bars = new Map(); for (const m of panel.querySelectorAll('.kinds [data-n] + .mini')) bars.set(m.previousElementSibling.dataset.n, m.dataset.b.split(' ').map(b => b.split('x').map(Number)));
+/** The shortest way from where the study starts */
+const before = t => { const from = new Map([[t.id, null]]), todo = [t.id]; for (const id of todo) { const f = topic.get(id).from; if (!f.length) { const out = []; for (let q = id; q; q = from.get(q)) out.push(topic.get(q)); return out; } for (const q of f) if (!from.has(q)) { from.set(q, id); todo.push(q); } } return [t]; };
+function walkTo(t, all) {
+  const sec = panel.querySelector('section.on'), box = sec.querySelector('.alt-bars'), btn = sec.querySelector('.alt .tx'), stages = all ? before(t) : [t]; if (!box) return; btn?.setAttribute('aria-pressed', all);
+  const ids = [...new Set(stages.flatMap(q => q.steps))], n = ids.reduce((c, id) => c + page.get(id).n, 0), wide = panel.clientWidth - 48; walk = []; total = n;
+  const gap = ids.length > 1 ? Math.min(n * 3 / wide, n / ids.length / 4) : 0; let u = 0, lo = '', hi = '', tr = '';
+  for (const id of ids) { const p = page.get(id), d = Math.round(p.f * p.n); let i = 0; walk.push([u, p]);
+    for (const [v, c] of bars.get(id)) { const b = `M${u} 11.5v${-v}h${c}v${v}z`; if (v < 5) lo += b; else hi += b; const k = Math.min(c, d - i); if (k > 0) tr += (i ? 'V' : `M${u} `) + (11.5 - v) + `H${u + k}`; u += c; i += c; } u += gap; }
+  box.classList.toggle('none', !n); box.innerHTML = n ? `<svg viewBox="0 0 ${u - gap} 11.5" preserveAspectRatio="none" shape-rendering="crispEdges"><path class="lo" d="${lo}"/><path class="hi" d="${hi}"/><path class="tr" d="${tr}" vector-effect="non-scaling-stroke"/><rect width="0" height="11.5"/></svg>` : ''; walk.end = u - gap;
+  walk.rest = all ? `Da ${stages[0].name}: ${stages.length} tappe, ${n} esercizi` : n ? `${n} esercizi${ids.length > 1 ? ` in ${ids.length} schede` : ''}` : 'Solo teoria, nessun esercizio'; tell();
+  hike = all ? new Set(stages.flatMap(q => [...q.steps, ...D.pages.filter(p => p.k !== 2 && p.t.includes(q.id)).map(p => p.id)])) : null; if (hike) hike.topics = stages.map(q => q.id); for (const l of L) l.e.classList.toggle('off-way', all && !(l.t ? stages.includes(l.t) : l.p && hike.has(l.p.id)));
+  way = []; const steps = all ? stages : before(t); for (let i = 1; i < steps.length; i++) for (const r of D.trails) if (!r.k && r.a === steps[i - 1].id && r.b === steps[i].id) way.push(P(r.w));
+  if (all) { const b = stages.map(q => q.box); frame([0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...b.map(q => q[i])))); } ask();
+}
+/** Under the bars: what there is, or the exercise you point at */
+function tell(k) {
+  const says = panel.querySelector('section.on .alt-says > span'), cur = panel.querySelector('section.on .alt-bars rect'); if (!says) return; says.textContent = ''; here = null;
+  if (k === undefined) { says.textContent = walk.rest; cur?.setAttribute('width', 0); heat(null); ask(); return; }
+  const at = clamp(k, 0, .9999) * walk.end, [u, p] = walk.findLast(w => w[0] <= at), i = Math.min(p.n - 1, Math.floor(at - u)); let c = 0; const v = bars.get(p.id).find(b => (c += b[1]) > i)[0], g = Math.round(v);
+  const tag = document.createElement('i'), a = document.createElement('a'); tag.textContent = GRADES[g] || 'ABO'; tag.className = 'difficulty-tag diff-' + tag.textContent.toLowerCase().replace('/', '-'); a.textContent = p.name; a.href = p.id + '.html' + (p.at?.[g] ? '#e' + p.at[g] : ''); says.append(tag, a);
+  cur.setAttribute('x', u + i); cur.setAttribute('width', Math.max(1, walk.end / 176)); heat(p); here = route(p.climb, (i + .5) / p.n).at.map(v => v / 2); ask();
+}
+{ let held = false; const k = (e, b) => { const r = b.getBoundingClientRect(); return (e.clientX - r.left) / r.width; }, on = e => { const b = e.target.closest?.('.alt-bars:not(.none)'); return b; };
+  panel.addEventListener('pointerdown', e => { const b = on(e); if (!b || e.button) return; held = e.pointerType !== 'mouse'; if (held) b.setPointerCapture(e.pointerId); tell(k(e, b)); });
+  panel.addEventListener('pointermove', e => { const b = on(e); if (b && (held || e.pointerType === 'mouse')) tell(k(e, b)); });
+  panel.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && on(e) && !on(e).contains(e.relatedTarget)) tell(); }); for (const t of ['pointerup', 'pointercancel']) panel.addEventListener(t, () => { held = false; });
+  /* a mouse opens the exercise it points at. Under a finger the name that appears is the link */
+  panel.addEventListener('click', e => { const b = on(e), t = e.target.closest('.alt .tx'); if (t) walkTo(topic.get(open), t.getAttribute('aria-pressed') !== 'true'); if (t && !hike) { show(open); frame(topic.get(open).box); } if (b && e.pointerType === 'mouse') location.href = panel.querySelector('section.on .alt-says a').href; }); }
 
 /* ---- a grade: the ground between its line and the next, and how many exercises are there. Slide along the scale and the ground follows ---- */
 const REST = 'Ogni vetta è una scheda, ogni linea un grado'; says.textContent = REST; let pinned = 0;
@@ -122,12 +164,12 @@ row.addEventListener('click', e => { if (e.detail) return; const g = +e.target.d
 /* ---- a finger, two fingers, a mouse, the keys ---- */
 const touch = new Map(); let moved = false, start = null, pinch = null;
 const spot = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-const mark = ([u, v], reach) => { let best = null, d0 = reach; for (const p of D.pages) { if (grade && !p.by?.[grade]) continue; const d = Math.hypot(X(p.x) - u, Y(p.y) - v); if (d < d0) { d0 = d; best = p; } } return best; };
+const mark = ([u, v], reach) => { let best = null, d0 = reach; for (const p of D.pages) { if (grade && !p.by?.[grade] || !shown(p)) continue; const d = Math.hypot(X(p.x) - u, Y(p.y) - v); if (d < d0) { d0 = d; best = p; } } return best; };
 const hill = ([u, v]) => { const a = (u - W / 2) / s + x, b = (v - H / 2) / s + y; let best = null, d0 = 1e9; for (const t of D.topics) { const [l, q, r, d] = t.box, e = 14 / s; if (a < l - e || a > r + e || b < q - e || b > d + e) continue; const k = Math.hypot(a - (l + r) / 2, b - (q + d) / 2); if (k < d0) { d0 = k; best = t; } } return best; };
 const outside = e => e.target.closest('.panel, .grades');
 root.addEventListener('pointerdown', e => { if (outside(e) || e.button) return; cancelAnimationFrame(trip); touch.set(e.pointerId, spot(e)); if (touch.size === 1) { moved = false; start = spot(e); } else moved = true; pinch = null; });
 root.addEventListener('pointermove', e => {
-  if (!touch.has(e.pointerId)) { if (e.pointerType === 'mouse' && !outside(e) && !e.target.closest('.names a')) heat(mark(spot(e), 13)); return; }
+  if (!touch.has(e.pointerId)) { if (e.pointerType === 'mouse' && !outside(e)) { const n = e.target.closest('.names button'); aim(far && !hike ? n ? L.find(l => l.e === n).t.id : hill(spot(e))?.id : null); if (!e.target.closest('.names a')) heat(mark(spot(e), 13)); } return; }
   const p = spot(e), old = touch.get(e.pointerId);
   if (touch.size === 1) { if (!moved && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 4 : 9)) return; if (!moved) { moved = true; root.setPointerCapture(e.pointerId); root.classList.add('drag'); heat(null); } x -= (p[0] - old[0]) / s; y -= (p[1] - old[1]) / s; back &&= [x, y, s]; bound(); ask(); }
   touch.set(e.pointerId, p);
@@ -137,7 +179,7 @@ const up = e => {
   if (!touch.delete(e.pointerId)) return; pinch = null; root.classList.remove('drag'); if (touch.size || moved || e.type !== 'pointerup' || e.target.closest('.names')) return;
   const p = spot(e), m = mark(p, e.pointerType === 'mouse' ? 13 : far ? 0 : 24); if (m) { location.href = m.e.href; return; } const t = hill(p); if (t) show(t.id); else hide();
 };
-root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('pointerleave', () => heat(null));
+root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('pointerleave', () => { heat(null); aim(null); }); panel.addEventListener('pointerenter', () => aim(null));
 root.addEventListener('dblclick', e => { if (!outside(e) && !e.target.closest('.names') && !hill(spot(e))) zoomAt(1.8, ...spot(e)); });
 root.addEventListener('wheel', e => { if (outside(e)) return; e.preventDefault(); zoomAt(Math.exp(-(e.deltaMode ? e.deltaY * 30 : e.deltaY) * (e.ctrlKey ? .01 : .0018)), ...spot(e)); }, { passive: false });
 names.addEventListener('focusin', e => { const l = L.find(l => l.e === e.target); if (l && e.target.matches(':focus-visible')) { const u = X(l.x), v = Y(l.y); if (u < 60 || v < 60 || u > W - 200 || v > H - 120) goTo(l.x, l.y, s); else ask(); } });

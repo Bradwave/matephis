@@ -8,19 +8,27 @@ redesign prototype v5. Nothing here is used by the live site yet.
 | On the map | In the site |
 | --- | --- |
 | Summit | a page of exercises |
-| Contour line | a grade: grey up to EE/F, red from F, as in the altimetry |
+| Contour line | a grade: grey up to EE/F, red from F, as in the altimetry. From far away only T, EE, F and AD |
 | Area inside the line of a grade | how many exercises have that grade or more. A wide foot is a long page, a tall top a hard one |
 | Group of summits | a topic |
 | Mark on low ground | theory, activity, questions, mock test |
 | Solid trail | the order of study between topics |
-| Dashed trail | from the start of a topic to one of its pages |
-| Straight line with ticks | two pages of different topics that link to each other in the text. Shown when you point at one of them or open its topic |
-| Black trail, filled summit | exercises you have marked as done |
+| Thin dashed trail | from the start of a topic to one of its pages |
+| Winding trail | the exercises of a page from the easiest to the hardest. The more they are, the longer it is; it turns red where it crosses the line of F |
+| Straight line with ticks | two pages of different topics that link to each other in the text. Shown when you point at one of them or at its topic, or open it. Not drawn where a trail joins the two topics already |
+| Black trail | exercises you have marked as done, from the foot. A filled summit is a page with all of them done |
 | Red ring | the page you come from |
 | Line of dashes and dots | the border between Matematica and Fisica |
 
 The scale under the map is also a control: slide along it and the ground of that grade fills, with the number of
 exercises on each summit. Pressing a summit then opens the page at the first exercise of that grade.
+
+Zooming in brings the detail: all the lines, the trails to the pages, low ground marks, names. Nothing fades with time,
+only with the zoom. Pointing at a topic from far away shows its trails before you open it.
+
+The panel of a topic has the altimetry of the home, one page after the other in the order of study. Point at a bar and a
+red dot stands on that point of the trail, with the grade and the page. **Dall'inizio** shows the whole way from where
+the study starts: the same bars for every stage, and on the map the rest steps back.
 
 ## How it is made
 
