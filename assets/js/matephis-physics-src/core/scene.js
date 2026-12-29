@@ -706,6 +706,7 @@ export class MatephisPhysics {
         this._svg("rect", { x: 0, y: 0, width: this.width, height: this.height, fill: "none", class: "matephis-plot-bg" }, this.bgGroup);
 
         this._drawGrid(cs);
+        if (this.look) this.look.around(cs, this.gridGroup);
         this._drawAxes(cs);
         this._notes = [];
         this._drawObjects(cs, main);
@@ -723,6 +724,7 @@ export class MatephisPhysics {
         const grid = this.config.grid;
         if (!grid) return;
         const step = typeof grid === 'number' && grid > 0 ? grid : 1;
+        if (this.look) { this.look.grid(cs, gridValues(cs.xMin, cs.xMax, step), gridValues(cs.yMin, cs.yMax, step), this.gridGroup); return; }
         // Full strength, so the token itself (the plot's FALLBACK grid is drawn faded)
         const attrs = { style: "stroke: var(--mp-plot-grid, #d4d4d4)", "stroke-width": 1 };
         gridValues(cs.xMin, cs.xMax, step).forEach(x => {
@@ -1112,7 +1114,6 @@ export class MatephisPhysics {
                 this._addWarning(`${describe(obj)}: ${e.message}`);
             }
         });
-        if (this.look) this.look.drawCues(ctx, states, this.layerGroups);
         if (fict.length) this._drawFictitious(ctx, fict);
         // Panels sit outside the views: once, from the main one
         if (!main) return;

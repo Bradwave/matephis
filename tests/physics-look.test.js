@@ -1,55 +1,42 @@
 import { describe, it, expect } from 'vitest';
-import { Look, sphere, face } from '../assets/js/matephis-physics-src/core/look.js';
-import { Grain, GRAINS } from '../assets/js/matephis-physics-src/core/grain.js';
+import { Look, reliefPath } from '../assets/js/matephis-physics-src/core/look.js';
 
 const scene = (config) => ({ config, warnings: [], _addWarning(m) { this.warnings.push(m); }, _isDark: () => false });
-
-/** Share of the cells of a 64 × 64 patch that carry a mark, for an even tone. */
-const coverage = (kind, tone) => {
-    const g = new Grain(kind, 1, scene({}));
-    let sum = 0;
-    for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) sum += g.mark(i, j, tone);
-    return sum / 128 ** 2;
-};
+/** The corners of the two outlines of a relief path. */
+const outlines = (d) => d.split('Z').filter(Boolean).map(s => s.slice(1).split('L').map(p => p.split(' ').map(Number)));
 
 describe('look', () => {
     it('is off unless asked for', () => {
         expect(Look.of(scene({}), undefined)).toBe(null);
-        expect(Look.of(scene({ look: 'classic' }), 'line')).toBe(null);
-        expect(Look.of(scene({}), 'line').grain).toBe(null);
-        GRAINS.forEach(k => {
-            expect(Look.of(scene({ look: k })).grain.kind).toBe(k);
-            expect(Look.of(scene({ look: { grain: k, size: 2 } })).grain.kind).toBe(k);
-        });
+        expect(Look.of(scene({ look: 'classic' }), 'tint')).toBe(null);
+        expect(Look.of(scene({}), 'map').tint).toBe(false);
+        expect(Look.of(scene({ look: 'tint' })).tint).toBe(true);
+        expect(Look.of(scene({ look: { ground: 'bare' } })).ground).toBe('bare');
     });
     it('warns about unknown names and draws as usual', () => {
-        ['oil', { grain: 'oil' }, ['dither']].forEach(look => {
+        ['oil', 'constructor', { ground: 'oil' }, ['tint']].forEach(look => {
             const s = scene({ look });
             expect(Look.of(s)).toBe(null);
             expect(s.warnings.length).toBe(1);
         });
     });
+    it('keeps marks that move with the ground in scenes with moving frames', () => {
+        expect(Look.of(scene({}), 'map').ground).toBe('shore');
+        expect(Look.of(scene({ frames: { train: {} } }), 'map').ground).toBe('ticks');
+    });
     it('treats a still scene with nothing to rest on as a diagram', () => {
         expect(new Look({}, scene({ objects: [{ type: 'block' }] })).diagram).toBe(true);
         expect(new Look({}, scene({ objects: [{ type: 'block' }, { type: 'ground' }] })).diagram).toBe(false);
     });
-    it('lights bodies from the upper left', () => {
-        expect(sphere(-0.5, -0.5)).toBeLessThan(sphere(0.5, 0.5));
-        expect(sphere(1, 1)).toBeLessThan(0);
-        expect(face(0.1, 0.1, 9, 9)).toBeLessThan(face(0.9, 0.9, 9, 9));
-        expect(face(0.5, 0.5, 9, 9)).toBeLessThan(face(0.5, 0.5, 0.5, 9));
-    });
-    it('puts more ink where the tone is darker', () => {
-        ['halftone', 'engraving', 'smooth'].forEach(k => {
-            const c = [0, 0.2, 0.5, 0.8].map(t => coverage(k, t));
-            expect(c[0]).toBeLessThan(0.03);
-            c.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(c[i]));
-        });
-    });
-    it('repeats its marks after the period, so that a moving surface can be cut', () => {
-        ['halftone', 'engraving'].forEach(k => {
-            const g = new Grain(k, 1, scene({})), p = g.period * g.dpr;
-            [0, 3, 11].forEach(i => expect(g.mark(i + p, 5, 0.5)).toBeCloseTo(g.mark(i, 5, 0.5), 6));
+    it('gives each side of an outline its own width, whichever way it is drawn', () => {
+        const sq = [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }, { x: 0, y: 40 }];
+        const width = (n) => (n.x > 0.5 || n.y > 0.5 ? 3 : 1); // right and bottom, on the screen
+        [sq, [...sq].reverse()].forEach(P => {
+            const [out, inn] = outlines(reliefPath(P, width)), lim = (c, i, f) => f(...c.map(p => p[i]));
+            expect(lim(inn, 0, Math.min) - lim(out, 0, Math.min)).toBeCloseTo(1);
+            expect(lim(inn, 1, Math.min) - lim(out, 1, Math.min)).toBeCloseTo(1);
+            expect(lim(out, 0, Math.max) - lim(inn, 0, Math.max)).toBeCloseTo(3);
+            expect(lim(out, 1, Math.max) - lim(inn, 1, Math.max)).toBeCloseTo(3);
         });
     });
 });
