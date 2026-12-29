@@ -1054,7 +1054,6 @@ export class MatephisPhysics {
     _renderObjects(cs, states, main, T, frame) {
         const r = this.resolver;
         const ctx = this._renderContext(cs);
-        const plainView = !T;
         // Overlapping vectors on the same line are spread sideways
         const segs = [];
         r.objects.forEach(obj => {
@@ -1113,7 +1112,7 @@ export class MatephisPhysics {
                 this._addWarning(`${describe(obj)}: ${e.message}`);
             }
         });
-        if (this.look && plainView) this.look.drawCues(ctx, states, this.layerGroups);
+        if (this.look) this.look.drawCues(ctx, states, this.layerGroups);
         if (fict.length) this._drawFictitious(ctx, fict);
         // Panels sit outside the views: once, from the main one
         if (!main) return;
