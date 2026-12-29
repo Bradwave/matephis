@@ -24,10 +24,16 @@ Black, red and the page: **no grey**, and nothing is made paler. What matters le
 The map explains itself: no captions.
 
 The scale under the map is also a control: slide along it and the ground of that grade fills, with the number of
-exercises on each summit. Pressing a summit then opens the page at the first exercise of that grade.
+exercises on each summit. The names of the topics that have none step back. Pressing a summit then opens the page at the first exercise of that grade.
 
 Zooming in brings the detail: all the lines, the trails to the pages, low ground marks, names. Nothing fades with time,
 only with the zoom. Pointing at a topic from far away shows its trails before you open it.
+
+**Only what is drawn answers to a press.** A mountain is what its lowest line holds, a mark that a grade or a route
+hides cannot be pressed, and the ground does nothing. The small map opens the whole one from its own button.
+
+Nothing is said by hovering alone. With a finger: a topic opens with its trails and links; a mark without its name says
+it at the first touch and opens at the second, as on the small map; on the scale and on the altimetry you slide.
 
 The panel of a topic has its altimetry, one page after the other in the order of study: a line, full under the
 exercises you have done. Point at a bar and a

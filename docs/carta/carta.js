@@ -32,11 +32,11 @@ const X = u => (u - x) * s + W / 2, Y = v => (v - y) * s + H / 2;
 const ask = () => { raf ||= requestAnimationFrame(draw); };
 
 function draw() {
-  raf = 0; const k = dpr * s / 2, px = 2 / s;
+  raf = 0; const k = dpr * s / 2, px = 2 / s; near = hike ? +(s >= NEAR()) : clamp((s / NEAR() - .84) / .16, 0, 1);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(k, 0, 0, k, dpr * (W / 2 - x * s), dpr * (H / 2 - y * s)); ctx.lineJoin = 'round';
   const line = (p, c, w, dash = []) => { ctx.strokeStyle = c; ctx.lineWidth = w * px; ctx.setLineDash(dash.map(v => v * px)); ctx.stroke(p); };
-  const near = hike ? +(s >= NEAR()) : clamp((s / NEAR() - .84) / .16, 0, 1), on = p => near || hike?.has(p.id) || p.t.includes(over), few = grade || hike;   // it comes with the zoom, not with time. No paler tone: what matters less is a thinner line, or none
+  const on = p => near || hike?.has(p.id) || p.t.includes(over), few = grade || hike;   // it comes with the zoom, not with time. No paler tone: what matters less is a thinner line, or none
   line(border, C.ink, .7, [14, 5, 2, 5]);
   if (grade) { ctx.fillStyle = C.tint; ctx.fill(band[grade - 1], 'evenodd'); }
   /* seen from far away a mountain has four lines */
@@ -51,7 +51,7 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]); const z = clamp(.75 + s * .35, .8, 1.35);
   for (const t of D.topics) if (t.bare || near < 1) { if (hike && !hike.topics.includes(t.id)) continue; ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X(t.hub[0]), Y(t.hub[1]), 2.6 * z, 0, 7); ctx.fill(); }
   for (const p of D.pages) {
-    if (!shown(p) || p !== me && p !== hot && (!p.climb && !near || grade && !p.by?.[grade] || hike && !hike.has(p.id))) continue; const u = X(p.x), v = Y(p.y); if (u < -20 || v < -20 || u > W + 20 || v > H + 20) continue;
+    if (!drawn(p)) continue; const u = X(p.x), v = Y(p.y); if (u < -20 || v < -20 || u > W + 20 || v > H + 20) continue;
     ctx.beginPath(); if (p.k === 2) { ctx.moveTo(u, v - 6.5 * z); ctx.lineTo(u + 5.8 * z, v + 4 * z); ctx.lineTo(u - 5.8 * z, v + 4 * z); ctx.closePath(); } else ctx.arc(u, v, 3.1 * z * (p === me || p === hot ? 1 : near), 0, 7);
     ctx.fillStyle = p === me || p === hot ? C.hi : p.k === 2 && p.f < 1 ? C.paper : p.k === 2 ? C.ink : C.paper; ctx.strokeStyle = p === me || p === hot ? C.hi : C.ink; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke();
     if (p === me) { ctx.beginPath(); ctx.arc(u, v, 12 * z, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = C.hi; ctx.stroke(); }
@@ -60,16 +60,20 @@ function draw() {
   label();
 }
 const FAR = [0, 2, 4, 6];   // the lines of T, EE, F and AD
-const shown = p => p.climb || p === me || p === hot || s > NEAR() * .84;
+let near = 0;
+/** The marks that are on the map now. Only what is drawn answers to a press */
+const drawn = p => p === me || p === hot || (p.climb || near > 0) && !(grade && !p.by?.[grade]) && !(hike && !hike.has(p.id));
 
 /* ---- the names: real links. Those that fit are shown, the most important first ---- */
+/** A phone gives a touch to the nearest link: only the name that is really under the finger counts */
+let under = null; const nameAt = e => { const n = e.target.closest('.names a, .names button'), r = n?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) return null; const m = mark(spot(e), 11); return m && m.e !== n ? null : n; }; const meant = (ev, e) => ev.detail === 0 || under === e;
 const icons = {}; for (const dt of panel.querySelectorAll('dt')) icons[dt.textContent] ??= dt.firstElementChild;
 const KINDS = ['Teoria', 'Attività', 'Esercizi', 'Domande', 'Facsimile'], L = [];
 for (const [sub, u, v] of [['Matematica', D.top - 19, 40], ['Fisica', D.top + 19, 40]]) { const e = document.createElement('span'); e.className = 'big'; e.textContent = sub; names.append(e); L.push({ e, x: u, y: v, big: 1, dx: sub === 'Fisica' ? 0 : 1 }); }
-for (const t of D.topics) { const e = document.createElement('button'); e.type = 'button'; e.textContent = t.name; e.onclick = ev => { if (!moved) show(t.id, ev.detail === 0); }; names.append(e); L.push({ e, t, x: t.at[0], y: t.at[1 + t.at[3]], other: t.at[2 - t.at[3]], low: t.at[3] }); }
+for (const t of D.topics) { const e = document.createElement('button'); e.type = 'button'; e.textContent = t.name; e.onclick = ev => { if (!moved && meant(ev, e)) show(t.id, ev.detail === 0); }; names.append(e); L.push({ e, t, x: t.at[0], y: t.at[1 + t.at[3]], other: t.at[2 - t.at[3]], low: t.at[3] }); }
 for (const p of [...D.pages].sort((a, b) => (b.k === 2) - (a.k === 2) || b.n - a.n)) {
   const e = document.createElement('a'); e.href = p.id + '.html'; e.title = p.title; e.draggable = false; const c = document.createElement('b'), n = document.createElement('span'); n.textContent = p.name; if (p.k !== 2) e.append(icons[KINDS[p.k]].cloneNode(true)); e.append(c, n); names.append(e); p.e = e; p.c = c; L.push({ e, p, x: p.x, y: p.y });
-  e.onclick = ev => { if (moved) ev.preventDefault(); }; e.onpointerenter = ev => { if (ev.pointerType === 'mouse') heat(p); };
+  e.onclick = ev => { if (moved || !meant(ev, e)) ev.preventDefault(); }; e.onpointerenter = ev => { if (ev.pointerType === 'mouse') heat(p); };
 }
 if (me) me.e.classList.add('me');
 const size = () => { for (const l of L) { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; } };
@@ -77,11 +81,13 @@ let far = null, stale = true;
 function label() {
   const f = s < NEAR(); if (f !== far) { far = f; root.classList.toggle('far', f); stale = true; } if (stale) { size(); stale = false; }
   const g = grades.getBoundingClientRect(), o = root.getBoundingClientRect(), put = [[g.left - o.left - 8, g.top - o.top - 8, g.right - o.left + 8, H]], free = (a, b, c, d) => put.every(r => c < r[0] || a > r[2] || d < r[1] || b > r[3]);
+  /* a name does not cover the mark of another page: it goes to the other side of its own, or waits for a closer look */
+  const marks = D.pages.filter(drawn).map(p => [X(p.x) - 6, Y(p.y) - 6, X(p.x) + 6, Y(p.y) + 6, p]), clear = (l, a, b) => free(a + 3, b + 4, a + l.w - 3, b + l.h - 4) && marks.every(r => r[4] === l.p || l.p.climb && !r[4].climb || a + l.w - 3 < r[0] || a + 3 > r[2] || b + l.h - 4 < r[1] || b + 4 > r[3]);
   const want = l => l.p === hot || l.p === me && !!me ? 0 : l.t ? 1 : l.p ? 2 : 3;
   for (const l of [...L].sort((a, b) => want(a) - want(b))) {
     const u = X(l.x); let v = Y(l.y), a, b;
-    if (l.t) { a = u - l.w / 2; b = l.low ? v : v - l.h; if (!free(a + 3, b + 4, a + l.w - 3, b + l.h - 4)) { v = Y(l.other); b = l.low ? v - l.h : v; } } else if (l.big) { a = u - l.w * l.dx; b = v - l.h; } else { a = u; b = v - l.h / 2; }
-    const need = !want(l), show = !(hike && !need && !l.big && !(l.t ? hike.topics.includes(l.t.id) : hike.has(l.p.id))) && a + l.w > 0 && a < W && b + l.h > 0 && b < H && (need || (l.p ? grade ? l.p.by?.[grade] : !far : l.big ? !grade && s < 1.2 : true)) && (need || free(a + 3, b + 4, a + l.w - 3, b + l.h - 4));
+    if (l.t) { a = u - l.w / 2; b = l.low ? v : v - l.h; if (!free(a + 3, b + 4, a + l.w - 3, b + l.h - 4)) { v = Y(l.other); b = l.low ? v - l.h : v; } } else if (l.big) { a = u - l.w * l.dx; b = v - l.h; } else { a = u; b = v - l.h / 2; const flip = l.p.k === 2 && !clear(l, a, b) && clear(l, u - l.w, b); if (flip) a = u - l.w; l.e.classList.toggle('flip', flip); }
+    const need = !want(l), show = !(hike && !need && !l.big && !(l.t ? hike.topics.includes(l.t.id) : hike.has(l.p.id))) && a + l.w > 0 && a < W && b + l.h > 0 && b < H && (need || (l.p ? grade ? l.p.by?.[grade] : !far : l.big ? !grade && s < 1.2 : true)) && (need || (l.p ? clear(l, a, b) : free(a + 3, b + 4, a + l.w - 3, b + l.h - 4)));
     l.e.classList.toggle('in', !!show); if (show || document.activeElement === l.e) { l.e.style.transform = `translate(${Math.round(a)}px, ${Math.round(b)}px)`; } if (show) put.push([a + 3, b + 4, a + l.w - 3, b + l.h - 4]);
   }
 }
@@ -150,6 +156,7 @@ let pinned = 0;
 function flood(g) {
   if (g === grade) return; grade = g; root.classList.toggle('graded', !!g); let n = 0, tops = 0;
   for (const p of D.pages) { const c = p.by?.[g] || 0; n += c; tops += c > 0; p.e.classList.toggle('has', !!c); p.c.textContent = g && c ? c : ''; p.e.href = p.id + '.html' + (g && c && p.at[g] ? '#e' + p.at[g] : ''); }
+  for (const l of L) if (l.t) l.e.classList.toggle('without', !!g && !D.pages.some(p => p.by?.[g] && p.t.includes(l.t.id)));
   for (const b of grades.querySelectorAll('button')) { const on = +b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   says.textContent = g ? `${GRADES[g]}: ${n} ${n === 1 ? 'esercizio' : 'esercizi'} su ${tops} ${tops === 1 ? 'vetta' : 'vette'}` : ''; stale = true; ask();
 }
@@ -164,22 +171,31 @@ row.addEventListener('click', e => { if (e.detail) return; const g = +e.target.d
 /* ---- a finger, two fingers, a mouse, the keys ---- */
 const touch = new Map(); let moved = false, start = null, pinch = null;
 const spot = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-const mark = ([u, v], reach) => { let best = null, d0 = reach; for (const p of D.pages) { if (grade && !p.by?.[grade] || !shown(p)) continue; const d = Math.hypot(X(p.x) - u, Y(p.y) - v); if (d < d0) { d0 = d; best = p; } } return best; };
-const hill = ([u, v]) => { const a = (u - W / 2) / s + x, b = (v - H / 2) / s + y; let best = null, d0 = 1e9; for (const t of D.topics) { const [l, q, r, d] = t.box, e = 14 / s; if (a < l - e || a > r + e || b < q - e || b > d + e) continue; const k = Math.hypot(a - (l + r) / 2, b - (q + d) / 2); if (k < d0) { d0 = k; best = t; } } return best; };
+const mark = ([u, v], reach) => { let best = null, d0 = reach; for (const p of D.pages) { if (!drawn(p) || !p.climb && near < .5 && p !== me && p !== hot) continue; const d = Math.hypot(X(p.x) - u, Y(p.y) - v); if (d < d0) { d0 = d; best = p; } } return best; };
+/* a mountain is what its lowest line holds, not the box around it. A finger may touch the line from outside. A topic with no mountain has its dot */
+const hills = rings[0].map(r => [r, D.topics.filter(t => D.pages.some(p => p.climb && p.t.includes(t.id) && ctx.isPointInPath(r, p.x * 2, p.y * 2)))]).filter(h => h[1].length);
+const hill = ([u, v], finger) => {
+  const a = (u - W / 2) / s + x, b = (v - H / 2) / s + y, can = t => !hike || hike.topics.includes(t.id), off = t => Math.hypot(a - (t.box[0] + t.box[2]) / 2, b - (t.box[1] + t.box[3]) / 2); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.setLineDash([]); ctx.lineWidth = 40 / s;
+  for (const [r, of] of hills) if (ctx.isPointInPath(r, a * 2, b * 2) || finger && ctx.isPointInStroke(r, a * 2, b * 2)) return of.filter(can).sort((p, q) => off(p) - off(q))[0] || null;
+  return D.topics.find(t => t.bare && can(t) && Math.hypot(X(t.hub[0]) - u, Y(t.hub[1]) - v) < (finger ? 22 : 10)) || null;
+};
 const outside = e => e.target.closest('.panel, .grades');
-root.addEventListener('pointerdown', e => { if (outside(e) || e.button) return; cancelAnimationFrame(trip); touch.set(e.pointerId, spot(e)); if (touch.size === 1) { moved = false; start = spot(e); } else moved = true; pinch = null; });
+root.addEventListener('pointerdown', e => { under = nameAt(e); if (outside(e) || e.button) return; cancelAnimationFrame(trip); touch.set(e.pointerId, spot(e)); if (touch.size === 1) { moved = false; start = spot(e); } else moved = true; pinch = null; });
 root.addEventListener('pointermove', e => {
-  if (!touch.has(e.pointerId)) { if (e.pointerType === 'mouse' && !outside(e)) { const n = e.target.closest('.names button'); aim(far && !hike ? n ? L.find(l => l.e === n).t.id : hill(spot(e))?.id : null); if (!e.target.closest('.names a')) heat(mark(spot(e), 13)); } return; }
+  if (!touch.has(e.pointerId)) { if (e.pointerType === 'mouse' && !outside(e)) { const n = e.target.closest('.names button'), t = n ? L.find(l => l.e === n).t : hill(spot(e)); aim(far && !hike ? t?.id : null); if (!e.target.closest('.names a')) heat(mark(spot(e), 13)); root.classList.toggle('aim', !!hot || !!t && t.id !== open); } return; }
   const p = spot(e), old = touch.get(e.pointerId);
   if (touch.size === 1) { if (!moved && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 4 : 9)) return; if (!moved) { moved = true; root.setPointerCapture(e.pointerId); root.classList.add('drag'); heat(null); } x -= (p[0] - old[0]) / s; y -= (p[1] - old[1]) / s; back &&= [x, y, s]; bound(); ask(); }
   touch.set(e.pointerId, p);
   if (touch.size === 2) { const [a, b] = [...touch.values()], now = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])]; if (pinch) { x -= (now[0] - pinch[0]) / s; y -= (now[1] - pinch[1]) / s; zoomAt(now[2] / pinch[2], now[0], now[1]); back &&= [x, y, s]; } pinch = now; }
 });
 const up = e => {
-  if (!touch.delete(e.pointerId)) return; pinch = null; root.classList.remove('drag'); if (touch.size || moved || e.type !== 'pointerup' || e.target.closest('.names')) return;
-  const p = spot(e), m = mark(p, e.pointerType === 'mouse' ? 13 : far ? 0 : 24); if (m) { location.href = m.e.href; return; } const t = hill(p); if (t) show(t.id); else hide();
+  if (!touch.delete(e.pointerId)) return; pinch = null; root.classList.remove('drag'); if (touch.size || moved || e.type !== 'pointerup' || under) return;
+  const p = spot(e), finger = e.pointerType !== 'mouse', m = mark(p, finger ? far && !hike ? 0 : 24 : 13);
+  /* a finger cannot point: on a mark without its name the first touch says the name, the second opens the page */
+  if (m) { if (finger && m !== hot && !m.e.classList.contains('in')) heat(m); else location.href = m.e.href; return; }
+  const t = hill(p, finger); if (finger && hot) heat(null); else if (t) show(t.id); else hide();
 };
-root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('pointerleave', () => { heat(null); aim(null); }); panel.addEventListener('pointerenter', () => aim(null));
+root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { heat(null); aim(null); } }); panel.addEventListener('pointerenter', () => aim(null));
 root.addEventListener('dblclick', e => { if (!outside(e) && !e.target.closest('.names') && !hill(spot(e))) zoomAt(1.8, ...spot(e)); });
 root.addEventListener('wheel', e => { if (outside(e)) return; e.preventDefault(); zoomAt(Math.exp(-(e.deltaMode ? e.deltaY * 30 : e.deltaY) * (e.ctrlKey ? .01 : .0018)), ...spot(e)); }, { passive: false });
 names.addEventListener('focusin', e => { const l = L.find(l => l.e === e.target); if (l && e.target.matches(':focus-visible')) { const u = X(l.x), v = Y(l.y); if (u < 60 || v < 60 || u > W - 200 || v > H - 120) goTo(l.x, l.y, s); else ask(); } });
