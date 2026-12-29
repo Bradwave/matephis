@@ -149,7 +149,7 @@ const energy = {
         const up = Math.max(st.maxPos || 0, ...values, 0);
         const down = Math.max(st.maxNeg || 0, ...values.map(v => -v), 0);
         // Room under the lowest negative bar for its value, above the names
-        const top = 24, bottom = down > 1e-9 ? 46 : 30;
+        const top = 24, bottom = down > 1e-9 && !ctx.look ? 46 : 30;
         const k = (H - top - bottom) / Math.max(up + down, 1e-9);
         const base = top + up * k;
 
@@ -177,13 +177,14 @@ const energy = {
             const h = Math.abs(v) * k;
             const y = v >= 0 ? base - h : base;
             const color = b.outline ? ctx.ink : b.color ? ctx.color(b.color) : colors[b.key] || ctx.paletteColor(0);
-            if (ctx.look && !b.outline && h > 0.5) ctx.look.energyBar(ctx, g, x, y, barW, h, color);
+            if (ctx.look) ctx.look.energyBar(ctx, g, x, y, barW, h, color, b.outline);
             else ctx.svg('rect', b.outline
                 ? { x, y, width: barW, height: Math.max(h, 0.5), fill: 'none', stroke: color, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }
                 : { x, y, width: barW, height: Math.max(h, 0.5), fill: color, opacity: 0.85 }, g);
-            ctx.text(x + barW / 2, H - bottom + 8, `$${b.label}$`, { anchor: 'middle', baseline: 'hanging', color: b.outline ? ctx.ink : color, size: 14, parent: g });
-            const vy = v >= 0 ? y - 4 : y + h + 4;
-            ctx.text(x + barW / 2, vy, formatNumber(v, digits), { anchor: 'middle', baseline: v >= 0 ? 'auto' : 'hanging', color: ctx.ink, size: 11, parent: g });
+            ctx.text(x + barW / 2, H - bottom + (ctx.look ? 14 : 8), `$${b.label}$`, { anchor: 'middle', baseline: 'hanging', color: b.outline ? ctx.ink : color, size: 14, parent: g });
+            // In the plot's look a negative value stands over the axis, clear of the names
+            const over = v >= 0 || !!ctx.look, vy = !over ? y + h + 4 : v >= 0 ? y - 4 : base - 5;
+            ctx.text(x + barW / 2, vy, formatNumber(v, digits), { anchor: 'middle', baseline: over ? 'auto' : 'hanging', color: ctx.ink, size: ctx.look ? 12 : 11, parent: g });
         });
         const cap = document.createElement('figcaption');
         cap.textContent = obj.label !== undefined ? `${obj.label} (${unit})` : `Energia (${unit})`;

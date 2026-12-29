@@ -42,6 +42,7 @@ import { Readouts } from './readouts.js';
 import { Graphs, graphPosition } from './graphs.js';
 import { Clock } from './clock.js';
 import { DragController } from './drag.js';
+import { Grab } from './grab.js';
 import { OBJECT_TYPES, LAYERS } from '../objects/index.js';
 import { Look } from './look.js';
 import { lazyEnabled, flushPending, placeBlock, placeholder, slidersHeight } from '../../matephis-plot-src/core/lazy-init.js';
@@ -88,6 +89,7 @@ export class MatephisPhysics {
         this._applyLayout();
 
         this.look = Look.of(this, MatephisPhysics.look);
+        if (this.look) this.wrapper.classList.add('matephis-physics-as-plot');
 
         const objects = (Array.isArray(cfg.objects) ? cfg.objects : []).filter(o => o && typeof o === 'object' && OBJECT_TYPES[o.type]);
         const ids = objects.map(o => o.id).filter(id => typeof id === 'string' && id !== '');
@@ -119,6 +121,7 @@ export class MatephisPhysics {
             objects, types: OBJECT_TYPES, compiler: this.compiler, angleUnit: this.angleUnit, config: cfg,
             warn: (msg) => this._addWarning(msg),
         });
+        this.resolver.look = this.look;
         this.compiler.setIds(this.resolver.ids);
         this.params.g = DEFAULT_G;
         if (cfg.g !== undefined) this.params.g = this._num(cfg.g, 'g');
@@ -216,6 +219,7 @@ export class MatephisPhysics {
                 }
             });
         }
+        if (this.look) this.grab = new Grab(this);
         if (draggable) this.dragger = new DragController(this);
 
         this.lightbox = new LightboxBridge(this);
@@ -706,7 +710,6 @@ export class MatephisPhysics {
         this._svg("rect", { x: 0, y: 0, width: this.width, height: this.height, fill: "none", class: "matephis-plot-bg" }, this.bgGroup);
 
         this._drawGrid(cs);
-        if (this.look) this.look.around(cs, this.gridGroup);
         this._drawAxes(cs);
         this._notes = [];
         this._drawObjects(cs, main);
@@ -722,9 +725,9 @@ export class MatephisPhysics {
 
     _drawGrid(cs) {
         const grid = this.config.grid;
-        if (!grid) return;
+        // In the plot's look the notches of the ground say how far things go
+        if (!grid || (this.look && !this.config.axes)) return;
         const step = typeof grid === 'number' && grid > 0 ? grid : 1;
-        if (this.look) { this.look.grid(cs, gridValues(cs.xMin, cs.xMax, step), gridValues(cs.yMin, cs.yMax, step), this.gridGroup); return; }
         // Full strength, so the token itself (the plot's FALLBACK grid is drawn faded)
         const attrs = { style: "stroke: var(--mp-plot-grid, #d4d4d4)", "stroke-width": 1 };
         gridValues(cs.xMin, cs.xMax, step).forEach(x => {
@@ -818,7 +821,12 @@ export class MatephisPhysics {
             if (this._placed.boxes.some(o => boxesOverlap(o, b))) return false;
             return !this._placed.segs.some(([p, q]) => segmentHitsBox(p, q, b));
         };
-        const pick = candidates.find(free) || candidates[0];
+        // Nowhere free: the first place, or in the plot's look the one that covers least
+        const cost = (c) => {
+            const b = labelBox(c.x, c.y, w, h, c.anchor, c.baseline);
+            return 4 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + this._placed.segs.filter(([p, q]) => segmentHitsBox(p, q, b)).length;
+        };
+        const pick = candidates.find(free) || (this.look ? candidates.reduce((a, c) => (cost(c) < cost(a) ? c : a)) : candidates[0]);
         return this._text(pick.x, pick.y, str, { ...opts, anchor: pick.anchor, baseline: pick.baseline });
     }
 
@@ -959,6 +967,7 @@ export class MatephisPhysics {
         let end = 0;
         const saved = this._placed;
         this._placed = { boxes: [], segs: [], w: this.width, h: this.height };
+        if (this.look) this.look.faded = true;
         try {
             this.compareSets.forEach(c => {
                 this.params = this._compareParams(c);
@@ -989,6 +998,7 @@ export class MatephisPhysics {
         } finally {
             this.params = base;
             this._placed = saved;
+            if (this.look) this.look.faded = false;
         }
         // The clock runs until the longest of the runs ends
         if (this.sim) this.sim.extraEnd = end;
@@ -1018,6 +1028,7 @@ export class MatephisPhysics {
             }
             if (this.clock) this.clock.update();
         }
+        if (this.grab && main && plain) this.grab.prepare(view);
         const world = r.resolveAll({ xMin: cs.xMin, xMax: cs.xMax, yMin: cs.yMin, yMax: cs.yMax });
         // Seen from another side or from a moving frame: the states as that view sees them
         const T = this._viewTransformFor(vdef, frame, world);
@@ -1074,6 +1085,7 @@ export class MatephisPhysics {
         });
         const offsets = collinearOffsets(segs, this.pxPerMetre);
         ctx.vectorOffset = (obj) => offsets.get(obj) || 0;
+        if (this.look) this.look.begin(ctx, main && !T);
         const panels = [];
         // Layer by layer (list order within a layer), so labels placed in upper
         // layers already see the lines drawn underneath
@@ -1115,6 +1127,7 @@ export class MatephisPhysics {
             }
         });
         if (fict.length) this._drawFictitious(ctx, fict);
+        if (this.look) this.look.finish(ctx);
         // Panels sit outside the views: once, from the main one
         if (!main) return;
         this.panelHost.textContent = '';
@@ -1321,6 +1334,7 @@ export class MatephisPhysics {
         if (this.resizeObserver) this.resizeObserver.disconnect();
         if (this.sliders) this.sliders.destroy();
         if (this.dragger) this.dragger.destroy();
+        if (this.grab) this.grab.destroy();
         if (this.clock) this.clock.destroy();
         if (this.graphs) this.graphs.destroy();
         this._listeners.forEach(([t, type, fn, opts]) => t.removeEventListener(type, fn, opts));

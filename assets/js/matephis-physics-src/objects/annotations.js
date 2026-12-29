@@ -101,7 +101,7 @@ export function drawVector(ctx, p, v, k, opts, g) {
     const vertical = Math.abs(Math.cos(a)) < 0.4;
     const candidates = opts.labelAt === 'middle'
         ? [at(mid, nA, 10), at(mid, nB, 10), ahead]
-        : [...(vertical ? [...sides, ahead] : [ahead, ...sides]), at(mid, nA, 10), at(mid, nB, 10),
+        : [...(vertical ? [...sides, ahead] : [ahead, ...(ctx.look ? [{ ...ahead, x: ahead.x + Math.cos(a) * 14, y: ahead.y - Math.sin(a) * 14 }] : []), ...sides]), at(mid, nA, 10), at(mid, nB, 10),
             // Further out, for arrows running along a spring or a rope
             at(tipBack, nA, 24), at(tipBack, nB, 24), { ...ahead, x: ahead.x + Math.cos(a) * 14, y: ahead.y - Math.sin(a) * 14 }];
     // Drawn first (so the label is on top) but registered after its own label,
@@ -185,6 +185,8 @@ function vectorType(kind) {
                 return;
             }
             const k = obj.scale !== undefined ? r.num(obj.scale, 'scale') : r.scales[kind];
+            // Nothing to see, but its name would be there (a pendulum about to be let go)
+            if (ctx.look && st.mag * k * ctx.pxPerMetre < 1 && !st.outOfPlane) return;
             const pair = r.pairIndex ? r.pairIndex.get(obj) : undefined;
             const color = obj.color ? ctx.color(obj.color) : pair !== undefined ? ctx.pairColor(pair) : ctx.kindColor(kind);
             const value = obj.showValue ? valueText(st.mag, obj, kind, r) : null;

@@ -18,6 +18,8 @@ import { energyValues, mechanicalEnergy, totalEnergy } from '../objects/energy.j
 import { Solver } from './solver.js';
 import { massOf } from '../objects/shared.js';
 import { frameMap } from './views.js';
+import { dist } from './vec.js';
+import { GRABBED } from './grab.js';
 
 const DEFAULT_DT = 1 / 240;
 const TRACK_DT = 1 / 60;
@@ -159,30 +161,9 @@ export class Simulation {
 
     _compute(view) {
         const r = this.scene.resolver;
-        const tMax = this._tMax(r.objects);
-        const p = this.scene.params;
-        p.t = 0;
-        const y0 = this.names.map(n => this.scene._num(this.cfg.state[n], `state ${n}`));
-        const nUser = this.names.length;
-        const solver = this.solver;
-        this._view = view;
-        if (solver) {
-            this._scope(y0, 0);
-            solver.build(view);
-            y0.push(...solver.initial());
-        }
-        const f = (y, t) => {
-            this._scope(y, t);
-            const d = this.derivs.map(fn => fn());
-            if (solver) d.push(...solver.derivs(y.slice(nUser), view));
-            return d;
-        };
-        const userStop = this.stopWhen;
-        const stopWhen = solver ? (y, t) => solver.stopped(y.slice(nUser)) || (userStop ? userStop(y, t) : false) : userStop;
-        this.run = integrate({ y0, f, dt: this.dt, tMax, events: this.events, stopWhen });
+        this._integrate(view, this._tMax(r.objects));
         if (this.run.stopped === 'too many events') this._warn('events: too many in a short time (a bounce that never ends?): stopped');
         if (this.run.stopped === 'not finite') this._warn('ode: the state is not finite any more: stopped');
-        this.tEnd = this.run.tEnd;
         if (this.t > this.tEnd) this.t = this.tEnd;
         this._skids(view);
 
@@ -208,6 +189,50 @@ export class Simulation {
     }
 
     /**
+     * State of an object at t = 0 and, for a body, its velocity there, with the params as they
+     * are: a run of a few milliseconds, for the handles (grab.js). The caller then calls for a
+     * new run (signature = null).
+     */
+    startOf(id, view, motion) {
+        const keep = [this.run, this.tEnd, this.skids];
+        try {
+            this._integrate(view, 4 * DIFF_H);
+            const st = this._statesAt(0, [id], view).get(id);
+            if (!st || !motion) return st ? { st, v: null } : null;
+            const p = [0, DIFF_H, 2 * DIFF_H].map(t => { const s = this._statesAt(t, [id], view).get(id); return s && (s.com || s.pos); });
+            const d = (k) => (-3 * p[0][k] + 4 * p[1][k] - p[2][k]) / (2 * DIFF_H);
+            return p.every(Boolean) ? { st, v: { x: d('x'), y: d('y'), z: 0 } } : null;
+        } finally {
+            [this.run, this.tEnd, this.skids] = keep;
+        }
+    }
+
+    /** Runs the motion up to tMax. */
+    _integrate(view, tMax) {
+        const p = this.scene.params;
+        p.t = 0;
+        const y0 = this.names.map(n => this.scene._num(this.cfg.state[n], `state ${n}`));
+        const nUser = this.names.length;
+        const solver = this.solver;
+        this._view = view;
+        if (solver) {
+            this._scope(y0, 0);
+            solver.build(view);
+            y0.push(...solver.initial());
+        }
+        const f = (y, t) => {
+            this._scope(y, t);
+            const d = this.derivs.map(fn => fn());
+            if (solver) d.push(...solver.derivs(y.slice(nUser), view));
+            return d;
+        };
+        const userStop = this.stopWhen;
+        const stopWhen = solver ? (y, t) => solver.stopped(y.slice(nUser)) || (userStop ? userStop(y, t) : false) : userStop;
+        this.run = integrate({ y0, f, dt: this.dt, tMax, events: this.events, stopWhen });
+        this.tEnd = this.run.tEnd;
+    }
+
+    /**
      * One pass over the run, resolving the whole scene at evenly spaced
      * instants, for what must stay fixed while time runs:
      *   - the largest magnitude of each vector kind (automatic scales: a vector
@@ -221,7 +246,10 @@ export class Simulation {
         const slot = this.graphSlot;
         const energies = r.objects.filter(o => o.type === 'energy');
         const fine = (graphs && graphs.count) || energies.length;
-        const n = fine ? Math.min(MAX_SAMPLES, Math.max(BASE_SAMPLES, Math.ceil(this.tEnd * SAMPLES_PER_SECOND))) : BASE_SAMPLES;
+        // Where each body goes, to be dragged along it (look.js, grab.js)
+        const look = this.scene.look && slot === 0;
+        this.paths = look ? new Map(r.objects.filter(o => o.id && GRABBED.includes(o.type)).map(o => [o, []])) : null;
+        const n = look && !fine ? 120 : fine ? Math.min(MAX_SAMPLES, Math.max(BASE_SAMPLES, Math.ceil(this.tEnd * SAMPLES_PER_SECOND))) : BASE_SAMPLES;
         const max = {};
         const energy = new Map(energies.map(o => [o, { E0: NaN, maxPos: 0, maxNeg: 0 }]));
         this.energy = energy;
@@ -237,6 +265,7 @@ export class Simulation {
                 if (!st || !st.vec || st.isResultant || st.outOfPlane || obj.scale !== undefined) return;
                 max[st.kind] = Math.max(max[st.kind] || 0, st.mag);
             });
+            if (this.paths) this.paths.forEach((path, obj) => { const st = states.get(obj); if (st) path.push({ t, p: st.com || st.pos }); });
             energy.forEach((e, obj) => {
                 const E = totalEnergy(obj, mechanicalEnergy(obj, r));
                 if (i === 0) e.E0 = E;
@@ -252,6 +281,9 @@ export class Simulation {
         }
         if (graphs) graphs.endSamples(slot);
         this.maxMag = max;
+        if (this.paths) {
+            this.paths.forEach(path => { path.moves = path.some(q => dist(q.p, path[0].p) * this.scene.pxPerMetre > 6); });
+        }
     }
 
     /**

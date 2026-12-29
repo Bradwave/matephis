@@ -1,15 +1,18 @@
 /**
- * Look: a refined drawing of the same scene (prototype, opt-in), after topographic maps.
+ * Look: the scene drawn with the marks of the plot engine (prototype, opt-in).
  *
- *   "look": "map"                               relief line, shore lines under what is fixed
- *   "look": "tint"                              the same, with a pale flat tint on bodies
- *   "look": { "ground": "ticks" }               "shore" (default), "ticks" or "bare"
- *   "look": { "levels": 1, "scale": true }      also: height lines every metre, a scale bar
- *   MatephisPhysics.look = …                    the same for every scene of a page
+ *   "look": "plot"                        for a scene
+ *   MatephisPhysics.look = 'plot'         for every scene of a page
+ *   "look": { "soft": { "ball": true, "sag": "0.01*m" } }   an elastic ball, a table that bends
  *
- * One idea: depth comes from the weight of the line, not from shading. An outline is thin
- * towards the light (upper left) and thicker away from it, as in relief contours. Fixed
- * surfaces have fine lines that follow the edge and fade, as along a coast. Nothing else is added.
+ * A mark means the same in a scene and in a graph beside it:
+ *   ground     an axis: 2 px of ink, with notches at equal distances where something moves
+ *   fixed      a solid bar of ink (walls, supports, table tops)
+ *   body       a line as heavy as a curve, in its colour, on the paper
+ *   position   a solid dot with a gap around it: the dot that moves on the graph
+ *   vector     a line as heavy as a curve with a solid head
+ *   path       a curve, with a dot at equal intervals of time
+ *   handle     a dot of ink, red while held: it can be dragged, as on a slider (grab.js)
  *
  * Without a look nothing here runs and scenes are drawn by their own render(). A look only
  * replaces the drawing: geometry, anchors and labels stay with the object types.
@@ -20,251 +23,271 @@ import { circlePoints } from '../objects/shared.js';
 
 const BG = 'var(--mp-plot-bg, #fff)';
 const INK = 'var(--physics-ink, #05080a)';
-const mix = (c, p, other = BG) => `color-mix(in oklab, ${c} ${p}%, ${other})`;
+const NOTCH = 'var(--mp-line-strong, #c0c5c8)';
+const GUIDE = 'var(--mp-muted, #676a6e)';
+
+/** Line widths (px), those of the plot engine: curve, axis, notches and guides. */
+const W = { curve: 2.5, axis: 2, guide: 1.5, bar: 5, gap: 2 };
+/** Radius of a dot: position, mark on a path. */
+const DOT = { pos: 4.5, mark: 2.6 };
+/** Below this radius (px) a round body is only its dot. */
+const SMALL = 11;
+
+const NAMES = { plot: {} };
 const f1 = (v) => v.toFixed(2);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const dOf = (pts, close = true) => pts.map((p, i) => `${i ? 'L' : 'M'}${f1(p.x)} ${f1(p.y)}`).join('') + (close ? 'Z' : '');
 const discPath = (c, R) => `M${f1(c.x - R)} ${f1(c.y)}a${f1(R)} ${f1(R)} 0 1 0 ${f1(2 * R)} 0a${f1(R)} ${f1(R)} 0 1 0 ${f1(-2 * R)} 0Z`;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-const MOVERS = ['block', 'ball', 'cart', 'car', 'particle', 'pendulum'];
-const NAMES = { map: {}, tint: { tint: true } };
-const GROUNDS = ['shore', 'ticks', 'bare'];
-/** Line widths: outline towards the light and away from it, fixed edges, lines that only explain. */
-const W = { lit: 1, shade: 2.6, fixed: 1.6, fine: 0.9 };
-/** Shore lines behind a fixed edge: distance (px) and strength (%). */
-const SHORE = [[3.5, 46], [8, 22]];
-/** Ticks behind a fixed edge (px): distance, size. */
-const TICK = { step: 7, size: 5 };
-/** Direction towards the light on the screen: upper left. */
-const SUN = { x: -0.61, y: -0.79 };
-
-/**
- * Outline of a closed shape whose width follows the light, as one filled path (even-odd).
- * @param {{x, y}[]} P - corners on the screen
- * @param {(n) => number} width - width for an outward normal
- */
-export function reliefPath(P, width) {
-    let area = 0;
-    P.forEach((p, i) => { const q = P[(i + 1) % P.length]; area += p.x * q.y - q.x * p.y; });
-    const s = Math.sign(area) || 1, N = P.length;
-    const edges = P.map((p, i) => {
-        const q = P[(i + 1) % N], L = Math.hypot(q.x - p.x, q.y - p.y) || 1, n = { x: s * (q.y - p.y) / L, y: -s * (q.x - p.x) / L };
-        return { n, w: width(n) };
-    });
-    // A corner moved inwards by the widths of its two edges
-    const corner = (i, out) => {
-        const a = edges[(i + N - 1) % N], b = edges[i], da = out ? -0.5 : a.w - 0.5, db = out ? -0.5 : b.w - 0.5, det = a.n.x * b.n.y - a.n.y * b.n.x;
-        if (Math.abs(det) < 0.2) { const m = norm(add(a.n, b.n)), d = (da + db) / 2; return { x: P[i].x - m.x * d, y: P[i].y - m.y * d }; }
-        return { x: P[i].x - (da * b.n.y - db * a.n.y) / det, y: P[i].y - (a.n.x * db - b.n.x * da) / det };
-    };
-    return dOf(P.map((_, i) => corner(i, true))) + dOf(P.map((_, i) => corner(i, false)));
-}
-
-const ring = (c, R, n = clamp(Math.round(R * 1.6), 28, 90)) => Array.from({ length: n }, (_, i) => ({ x: c.x + R * Math.cos(2 * Math.PI * i / n), y: c.y + R * Math.sin(2 * Math.PI * i / n) }));
+/** The first round number of at least `v`. */
+const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(m => m * e).find(s => s >= v * 0.999); };
 
 export class Look {
     constructor(cfg, scene) {
         this.scene = scene;
-        this.tint = !!cfg.tint;
-        // Shore lines look the same wherever they slide: a surface seen from a moving frame needs marks that move
-        this.ground = cfg.ground || (scene.config.frames ? 'ticks' : 'shore');
-        this.levels = cfg.levels;
-        this.scaleBar = !!cfg.scale;
         this.soft = cfg.soft || {};
-        const objs = Array.isArray(scene.config.objects) ? scene.config.objects : [];
+        this.sides = new Map();
+        this.origins = new Map();
+        this.dots = [];
+        this.scales = new Map();
+        const objs = Array.isArray(scene.config.objects) ? scene.config.objects.filter(Boolean) : [];
+        this.timed = scene.config.time !== undefined || !!scene.config.state;
         // A still scene with nothing to rest on is a diagram (squares, strips of paper): areas, not bodies
-        this.diagram = scene.config.time === undefined && !scene.config.state
-            && !objs.some(o => o && ['ground', 'slope', 'table', 'ceiling', 'wall', 'road', 'pendulum', 'spring', 'rod', 'disk'].includes(o.type));
+        this.diagram = !this.timed
+            && !objs.some(o => ['ground', 'slope', 'table', 'ceiling', 'wall', 'road', 'pendulum', 'spring', 'rod', 'disk'].includes(o.type));
     }
 
     static of(scene, fallback) {
         let cfg = scene.config.look !== undefined ? scene.config.look : fallback;
         if (!cfg || cfg === 'classic') return null;
         if (typeof cfg === 'string' && Object.hasOwn(NAMES, cfg)) cfg = NAMES[cfg];
-        if (typeof cfg !== 'object' || Array.isArray(cfg) || (cfg.ground !== undefined && !GROUNDS.includes(cfg.ground))) {
-            scene._addWarning(`look: use "classic", ${Object.keys(NAMES).map(n => `"${n}"`).join(', ')}; ground: ${GROUNDS.map(n => `"${n}"`).join(', ')}`);
+        if (typeof cfg !== 'object' || Array.isArray(cfg)) {
+            scene._addWarning(`look: use "classic" or "plot" (or { "soft": … })`);
             return null;
         }
         return new Look(cfg, scene);
     }
 
-    get isDark() { return this.scene._isDark(); }
+    // ------------------------------------------------------------------ marks
 
-    // ------------------------------------------------------------------ bodies
+    line(ctx, g, d, color, width, extra = {}) { return ctx.svg('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linejoin': 'miter', ...extra }, g); }
 
-    /** Line and paper of an object. The pure colours are left to the vectors. */
-    of(obj, ctx) {
-        const own = typeof obj.fill === 'string' && obj.fill !== 'none' && !/^#[0-9a-f]{8}$/i.test(obj.fill) ? obj.fill : null;
-        const c = own || obj.color, col = c ? ctx.color(c) : null;
-        return {
-            line: col ? mix(col, this.isDark ? 90 : 78, INK) : INK,
-            base: !this.tint ? BG : col ? mix(col, this.isDark ? 24 : 12) : mix(INK, this.isDark ? 13 : 6),
-            hollow: obj.fill === 'none',
-        };
+    /** A body as small as a dot: it is one. */
+    small(ctx, g, obj, c, color, R) {
+        const r = Math.max(R, DOT.pos);
+        if (obj.id && this.timed && !this.faded) this.dots.push({ obj, p: c, color, r }); else this.dot(ctx, g, c, color, r);
     }
 
-    paint(ctx, g, d, fill) { ctx.svg('path', { d, fill }, g); }
-    stroke(ctx, g, d, color, width, extra = {}) { return ctx.svg('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linejoin': 'round', ...extra }, g); }
+    /** A solid dot with a gap around it. */
+    dot(ctx, g, c, color, r = DOT.pos) { ctx.svg('circle', { cx: f1(c.x), cy: f1(c.y), r: f1(r + W.gap / 2), fill: color, stroke: BG, 'stroke-width': W.gap }, g); }
 
-    /** A body: paper and relief line. The light does not turn with the body. */
-    body(ctx, g, P, t) {
-        const xs = P.map(p => p.x), ys = P.map(p => p.y), size = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-        const thick = clamp(1.4 + size / 32, 1.5, W.shade), side = this.isDark ? -1 : 1; // on a dark page the line is light: heavier where it is lit
-        if (!t.hollow) this.paint(ctx, g, dOf(P), t.base);
-        ctx.svg('path', { d: reliefPath(P, n => W.lit + (thick - W.lit) * ((1 - side * (n.x * SUN.x + n.y * SUN.y)) / 2) ** 1.4), fill: t.line, 'fill-rule': 'evenodd' }, g);
+    color(obj, ctx) {
+        const c = typeof obj.fill === 'string' && obj.fill !== 'none' && !/^#[0-9a-f]{8}$/i.test(obj.fill) ? obj.fill : obj.color;
+        return c ? ctx.color(c) : INK;
     }
 
-    /** A box in any position. */
-    box(ctx, g, pos, angle, w, h, t) { this.body(ctx, g, ['bl', 'br', 'tr', 'tl'].map(n => ctx.map(boxAnchor(pos, angle, w, h, n))), t); }
-    ballAt(ctx, g, c, R, t) { this.body(ctx, g, ring(c, R), t); }
+    /** A body from its outline (path data). The line lies inside, so that bodies in contact touch. */
+    body(ctx, g, d, color) {
+        ctx.svg('path', { d, fill: BG, stroke: color, 'stroke-width': W.curve, 'stroke-linejoin': 'miter' }, g);
+    }
+
+    /** Box drawn half a line inside its size. */
+    box(ctx, g, pos, angle, w, h, color) {
+        const k = W.curve / ctx.pxPerMetre;
+        this.body(ctx, g, dOf(['bl', 'br', 'tr', 'tl'].map(n => ctx.map(boxAnchor(pos, angle, Math.max(w - k, w / 2), Math.max(h - k, h / 2), n)))), color);
+    }
+    disc(ctx, g, c, R, color) { this.body(ctx, g, discPath(c, Math.max(1, R - W.curve / 2)), color); }
+
+    /** Where a body is, when it moves: the dot of the graphs. */
+    position(obj, p, color, room = 99) {
+        if (!obj.id || this.faded) return;
+        // A body too small for a clear dot is moved by itself
+        this.dots.push({ obj, p, color, r: this.timed && room >= SMALL ? DOT.pos : 0 });
+    }
 
     /**
-     * Label of a body: inside it without the page-coloured outline; beside it, on the side
-     * with no arrows, when vectors leave its centre and would cover it.
+     * After everything else: the dots, over the arrows that start from them, and the handles.
+     * The handle of a body is its own dot.
      */
-    inside(ctx, g, p, label, obj, half, size) {
-        if (label === undefined || label === null || label === '') return;
-        const r = ctx.r, dirs = [];
-        if (obj && obj.id && r.states) r.states.forEach((s, o) => {
-            if (o.on === obj.id && s && s.vec && !s.outOfPlane && s.mag > 1e-9 && this.scene._isShown(o)) dirs.push(norm({ x: s.vec.x, y: s.vec.y }));
-            if (o.type === 'rope' && s && (o.from === obj.id || o.to === obj.id || String(o.from).startsWith(`${obj.id}.`) || String(o.to).startsWith(`${obj.id}.`))) dirs.push({ x: 0, y: 1 });
+    finish(ctx) {
+        const top = this.scene.layerGroups.annotations, grab = this.scene.grab, held = grab.held && grab.held.key, handles = this.handles;
+        this.dots.forEach(({ obj, p, color, r }) => {
+            const h = handles.find(x => x.body && x.obj === obj);
+            if (h) this.handle(ctx, top, h, p, color, r, held); else if (r) this.dot(ctx, top, p, color, r);
         });
-        if (dirs.length) {
-            const k = Math.SQRT1_2, sides = [[-1, 0], [1, 0], [0, 1], [-k, k], [k, k]];
-            // Other bodies close by take their side too
-            const px = ctx.pxPerMetre, me = r.states.get(obj), near = [];
-            r.states.forEach((s, o) => {
-                if (o === obj || !s || !MOVERS.includes(o.type) || !s.pos) return;
-                const d = sub(s.pos, me.pos), L = len(d) * px;
-                if (L > 1 && L < half.x + half.y + 90) near.push(norm(d));
-            });
-            const at = ([x, y], list) => Math.max(-1, ...list.map(d => d.x * x + d.y * y));
-            const cost = (s) => Math.max(at(s, dirs), at(s, near) * 0.9);
-            // The side stays while it is about as good as the best: labels must not jump about in motion
-            this.sides = this.sides || new Map();
-            let best = sides.reduce((a, b) => (cost(b) < cost(a) - 0.05 ? b : a));
-            const kept = this.sides.get(obj.id);
-            if (kept && cost(kept) < cost(best) + 0.45) best = kept;
-            this.sides.set(obj.id, best);
-            // Beside the body, never across its corner
-            const x = p.x + Math.sign(best[0]) * (half.x + 6), y = p.y - (best[0] ? best[1] * half.y * 0.9 : best[1] * (half.y + 5));
-            ctx.text(x, y, label, { color: ctx.ink, parent: g, size, anchor: best[0] < -0.1 ? 'end' : best[0] > 0.1 ? 'start' : 'middle', baseline: best[1] > 0.1 && !best[0] ? 'auto' : 'middle' });
+        this.dots = [];
+        handles.filter(h => !h.body).forEach(h => {
+            this.handle(ctx, top, h, this.end(ctx, h), INK, DOT.pos, held);
+        });
+    }
+
+    /** Before the objects are drawn: where the handles are, for the labels to keep clear of them. */
+    begin(ctx, main) {
+        this.handles = main ? this.scene.grab.now() : [];
+        this.handles.filter(h => !h.body).forEach(h => {
+            const { x, y } = this.end(ctx, h), q = DOT.pos + 3;
+            ctx.obstacle({ x: x - q, y: y - q }, { x: x + q, y: y + q });
+            ctx.obstacle({ x: x - q, y: y + q }, { x: x + q, y: y - q });
+        });
+        // While the start is being set: where the bodies with a path will go
+        const { sim, resolver: r } = this.scene;
+        if (!main || !sim || !sim.hasClock || !this.scene.grab.atStart) return;
+        r.objects.filter(o => o.type === 'trace' && this.scene._isShown(o)).forEach(o => {
+            const pts = (sim.tracks.get(o.of) || []).map(q => ctx.map(q.pos));
+            if (pts.length > 1) this.line(ctx, this.scene.layerGroups.environment, dOf(pts, false), GUIDE, W.guide, { 'stroke-dasharray': '2 5', 'stroke-linejoin': 'round' });
+        });
+    }
+
+    /** Screen point of a handle: past the head of its arrow. */
+    end(ctx, h) {
+        const p = ctx.map(h.p), d = h.dir ? norm(h.dir) : { x: 0, y: 0 };
+        // Clear of the dot of the body, when the arrow is short
+        const a = h.from ? ctx.map(h.from) : p, reach = 9 + Math.max(0, 16 - Math.hypot(p.x - a.x, p.y - a.y));
+        return { x: p.x + d.x * reach, y: p.y - d.y * reach };
+    }
+
+    /** A dot that can be dragged, with room for a finger; red while held. */
+    handle(ctx, g, h, p, color, r, held) {
+        const s = ctx.svg('g', { class: `mp-grab${held === h.key ? ' is-held' : ''}`, 'data-grab': h.key }, g), k = ctx.pxPerMetre, st = h.body && ctx.r.states.get(h.obj);
+        const reach = Math.max(18, st ? Math.min((st.radius || st.bobRadius || Math.max(st.w || 0, st.h || 0) / 2) * k, 60) : 0);
+        ctx.svg('circle', { cx: f1(p.x), cy: f1(p.y), r: f1(reach), fill: 'transparent' }, s);
+        if (r) ctx.svg('circle', { class: 'mp-grab-dot', cx: f1(p.x), cy: f1(p.y), r: f1(r + W.gap / 2), fill: color, stroke: BG, 'stroke-width': W.gap }, s);
+    }
+
+    /** Vector scale: fixed at its first value, unless arrows would get out of hand. */
+    scale(kind, auto) {
+        if (!this.scales.has(kind)) this.scales.set(kind, auto);
+        return clamp(this.scales.get(kind), auto / 3, auto * 1.8);
+    }
+
+    /**
+     * Name of a body, in its colour. In the middle of a still body; above it, or on the side with
+     * no arrows and no other body, when its dot or arrows are there.
+     */
+    name(ctx, g, p, obj, st, half, color) {
+        const label = obj.label, r = ctx.r;
+        if (label === undefined || label === null || label === '') return;
+        const dirs = [];
+        if (obj.id && r.states) r.states.forEach((s, o) => {
+            if (o.on === obj.id && s && s.vec && !s.outOfPlane && s.mag > 1e-9 && this.scene._isShown(o)) dirs.push(norm({ x: s.vec.x, y: s.vec.y }));
+            if (o.type === 'rope' && s && [o.from, o.to].some(e => e === obj.id || String(e).startsWith(`${obj.id}.`))) dirs.push({ x: 0, y: 1 });
+        });
+        if (!dirs.length && !this.timed) { ctx.text(p.x, p.y, label, { color: color, parent: g }); return; }
+        // In the corner of a body with room for it, clear of the dot and of the arrows
+        if (st.w && Math.abs(st.angle || 0) < 1e-6 && st.w * ctx.pxPerMetre >= 52 && st.h * ctx.pxPerMetre >= 38) {
+            ctx.text(p.x - half.x + 8, p.y - st.h * ctx.pxPerMetre / 2 + 14, label, { color: color, parent: g, anchor: 'start' });
             return;
         }
-        ctx.text(p.x, p.y, label, { color: ctx.ink, parent: g, size });
+        const near = [], px = ctx.pxPerMetre;
+        r.states.forEach((s, o) => {
+            if (o === obj || !s || !s.pos || !['block', 'ball', 'cart', 'car', 'pendulum'].includes(o.type)) return;
+            const d = sub(s.pos, st.pos), L = len(d) * px;
+            if (L > 1 && L < half.x + half.y + 90) near.push(norm(d));
+        });
+        const at = ([x, y], list) => Math.max(-1, ...list.map(d => d.x * x + d.y * y));
+        const cost = (s) => Math.max(at(s, dirs), at(s, near) * 0.9) + (s[1] && at(s, dirs) > 0.9 ? 0.4 : 0), sides = [[0, 1], [-1, 0], [1, 0]];
+        // The side stays while it is about as good as the best: names must not jump about in motion
+        let best = sides.reduce((a, b) => (cost(b) < cost(a) - 0.25 ? b : a));
+        const kept = this.sides.get(obj);
+        if (kept && cost(kept) < cost(best) + 0.45) best = kept;
+        this.sides.set(obj, best);
+        ctx.text(p.x + best[0] * (half.x + 7), p.y - best[1] * (half.y + 8), label, { color, parent: g, anchor: best[0] < 0 ? 'end' : best[0] ? 'start' : 'middle', baseline: best[1] ? 'auto' : 'middle' });
     }
+
     /** Half width and height of a body's box on screen. */
     half(st, ctx) {
-        const co = Math.abs(Math.cos(st.angle || 0)), si = Math.abs(Math.sin(st.angle || 0)), k = ctx.pxPerMetre / 2;
+        const co = Math.abs(Math.cos(st.angle || 0)), si = Math.abs(Math.sin(st.angle || 0)), k = ctx.pxPerMetre / 2, h = st.h + (st.wr || 0) * 2;
         if (!st.radius && !st.w) return { x: 6, y: 6 };
-        return st.radius ? { x: st.radius * 2 * k, y: st.radius * 2 * k } : { x: (st.w * co + st.h * si) * k, y: (st.w * si + st.h * co) * k };
+        return st.radius ? { x: st.radius * 2 * k, y: st.radius * 2 * k } : { x: (st.w * co + h * si) * k, y: (st.w * si + h * co) * k };
     }
+
     bodyColor(id, ctx) {
         const b = ctx.r.objectById(id), c = b && (b.color || (b.bob && b.bob.color));
         return c ? ctx.color(c) : INK;
     }
-    /** Outline of a body (path data). */
-    outline(obj, st, ctx) {
-        const k = ctx.pxPerMetre;
-        if (obj.type === 'ball') return discPath(ctx.map(st.pos), st.radius * k);
-        if (obj.type === 'pendulum') return discPath(ctx.map(st.bob), st.bobRadius * k);
-        if (obj.type === 'particle') return discPath(ctx.map(st.pos), obj.radius !== undefined ? ctx.r.num(obj.radius, 'radius') : 5);
-        if (!st.w || !st.h) return '';
-        return dOf(['bl', 'br', 'tr', 'tl'].map(a => ctx.map(boxAnchor(st.pos, st.angle, st.w, st.h, a))));
-    }
-    // ---------------------------------------------------------------- objects
+
+    // ----------------------------------------------------------------- objects
 
     /** Draws an object in this look. False: the type's own render() does it. */
     render(obj, st, ctx, g) {
         const fn = this[`_${obj.type}`];
-        if (!fn || (this.diagram && MOVERS.includes(obj.type) && obj.type !== 'particle')) return false;
+        if (!fn || (this.diagram && ['block', 'ball', 'cart', 'car', 'rod', 'disk'].includes(obj.type))) return false;
         return fn.call(this, obj, st, ctx, g) !== false;
     }
 
-    /**
-     * A fixed edge a→b (free side n): one line, and what tells which side is solid.
-     * @param {[number, number]} [slant] - how much shorter a line gets at a and at b, for each px of depth
-     * @param {boolean} [quiet] - no shore lines: something else already shows the solid side
-     */
-    edge(ctx, g, a, b, n, { color = INK, slant = [0, 0], quiet = false } = {}) {
-        const A = ctx.map(a), B = ctx.map(b), L = Math.hypot(B.x - A.x, B.y - A.y);
-        if (L < 1) return;
-        const u = { x: (B.x - A.x) / L, y: (B.y - A.y) / L }, into = { x: -n.x, y: n.y }, at = (s, z) => ({ x: A.x + u.x * s + into.x * z, y: A.y + u.y * s + into.y * z });
-        if (this.ground === 'shore') {
-            if (!quiet) SHORE.forEach(([z, k]) => {
-                const s0 = z * slant[0], s1 = L - z * slant[1];
-                if (s1 - s0 > 4) this.stroke(ctx, g, dOf([at(s0, z), at(s1, z)], false), mix(color, k), 0.8);
-            });
-        } else if (this.ground === 'ticks') {
-            const w = this.scene.svg.clientWidth || this.scene.width || 1e4, { step, size } = TICK;
+    /** The ground is an axis. Its notches show how far things go, and move when the ground does. */
+    _ground(obj, st, ctx, g) {
+        const A = ctx.map(st.a), B = ctx.map(st.b), color = this.color(obj, ctx), px = ctx.pxPerMetre;
+        if (this.timed && obj.hatch !== false) {
+            const L = dist(st.a, st.b), step = nice(32 / px), u = { x: (B.x - A.x) / (L * px), y: (B.y - A.y) / (L * px) }, into = { x: -st.n.x, y: st.n.y };
+            // Whole metres of the scene, wherever this view puts them
+            if (!this.origins.has(obj)) this.origins.set(obj, ((-st.a.x % step) + step) % step);
             let d = '';
-            for (let s = step; s < L; s += step) {
-                const p = at(s, 0), q = at(s - size * 0.7, size);
-                if (p.x > -10 && p.x < w + 10 && s - size * 0.7 > size * slant[0] && s < L - size * slant[1]) d += `M${f1(p.x)} ${f1(p.y)}L${f1(q.x)} ${f1(q.y)}`;
+            for (let s = this.origins.get(obj); s <= L + 1e-9; s += step) {
+                const x = A.x + u.x * s * px, y = A.y + u.y * s * px;
+                if (x > -5 && x < this.scene.width + 5) d += `M${f1(x)} ${f1(y)}l${f1(into.x * 7)} ${f1(into.y * 7)}`;
             }
-            this.stroke(ctx, g, d, mix(color, 45), 0.8);
+            this.line(ctx, g, d, NOTCH, W.guide);
         }
-        this.stroke(ctx, g, dOf([A, B], false), color, W.fixed);
+        this.line(ctx, g, dOf([A, B], false), color, W.axis);
     }
 
-    _ground(obj, st, ctx, g) { this.edge(ctx, g, st.a, st.b, st.n, { color: obj.color ? ctx.color(obj.color) : INK }); }
-    _ceiling(obj, st, ctx, g) { this._ground(obj, st, ctx, g); }
-    _wall(obj, st, ctx, g) { this._ground(obj, st, ctx, g); }
+    /** What is fixed: a solid bar on the side of the material. */
+    bar(ctx, g, a, b, n, color = INK) {
+        const o = (p) => ({ x: p.x - n.x * W.bar / 2, y: p.y + n.y * W.bar / 2 });
+        this.line(ctx, g, dOf([o(ctx.map(a)), o(ctx.map(b))], false), color, W.bar);
+    }
+    _ceiling(obj, st, ctx, g) { this.bar(ctx, g, st.a, st.b, st.n, this.color(obj, ctx)); }
+    _wall(obj, st, ctx, g) { this._ceiling(obj, st, ctx, g); }
 
-    /** An incline: only the side that carries the bodies is a fixed edge. */
     _slope(obj, st, ctx, g) {
-        const c = obj.fill || obj.color, col = c ? ctx.color(c) : INK, P = [st.base, st.foot, st.apex].map(ctx.map);
-        this.paint(ctx, g, dOf(P), this.tint ? mix(col, this.isDark ? 10 : 4) : BG);
-        this.stroke(ctx, g, dOf(P), col, W.fine);
-        const t = norm(sub(st.apex, st.base)), m = perp(t), n = dot(m, sub(st.foot, st.base)) > 0 ? scale(m, -1) : m, tan = Math.tan(st.alpha);
-        this.edge(ctx, g, st.base, st.apex, n, { color: col, slant: [1 / tan, tan], quiet: this.tint });
+        this.line(ctx, g, dOf([st.base, st.foot, st.apex].map(ctx.map)), this.color(obj, ctx), W.axis, { fill: BG, 'stroke-linejoin': 'round' });
         if (obj.label) { const p = ctx.map(st.pos); ctx.text(p.x, p.y, obj.label, { color: ctx.ink, parent: g }); }
     }
 
     _table(obj, st, ctx, g) {
-        const t = this.of({ color: obj.color }, ctx), k = ctx.pxPerMetre;
-        const th = Math.max(Math.min(0.1, st.h * 0.1), 6 / k), leg = Math.max(Math.min(0.08, st.w * 0.03), 5 / k), hh = st.h - th;
-        const down = (p, d) => add(p, { x: 0, y: -d, z: 0 });
-        [0.07, 0.93].forEach(f => this.box(ctx, g, down(lerp(st.tl, st.tr, f), th + hh / 2), 0, leg, hh, t));
-        const sag = this.soft.sag !== undefined ? ctx.r.num(this.soft.sag, 'look sag') : 0;
-        if (!(sag > 0)) { this.box(ctx, g, down(lerp(st.tl, st.tr, 0.5), th / 2), 0, st.w, th, t); return; }
+        const color = this.color(obj, ctx), sag = this.soft.sag !== undefined ? ctx.r.num(this.soft.sag, 'look sag') : 0, k = ctx.pxPerMetre;
+        [0.07, 0.93].forEach(f => { const p = ctx.map(lerp(st.tl, st.tr, f)); this.line(ctx, g, `M${f1(p.x)} ${f1(p.y + 1)}V${f1(p.y + st.h * k)}`, color, W.axis); });
         // Bent by the load at its middle, `sag` metres, between its two legs
-        const N = 40, y = (u) => { const s = clamp((u - 0.07) / 0.86, -0.08, 1.08), q = s < 0.5 ? s : 1 - s; return sag * (3 * q - 4 * q ** 3); };
-        const row = (d) => Array.from({ length: N + 1 }, (_, i) => ctx.map(add(lerp(st.tl, st.tr, i / N), { x: 0, y: -y(i / N) - d, z: 0 })));
-        this.body(ctx, g, [...row(0), ...row(th).reverse()], t);
+        const y = (u) => { const s = clamp((u - 0.07) / 0.86, -0.08, 1.08), q = s < 0.5 ? s : 1 - s; return sag > 0 ? sag * (3 * q - 4 * q ** 3) * k : 0; };
+        const N = sag > 0 ? 40 : 1;
+        this.line(ctx, g, dOf(Array.from({ length: N + 1 }, (_, i) => { const p = ctx.map(lerp(st.tl, st.tr, i / N)); return { x: p.x, y: p.y + y(i / N) + W.bar / 2 }; }), false), color, W.bar);
     }
 
-    /** A road is a cased line, as on a map. */
     _road(obj, st, ctx, g) {
         const w = st.width * ctx.pxPerMetre, closed = st.closed, pts = (closed ? st.points.slice(0, -1) : st.points).map(ctx.map), d = dOf(pts, !!closed);
-        this.stroke(ctx, g, d, INK, w + 2.4);
-        this.stroke(ctx, g, d, this.tint ? mix(INK, this.isDark ? 10 : 4) : BG, w);
+        this.line(ctx, g, d, INK, w + 2 * W.axis);
+        this.line(ctx, g, d, BG, w);
         const off = (dd) => st.points.map((p, i, a) => add(p, scale(perp(norm(sub(a[i + 1] || a[i], a[i - 1] || a[i]))), dd)));
-        for (let i = 1; i < st.lanes; i++) this.stroke(ctx, g, dOf(off(-st.width / 2 + i * st.width / st.lanes).map(ctx.map), false), mix(INK, 60), W.fine, { 'stroke-dasharray': '10 7' });
+        for (let i = 1; i < st.lanes; i++) this.line(ctx, g, dOf(off(-st.width / 2 + i * st.width / st.lanes).map(ctx.map), false), NOTCH, W.axis, { 'stroke-dasharray': '10 8' });
     }
 
     _block(obj, st, ctx, g) {
-        const pts = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k));
-        this.box(ctx, g, st.pos, st.angle, st.w, st.h, this.of(obj, ctx));
+        const pts = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k)), c = ctx.map(st.pos), color = this.color(obj, ctx);
+        this.box(ctx, g, st.pos, st.angle, st.w, st.h, color);
         ctx.obstaclePath([...pts, pts[0]]);
-        this.inside(ctx, g, ctx.map(st.pos), obj.label, obj, this.half(st, ctx));
+        this.position(obj, c, color, Math.min(st.w, st.h) * ctx.pxPerMetre / 2);
+        this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
     _ball(obj, st, ctx, g) {
-        const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, t = this.of(obj, ctx), flat = this.soft.ball && this.squashed(ctx, c, R);
-        if (flat) this.body(ctx, g, flat, t); else this.ballAt(ctx, g, c, R, t);
+        const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, color = this.color(obj, ctx), flat = this.soft.ball && this.squashed(ctx, c, R);
+        if (R < SMALL) this.small(ctx, g, obj, c, color, R);
+        else {
+            if (flat) this.body(ctx, g, dOf(flat), color); else this.disc(ctx, g, c, R, color);
+            this.position(obj, c, color, R);
+        }
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
-        this.inside(ctx, g, c, obj.label, obj, this.half(st, ctx));
+        this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
     /**
      * An elastic ball pressed on the ground below it: flat where it touches, wider in the
      * middle so that its area stays the same. How flat depends only on how close the centre is.
      */
-    squashed(ctx, c, R) {
-        const o = ctx.r.objects.find(q => q.type === 'ground'), s = o && ctx.r.states.get(o);
+    squashed(ctx, c, R0) {
+        const o = ctx.r.objects.find(q => q.type === 'ground'), s = o && ctx.r.states.get(o), R = R0 - W.curve / 2;
         if (!s) return null;
-        const h = ctx.map(s.a).y - c.y;
+        const h = ctx.map(s.a).y - W.curve / 2 - c.y;
         if (!(h < R - 0.3) || h < R * 0.3) return null;
         const q = (R - h) / R, n = 2 + 5 * q, a = R * (1 + 0.62 * q), N = 72;
         return Array.from({ length: N }, (_, i) => {
@@ -276,86 +299,69 @@ export class Look {
 
     _particle(obj, st, ctx, g) {
         const c = ctx.map(st.pos), color = ctx.color(obj.color), rad = obj.radius !== undefined ? ctx.r.num(obj.radius, 'radius') : 5;
-        ctx.svg('circle', { cx: c.x, cy: c.y, r: rad, fill: color, stroke: BG, 'stroke-width': 1.6 }, g);
+        this.small(ctx, g, obj, c, color, rad);
         if (obj.label) {
             const off = Array.isArray(obj.labelOffset) ? obj.labelOffset : [rad + 4, rad + 4];
             ctx.text(c.x + off[0], c.y - off[1], obj.label, { anchor: 'start', baseline: 'auto', color, parent: g });
         }
     }
-    /** A wheel that has rolled `s` metres: tyre, hub, two fine diameters that show it turn. */
-    wheel(ctx, g, c, r, s) {
-        const R = r * ctx.pxPerMetre, a = s / r, tyre = clamp(R * 0.14, 1.4, 3), q = R - tyre / 2;
-        ctx.svg('circle', { cx: c.x, cy: c.y, r: q, fill: BG, stroke: INK, 'stroke-width': tyre }, g);
-        if (R > 8) {
-            let d = '';
-            for (let k = 0; k < 2; k++) { const x = q * Math.cos(a + k * Math.PI / 2), y = q * Math.sin(a + k * Math.PI / 2); d += `M${f1(c.x - x)} ${f1(c.y - y)}L${f1(c.x + x)} ${f1(c.y + y)}`; }
-            this.stroke(ctx, g, d, mix(INK, 55), 0.8);
-        }
-        ctx.svg('circle', { cx: c.x, cy: c.y, r: clamp(R * 0.12, 1.2, 2.6), fill: INK }, g);
+
+    /** A wheel that has rolled `s` metres: solid, with a hole that goes round. */
+    wheel(ctx, g, c, r, s, color) {
+        const R = r * ctx.pxPerMetre, a = s / r, q = R > 7 ? R * 0.5 : 0;
+        ctx.svg('circle', { cx: f1(c.x), cy: f1(c.y), r: f1(R + W.gap / 2), fill: color, stroke: BG, 'stroke-width': W.gap }, g);
+        ctx.svg('circle', { cx: f1(c.x + q * Math.cos(a)), cy: f1(c.y + q * Math.sin(a)), r: f1(clamp(R * 0.17, 1.4, 3)), fill: BG }, g);
     }
 
     _cart(obj, st, ctx, g) {
-        const pts = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k));
-        this.box(ctx, g, st.pos, st.angle, st.w, st.h, this.of(obj, ctx));
+        const pts = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k)), c = ctx.map(st.pos), color = this.color(obj, ctx), s = dot(st.pos, fromAngle(st.angle));
+        this.box(ctx, g, st.pos, st.angle, st.w, st.h, color);
         ctx.obstaclePath([...pts, pts[0]]);
-        const s = dot(st.pos, fromAngle(st.angle)), p = ctx.map(st.pos);
-        st.axles.forEach(a => this.wheel(ctx, g, ctx.map(a), st.wr, s));
-        this.inside(ctx, g, { x: p.x, y: p.y - st.wr * ctx.pxPerMetre * 0.25 }, obj.label, obj, this.half(st, ctx));
+        st.axles.forEach(a => this.wheel(ctx, g, ctx.map(a), st.wr, s, color));
+        this.position(obj, c, color, st.h * ctx.pxPerMetre / 2);
+        this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
     _car(obj, st, ctx, g) {
-        const at = ([u, v]) => ctx.map(fromLocal(st.pos, st.angle, [u * st.w, v * st.h])), t = this.of(obj, ctx);
+        const at = ([u, v]) => ctx.map(fromLocal(st.pos, st.angle, [u * st.w, v * st.h])), color = this.color(obj, ctx), c = ctx.map(st.pos);
         // Bodywork: corners, and quadratic curves [control, end]
-        const flat = (shape) => {
-            const uv = [];
-            shape.forEach(p => {
-                if (typeof p[0] === 'number') { uv.push(p); return; }
-                const a = uv[uv.length - 1], [c, b] = p;
-                for (let i = 1; i <= 6; i++) { const s = i / 6; uv.push([0, 1].map(k => (1 - s) ** 2 * a[k] + 2 * s * (1 - s) * c[k] + s * s * b[k])); }
-            });
-            return uv.map(at);
-        };
-        const panes = (list) => this.stroke(ctx, g, list.map(uv => dOf(uv.map(at))).join(''), t.line, W.fine);
+        const path = (shape) => shape.map((p, i) => { const q = typeof p[0] === 'number' ? [p] : p, xy = q.map(at).map(o => `${f1(o.x)} ${f1(o.y)}`); return (i ? (xy[1] ? 'Q' : 'L') : 'M') + xy.join(' '); }).join('') + 'Z';
+        const panes = (list) => ctx.svg('path', { d: list.map(uv => dOf(uv.map(at))).join(''), fill: color }, g);
         if (st.top) {
-            [[0.3, 0.5], [0.3, -0.5], [-0.32, 0.5], [-0.32, -0.5]].forEach(([u, v]) => this.paint(ctx, g, dOf([[u - 0.08, v - 0.06], [u + 0.08, v - 0.06], [u + 0.08, v + 0.06], [u - 0.08, v + 0.06]].map(at)), INK));
-            this.body(ctx, g, flat([[-0.45, -0.5], [0.4, -0.5], [[0.5, -0.48], [0.5, -0.25]], [0.5, 0.25], [[0.5, 0.48], [0.4, 0.5]], [-0.45, 0.5], [[-0.5, 0.48], [-0.5, 0.3]], [-0.5, -0.3], [[-0.5, -0.48], [-0.451, -0.499]]]), t);
-            panes([[[0.06, -0.36], [0.24, -0.42], [0.24, 0.42], [0.06, 0.36]], [[-0.28, -0.35], [-0.4, -0.38], [-0.4, 0.38], [-0.28, 0.35]]]);
+            this.body(ctx, g, path([[-0.45, -0.5], [0.4, -0.5], [[0.5, -0.48], [0.5, -0.25]], [0.5, 0.25], [[0.5, 0.48], [0.4, 0.5]], [-0.45, 0.5], [[-0.5, 0.48], [-0.5, 0.3]], [-0.5, -0.3], [[-0.5, -0.48], [-0.45, -0.5]]]), color);
+            panes([[[0.08, -0.34], [0.24, -0.4], [0.24, 0.4], [0.08, 0.34]]]);
         } else {
-            this.body(ctx, g, flat([[-0.5, -0.5], [0.5, -0.5], [0.5, -0.05], [[0.49, 0.08], [0.36, 0.11]], [0.2, 0.15], [[0.1, 0.49], [-0.02, 0.5]], [-0.24, 0.5], [[-0.37, 0.5], [-0.42, 0.15]], [[-0.5, 0.13], [-0.5, 0]]]), t);
-            panes([[[0.145, 0.15], [0.03, 0.4], [-0.1, 0.4], [-0.1, 0.15]], [[-0.14, 0.15], [-0.14, 0.4], [-0.27, 0.4], [-0.35, 0.15]]]);
+            this.body(ctx, g, path([[-0.5, -0.5], [0.5, -0.5], [0.5, -0.05], [[0.49, 0.08], [0.36, 0.11]], [0.2, 0.15], [[0.1, 0.49], [-0.02, 0.5]], [-0.24, 0.5], [[-0.37, 0.5], [-0.42, 0.15]], [[-0.5, 0.13], [-0.5, 0]]]), color);
+            panes([[[0.13, 0.15], [0.02, 0.36], [-0.09, 0.36], [-0.09, 0.15]], [[-0.15, 0.15], [-0.15, 0.36], [-0.26, 0.36], [-0.33, 0.15]]]);
             const s = dot(st.pos, fromAngle(st.angle));
-            st.axles.forEach(a => this.wheel(ctx, g, ctx.map(a), st.wr, s));
+            st.axles.forEach(a => this.wheel(ctx, g, ctx.map(a), st.wr, s, color));
         }
         const box = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k));
         ctx.obstaclePath([...box, box[0]]);
-        this.inside(ctx, g, ctx.map(st.pos), obj.label, obj, this.half(st, ctx));
+        this.position(obj, c, color, 0);
+        this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
-    pin(ctx, g, p, r = 2.8) { ctx.svg('circle', { cx: p.x, cy: p.y, r, fill: BG, stroke: INK, 'stroke-width': 1.3 }, g); }
-
-    /** A bar with round ends. */
     _rod(obj, st, ctx, g) {
-        const w = obj.width !== undefined ? ctx.r.num(obj.width, 'rod width') : 7, a = ctx.map(st.a), b = ctx.map(st.b), r = w / 2, th = Math.atan2(b.y - a.y, b.x - a.x);
-        const end = (c, from) => Array.from({ length: 9 }, (_, i) => ({ x: c.x + r * Math.cos(from + Math.PI * i / 8), y: c.y + r * Math.sin(from + Math.PI * i / 8) }));
-        this.body(ctx, g, [...end(b, th - Math.PI / 2), ...end(a, th + Math.PI / 2)], this.of({ color: obj.color }, ctx));
+        const w = obj.width !== undefined ? ctx.r.num(obj.width, 'rod width') : W.bar + 1, color = this.color({ color: obj.color }, ctx);
+        this.line(ctx, g, dOf([st.a, st.b].map(ctx.map), false), color, w);
         ctx.obstaclePath([st.a, st.b]);
-        if (st.pivot) this.pin(ctx, g, ctx.map(st.pivot));
+        if (st.pivot) this.dot(ctx, g, ctx.map(st.pivot), INK);
         if (obj.label) { const c = ctx.map(st.pos), n = perp(st.frame.t); ctx.text(c.x + n.x * (w + 10), c.y - n.y * (w + 10), obj.label, { color: ctx.ink, parent: g }); }
     }
 
-    /** Something round that turns: a fine radius shows by how much. */
-    turning(ctx, g, obj, st, a, groove) {
-        const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, t = this.of(obj, ctx), q = groove ? R - clamp(R * 0.16, 2.5, 5) : R;
-        this.body(ctx, g, ring(c, R), t);
-        if (groove) this.stroke(ctx, g, discPath(c, q), t.line, 0.8);
-        this.stroke(ctx, g, dOf([c, { x: c.x + (q - 1) * Math.cos(a), y: c.y - (q - 1) * Math.sin(a) }], false), t.line, W.fine);
+    /** Something round that turns: a dot near the rim shows by how much. */
+    turning(ctx, g, obj, st, a) {
+        const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, color = this.color(obj, ctx), q = R - Math.max(7, R * 0.2);
+        this.disc(ctx, g, c, R, color);
+        if (R > 13) ctx.svg('circle', { cx: f1(c.x + q * Math.cos(a)), cy: f1(c.y - q * Math.sin(a)), r: 2.5, fill: color }, g);
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
         return { c, R };
     }
 
     _disk(obj, st, ctx, g) {
-        const { c, R } = this.turning(ctx, g, obj, st, st.angle, false);
-        this.pin(ctx, g, c, obj.pivot === false ? 1.8 : 2.8);
+        const { c, R } = this.turning(ctx, g, obj, st, st.angle);
+        this.dot(ctx, g, c, INK, obj.pivot === false ? 2 : 3.5);
         if (obj.label) ctx.text(c.x, c.y + R + 14, obj.label, { color: ctx.ink, parent: g });
     }
 
@@ -364,135 +370,110 @@ export class Look {
         let a = Math.PI / 2;
         const r = ctx.r, rope = r.objects.find(o => o.type === 'rope' && [].concat(o.over || []).some(p => String(p).split(':')[0].trim() === obj.id)), rs = rope ? r.stateOf(rope) : null;
         if (rs && rs.segments && rs.arcs && rs.arcs[0]) a += dist(rs.segments[0].a, rs.segments[0].b) / st.radius * (rs.arcs[0].side === 'ccw' ? -1 : 1);
-        const { c, R } = this.turning(ctx, g, obj, st, a, true);
-        if (st.hang) this.stroke(ctx, g, dOf([ctx.map(st.hang), c], false), INK, W.fixed);
-        this.pin(ctx, g, c);
+        const { c, R } = this.turning(ctx, g, obj, st, a);
+        if (st.hang) this.line(ctx, g, dOf([ctx.map(st.hang), c], false), INK, W.axis);
+        this.dot(ctx, g, c, INK, 3.5);
         if (obj.label) ctx.text(c.x + R + 8, c.y, obj.label, { anchor: 'start', color: ctx.ink, parent: g });
     }
 
-    /** A fixed point: the triangle of a survey mark. */
+    _rope(obj, st, ctx, g) {
+        let d = '';
+        st.segments.forEach((s, i) => {
+            const a = ctx.map(s.a), b = ctx.map(s.b), arc = st.arcs[i];
+            d += `${i ? 'L' : 'M'}${f1(a.x)} ${f1(a.y)}L${f1(b.x)} ${f1(b.y)}`;
+            if (arc && i < st.segments.length - 1) {
+                const q = ctx.map(st.segments[i + 1].a), R = f1(arc.radius * ctx.pxPerMetre);
+                d += `A${R} ${R} 0 ${arc.sweep > Math.PI ? 1 : 0} ${arc.side === 'ccw' ? 0 : 1} ${f1(q.x)} ${f1(q.y)}`;
+            }
+        });
+        this.line(ctx, g, d, this.color(obj, ctx), W.axis);
+        ctx.obstaclePath(st.points);
+    }
+
+    /** A pin on a solid triangle. */
     _hinge(obj, st, ctx, g) {
-        const k = 0.18, l = add(st.pos, { x: -k, y: -k * 1.6, z: 0 }), rr = add(st.pos, { x: k, y: -k * 1.6, z: 0 }), d = dOf([st.pos, rr, l].map(ctx.map));
-        this.edge(ctx, g, add(l, { x: -k * 0.8, y: 0, z: 0 }), add(rr, { x: k * 0.8, y: 0, z: 0 }), { x: 0, y: 1 });
-        this.paint(ctx, g, d, BG);
-        this.stroke(ctx, g, d, INK, 1.2);
-        this.pin(ctx, g, ctx.map(st.pos));
+        const c = ctx.map(st.pos), h = 15;
+        ctx.svg('path', { d: `M${f1(c.x)} ${f1(c.y)}l9 ${h}h-18Z`, fill: INK }, g);
+        this.line(ctx, g, `M${f1(c.x - 17)} ${f1(c.y + h + W.bar / 2)}h34`, INK, W.bar);
+        this.dot(ctx, g, c, INK);
     }
 
     _pendulum(obj, st, ctx, g) {
-        const line = (p, q, color, w, x) => this.stroke(ctx, g, dOf([ctx.map(p), ctx.map(q)], false), color, w, x);
-        if (obj.support !== false) this.edge(ctx, g, add(st.pivot, { x: -0.35, y: 0, z: 0 }), add(st.pivot, { x: 0.35, y: 0, z: 0 }), { x: 0, y: -1 });
-        if (obj.showVertical !== false && Math.abs(st.angle) > 1e-6) line(st.pivot, add(st.pivot, { x: 0, y: -st.length, z: 0 }), mix(INK, 50), W.fine, { 'stroke-dasharray': '4 4' });
-        line(st.pivot, st.bob, obj.color ? ctx.color(obj.color) : INK, 1.1);
+        const seg = (p, q, color, w, x) => this.line(ctx, g, dOf([ctx.map(p), ctx.map(q)], false), color, w, x), c = ctx.map(st.bob), R = st.bobRadius * ctx.pxPerMetre, color = this.color({ color: st.bobCfg.color || obj.color }, ctx);
+        if (obj.support !== false) this.bar(ctx, g, add(st.pivot, { x: -0.3, y: 0, z: 0 }), add(st.pivot, { x: 0.3, y: 0, z: 0 }), { x: 0, y: -1 });
+        if (obj.showVertical !== false && Math.abs(st.angle) > 1e-6) seg(st.pivot, add(st.pivot, { x: 0, y: -st.length, z: 0 }), GUIDE, 1, { 'stroke-dasharray': '5 4' });
+        seg(st.pivot, st.bob, obj.color ? ctx.color(obj.color) : INK, W.axis);
         ctx.obstaclePath([st.pivot, st.bob]);
-        const c = ctx.map(st.bob);
-        this.ballAt(ctx, g, c, st.bobRadius * ctx.pxPerMetre, this.of({ color: st.bobCfg.color || obj.color }, ctx));
+        if (R < SMALL) this.small(ctx, g, obj, c, color, R);
+        else { this.disc(ctx, g, c, R, color); this.position(obj, c, color, R); }
         ctx.obstaclePath(circlePoints(st.bob, st.bobRadius));
-        this.pin(ctx, g, ctx.map(st.pivot), 2.2);
-        this.inside(ctx, g, c, obj.label !== undefined ? obj.label : st.bobCfg.label);
+        const label = obj.label !== undefined ? obj.label : st.bobCfg.label;
+        this.name(ctx, g, c, { ...obj, label }, { pos: st.bob }, { x: Math.max(R, 6), y: Math.max(R, 6) }, color);
         if (obj.angleLabel && Math.abs(st.angle) > 1e-6) ctx.angleMark(st.angleSpec, { label: obj.angleLabel, radius: 34 }, g);
     }
 
-    /** A helix seen from the side is a sine wave. */
+    /** A spring in straight strokes. */
     _spring(obj, st, ctx, g) {
         const A = ctx.map(st.a), B = ctx.map(st.b), L = Math.hypot(B.x - A.x, B.y - A.y);
         if (L < 1) return true;
-        const u = { x: (B.x - A.x) / L, y: (B.y - A.y) / L }, n = { x: -u.y, y: u.x };
-        const N = Math.max(1, Math.round(obj.coils !== undefined ? ctx.r.num(obj.coils, 'spring coils') : 8));
-        const amp = (obj.width !== undefined ? ctx.r.num(obj.width, 'spring width') : 0.24) / 2 * ctx.pxPerMetre, lead = Math.min(L * 0.1, 14), run = L - 2 * lead, K = 20;
-        const pts = Array.from({ length: N * K + 1 }, (_, i) => { const s = lead + run * i / (N * K), y = amp * Math.sin(2 * Math.PI * i / K); return { x: A.x + u.x * s + n.x * y, y: A.y + u.y * s + n.y * y }; });
-        this.stroke(ctx, g, dOf([A, ...pts, B], false), obj.color ? ctx.color(obj.color) : INK, 1.4, { 'stroke-linecap': 'round' });
+        const u = { x: (B.x - A.x) / L, y: (B.y - A.y) / L }, N = Math.max(1, Math.round(obj.coils !== undefined ? ctx.r.num(obj.coils, 'spring coils') : 8)) * 2;
+        const amp = (obj.width !== undefined ? ctx.r.num(obj.width, 'spring width') : 0.24) / 2 * ctx.pxPerMetre, lead = Math.min(L * 0.1, 12), run = L - 2 * lead;
+        const at = (s, y) => ({ x: A.x + u.x * s - u.y * y, y: A.y + u.y * s + u.x * y });
+        const pts = [A, at(lead, 0), ...Array.from({ length: N }, (_, i) => at(lead + run * (i + 0.5) / N, i % 2 ? amp : -amp)), at(L - lead, 0), B];
+        this.line(ctx, g, dOf(pts, false), this.color(obj, ctx), W.axis, { 'stroke-linejoin': 'round' });
         ctx.obstaclePath(st.points);
         if (obj.label) ctx.text((A.x + B.x) / 2 + st.frame.n.x * 22, (A.y + B.y) / 2 - st.frame.n.y * 22, obj.label, { color: ctx.ink, parent: g });
         return true;
     }
 
-    /** A trace: a fine path with a mark at equal intervals of time (far apart = fast). */
+    /** A path is a curve, with a dot at equal intervals of time (far apart: fast). */
     _trace(obj, st, ctx, g) {
         if (obj.dash !== undefined) return false;
         const color = obj.color ? ctx.color(obj.color) : this.bodyColor(obj.of, ctx), pts = st.points.map(ctx.map);
-        this.stroke(ctx, g, dOf(pts, false), color, W.fine, { opacity: 0.55 });
+        this.line(ctx, g, dOf(pts, false), color, W.axis, { 'stroke-linejoin': 'round' });
         if (!st.times) return true;
-        const tl = ctx.r.timeline, step = beadStep(tl ? tl.tEnd : 1);
-        let d = '';
-        st.times.forEach((t, i) => { if (i && Math.floor(t / step + 1e-6) !== Math.floor(st.times[i - 1] / step + 1e-6)) d += discPath(pts[i], 1.5); });
-        if (d) ctx.svg('path', { d, fill: color, opacity: 0.85 }, g);
+        const tl = ctx.r.timeline, step = nice((tl ? tl.tEnd : 1) / 14);
+        st.times.forEach((t, i) => { if (i && Math.floor(t / step + 1e-6) !== Math.floor(st.times[i - 1] / step + 1e-6)) this.dot(ctx, g, pts[i], color, DOT.mark); });
         return true;
     }
 
-    /** Ghosts: fine outlines, in one path unless their opacity changes. */
+    /** Earlier positions: outlines in the grey of the notches. */
     _ghosts(obj, st, ctx, g) {
-        const last = st.items.length - 1;
-        if ([].concat(obj.vectors || []).length || last < 0) return false;
-        const color = this.bodyColor(st.body.id, ctx);
-        ctx.svg('path', { d: st.items.map(i => this.outline(st.body, i.state, ctx)).join(''), fill: 'none', stroke: color, 'stroke-width': 1, opacity: 0.4 }, g);
+        if ([].concat(obj.vectors || []).length || !st.items.length) return false;
+        const k = ctx.pxPerMetre, outline = (s) => {
+            if (s.bob) return discPath(ctx.map(s.bob), s.bobRadius * k);
+            if (s.radius) return discPath(ctx.map(s.pos), s.radius * k);
+            return s.w && s.h ? dOf(['bl', 'br', 'tr', 'tl'].map(a => ctx.map(boxAnchor(s.pos, s.angle, s.w, s.h, a)))) : discPath(ctx.map(s.pos), DOT.pos);
+        };
+        this.line(ctx, g, st.items.map(i => outline(i.state)).join(''), NOTCH, W.guide);
+        let last = null;
         st.items.forEach((item, i) => {
             if (obj.labels !== 't' && !Array.isArray(obj.labels)) return;
             const text = Array.isArray(obj.labels) ? obj.labels[i] : `${Number(item.t.toFixed(2))} s`, c = ctx.map(item.state.com || item.state.pos);
-            if (text !== undefined) ctx.text(c.x, c.y - this.half(item.state, ctx).y - 9, String(text), { color: 'var(--mp-muted)', size: 11, parent: g });
+            if (last && Math.hypot(c.x - last.x, c.y - last.y) < 40) return;
+            last = c;
+            if (text !== undefined) ctx.text(c.x, c.y - this.half(item.state, ctx).y - 10, String(text), { color: GUIDE, size: 13, parent: g });
         });
         return true;
     }
-    /** Bar of an energy chart: solid, because it is a quantity. */
-    energyBar(ctx, g, x, y, w, h, color) {
-        ctx.svg('rect', { x, y, width: w, height: h, fill: color }, g);
-    }
-    // ---------------------------------------------------------------- vectors
 
-    /** A slender arrow in one solid colour, on a page-coloured edge that separates it from what it crosses. */
+    /** Bar of an energy chart: solid, because it is a quantity; the total is their frame. */
+    energyBar(ctx, g, x, y, w, h, color, total) {
+        ctx.svg('rect', total ? { x: x + 1, y: y + 1, width: w - 2, height: Math.max(h - 1, 0.5), fill: 'none', stroke: INK, 'stroke-width': W.axis } : { x, y, width: w, height: Math.max(h, 0.5), fill: color }, g);
+    }
+
+    /** An arrow: a curve's line, a solid head, a gap around it. */
     arrow(ctx, s0, s1, opts, g) {
         const { color, head = 'filled', dash, opacity } = opts, vector = 'label' in opts; // axes and dimension lines too
-        const w = (opts.width || 2) * 0.9, dx = s1.x - s0.x, dy = s1.y - s0.y, L = Math.hypot(dx, dy), grp = ctx.svg('g', opacity !== undefined ? { opacity } : {}, g);
+        const w = vector ? (dash ? W.axis : W.curve * (opts.width || 2) / 2) : Math.min(opts.width || 2, W.guide), dx = s1.x - s0.x, dy = s1.y - s0.y, L = Math.hypot(dx, dy), grp = ctx.svg('g', opacity !== undefined ? { opacity } : {}, g);
         if (L < 0.5) return grp;
-        const u = { x: dx / L, y: dy / L }, n = { x: -u.y, y: u.x }, at = (s, o) => ({ x: s0.x + u.x * s + n.x * o, y: s0.y + u.y * s + n.y * o });
-        const hl = Math.min(vector ? 13 : 10, L * 0.62), hw = hl * 0.29, open = head === 'open';
-        const heads = head === 'double' && L > 2 * hl ? [L, L - hl * 0.85] : [L];
-        const tip = open ? dOf([at(L - hl * 0.85, hw * 1.15), at(L, 0), at(L - hl * 0.85, -hw * 1.15)], false) : heads.map(h => dOf([at(h, 0), at(h - hl, hw), at(h - hl * 0.8, 0), at(h - hl, -hw)])).join('');
-        const shaft = dOf([s0, at(open ? L - 1 : L - hl * 0.7, 0)], false);
-        this.stroke(ctx, grp, shaft + tip, BG, w + 3);
-        this.stroke(ctx, grp, shaft, color, w, { 'stroke-dasharray': dash });
-        ctx.svg('path', { d: tip, fill: open ? 'none' : color, stroke: open ? color : 'none', 'stroke-width': w }, grp);
+        const u = { x: dx / L, y: dy / L }, at = (s, o) => ({ x: s0.x + u.x * s - u.y * o, y: s0.y + u.y * s + u.x * o });
+        const hl = Math.min(vector ? 7 + 2 * w : 9, L * 0.7), hw = hl * 0.42;
+        const heads = head === 'double' && L > 2.2 * hl ? [L, L - hl * 0.95] : [L];
+        const tip = heads.map(h => dOf([at(h, 0), at(h - hl, hw), at(h - hl, -hw)])).join(''), shaft = dOf([s0, at(L - hl * 0.8, 0)], false);
+        this.line(ctx, grp, shaft, color, w, { 'stroke-dasharray': dash });
+        ctx.svg('path', { d: tip, fill: color }, grp);
         if (ctx.obstacle && !opts.noObstacle) ctx.obstacle(s0, s1);
         return grp;
     }
-
-    // ------------------------------------------------------------ around them
-
-    /** The grid as a map has it: small crosses where the lines would meet. */
-    grid(cs, xs, ys, g) {
-        const k = 3.5;
-        // None along the ground: there they would look like the marks of a ruler
-        const floors = (this.scene.config.objects || []).filter(o => o && o.type === 'ground').map(o => Number(o.y !== undefined ? o.y : [].concat(o.from)[1])).filter(Number.isFinite);
-        let d = '';
-        xs.forEach(x => ys.filter(y => !floors.some(f => Math.abs(cs.mapY(f) - cs.mapY(y)) < 14)).forEach(y => { const X = cs.mapX(x), Y = cs.mapY(y); d += `M${f1(X - k)} ${f1(Y)}h${2 * k}M${f1(X)} ${f1(Y - k)}v${2 * k}`; }));
-        this.scene._svg('path', { d, fill: 'none', style: 'stroke: var(--mp-muted, #666)', 'stroke-width': 0.8, opacity: 0.7 }, g);
-    }
-
-    /** Height lines and scale bar, when asked for. */
-    around(cs, g) {
-        const s = this.scene, view = s.viewport && s.viewport.def && s.viewport.def.view;
-        const text = (x, y, t, anchor) => { const e = s._svg('text', { x: f1(x), y: f1(y), 'text-anchor': anchor, 'font-size': 11, style: 'fill: var(--mp-muted, #666); font-family: var(--mp-font-mono, monospace)' }, g); e.textContent = t; };
-        if (this.levels && (!view || view === 'front')) {
-            const { every = 1, from = 0, numbers = true } = typeof this.levels === 'object' ? this.levels : { every: Number(this.levels) || 1 };
-            const x0 = cs.mapX(cs.xMin), x1 = cs.mapX(cs.xMax);
-            for (let i = 0; from + i * every <= cs.yMax + 1e-9 && i < 60; i++) {
-                const y = cs.mapY(from + i * every);
-                // Every fifth line is heavier, as on a map
-                this.stroke({ svg: (n, a, p) => s._svg(n, a, p) }, g, `M${f1(x0)} ${f1(y)}H${f1(x1 - (numbers ? 34 : 0))}`, mix(INK, i % 5 ? 22 : 40), 0.8);
-                if (numbers) text(x1, y + 3.5, `${Number((i * every).toFixed(2))} m`, 'end');
-            }
-        }
-        if (this.scaleBar) {
-            const k = cs.mapX(1) - cs.mapX(0), m = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find(v => v * k > 34) || 200, w = m * k, x = cs.mapX(cs.xMin) + 8, y = cs.mapY(cs.yMin) - 8;
-            s._svg('path', { d: `M${f1(x)} ${f1(y - 4)}h${f1(2 * w)}v4h${f1(-2 * w)}Z`, fill: BG, stroke: INK, 'stroke-width': 0.9 }, g);
-            s._svg('path', { d: `M${f1(x)} ${f1(y - 4)}h${f1(w)}v4h${f1(-w)}Z`, fill: INK }, g);
-            ['0', String(m), `${2 * m} m`].forEach((t, i) => text(x + i * w, y - 9, t, i ? 'middle' : 'start'));
-        }
-    }
-}
-
-/** A round interval of time giving about 20 beads over a run. */
-function beadStep(tEnd) {
-    const want = tEnd / 20;
-    return [0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10].find(s => s >= want) || 20;
 }

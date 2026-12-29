@@ -492,6 +492,8 @@ export class Resolver {
                 this.scaleSet.add(kind);
             } else {
                 scales[kind] = max[kind] > 0 ? span / max[kind] : 1;
+                // In the plot's look the scale stays while a slider moves: a larger value is a longer arrow
+                if (this.look && max[kind] > 0 && (overTime[kind] > 0 || !this.look.timed)) scales[kind] = this.look.scale(kind, scales[kind]);
                 if (max[kind] > 0) this.scaleSet.add(kind);
             }
         });

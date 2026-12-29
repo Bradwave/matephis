@@ -122,6 +122,45 @@
   touch-action: none;
 }
 
+/* Handles of a scene in the plot's look (grab.js): the dot of a slider, red while held */
+.matephis-physics-svg .mp-grab,
+.matephis-physics-svg .mp-grab * {
+  pointer-events: auto;
+}
+
+.matephis-physics-svg .mp-grab {
+  cursor: grab;
+  touch-action: none;
+}
+
+.matephis-physics-svg.dragging .mp-grab {
+  cursor: grabbing;
+}
+
+.matephis-physics-svg .mp-grab-dot {
+  transition: r 100ms;
+}
+
+.matephis-physics-svg .mp-grab:hover .mp-grab-dot,
+.matephis-physics-svg .mp-grab.is-held .mp-grab-dot {
+  r: 7.5px;
+}
+
+.matephis-physics-svg .mp-grab.is-held .mp-grab-dot {
+  fill: var(--mp-accent, #b01a00);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matephis-physics-svg .mp-grab-dot {
+    transition: none;
+  }
+}
+
+/* Energy bars in the same look: no box around them */
+.matephis-physics-as-plot .matephis-physics-energy {
+  border: 0;
+}
+
 /* Bodies that open their free-body diagram with a click */
 .matephis-physics-svg .mp-clickable,
 .matephis-physics-svg .mp-clickable * {
