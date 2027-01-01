@@ -22,7 +22,7 @@ const text = document.createRange(), names = () => {
     for (const most of m.me ? [W] : [W * .7, W * .58, W * .46, W * .38]) { t.style.maxWidth = most + 'px'; text.selectNodeContents(t); const w = m.me ? t.offsetWidth : Math.ceil(text.getBoundingClientRect().width), h = t.offsetHeight,   // a wrapped name is as wide as its longest line
       side = (n, o) => { const c = Math.cos(n * Math.PI / 8), z = Math.sin(n * Math.PI / 8); return [x + c * (w / 2 + g + o) - w / 2, y + z * (h / 2 + g + o) - h / 2, Math.abs(c) < .4, o, n]; };
       [0, 8, 4, 12, 2, 14, 6, 10, 1, 15, 7, 9, 3, 13, 5, 11].flatMap(n => [side(n, 0), side(n, 7), side(n, 14)]).forEach(([a, b, mid, far], i) => {
-        if (a < 0 || b < 0 || a + w > W || b + h > H || !put.every(r => a + w < r[0] || a > r[2] || b + h < r[1] || b > r[3])) return;
+        if (a < 6 || b < 4 || a + w > W - 6 || b + h > H - 4 || !put.every(r => a + w < r[0] || a > r[2] || b + h < r[1] || b > r[3])) return;
         const k = i * .5 + far + Math.max(0, h - 50) * .5 + walked.reduce((n, [u, v, c]) => n + (u - 180 + W / 2 > a - 1 && u - 180 + W / 2 < a + w + 1 && v > b + 2 && v < b + h - 2 ? c : 0), 0); if (!best || k < best[0]) best = [k, a, b, most, w, h, mid]; }); }
     if (!best || !m.me && !m.on && best[0] > 24) { t.style.display = 'none'; continue; } const [, a, b, most, w, h, mid] = best; t.style.maxWidth = most + 'px'; t.style.width = m.me ? '' : w + 'px'; t.style.textAlign = mid ? 'center' : a < x - w / 2 ? 'right' : ''; t.style.transform = `translate(${Math.round(a)}px, ${Math.round(b)}px)`; put.push([a - 3, b, a + w + 3, b + h]);
   }

@@ -38,9 +38,9 @@ const walker = pin(0, 0, dot(5, 'here'), false);
 let grade = 0, open = null, hot = null, hike = null, over = null, here = null;
 let W = 0, H = 0, dpr = 1, x = MW / 2, y = MH / 2, s = 1, raf = 0, near = 0;
 /** What the panel does not cover */
-const FOOT = 64;   // the scale
+const FOOT = 54, LOW = 26;   // the scale, at the bottom of the frame, and the names under the last mountains
 const room = () => { if (!open) return [0, 0, W, H - FOOT]; const r = panel.getBoundingClientRect(); return wide.matches ? [0, 0, W - r.width, H] : [0, 0, W, H - r.height]; };
-const whole = () => Math.min(W / (MW + 20), (H - FOOT) / (MH + 20)), least = () => Math.min(whole(), .5), MOST = 3.2, NEAR = () => clamp(whole() * 1.22, .86, 1.5);   // from here on, the detail: every line, every trail, the names of the pages
+const whole = () => Math.min((W - (wide.matches ? 90 : 0)) / (MW + 20), (H - FOOT - LOW) / (MH + 20)), opening = () => wide.matches ? whole() : Math.max(whole(), (H - FOOT - LOW) / (MH + 20)), least = () => Math.min(whole(), .5), MOST = 3.2, NEAR = () => clamp(whole() * 1.22, .86, 1.5);   // from here on, the detail: every line, every trail, the names of the pages
 const bound = () => { s = clamp(s, least(), MOST); const [, , r, d] = room(), u = open ? (W - r) / 2 / s : 0, v = open ? (H - d) / 2 / s : 0; x = clamp(x, 40, MW - 40 + u); y = clamp(y, 40, MH - 40 + v); };   // what the panel covers can be brought out
 const X = u => (u - x) * s + W / 2, Y = v => (v - y) * s + H / 2;
 const ask = () => { raf ||= requestAnimationFrame(draw); };
@@ -90,12 +90,12 @@ const ink = list => { const on = new Uint8Array(cols * rows), sums = new Uint32A
   for (let j = 0; j < rows; j++) for (let i = 0, n = 0; i < cols; i++) { n += on[j * cols + i]; sums[(j + 1) * (cols + 1) + i + 1] = sums[j * (cols + 1) + i + 1] + n; } const at = (i, j) => sums[clamp(j, 0, rows) * (cols + 1) + clamp(i, 0, cols)];
   return ([a, b, c, d]) => { const i = Math.floor(a / CELL), j = Math.floor(b / CELL), k = Math.floor(c / CELL) + 1, l = Math.floor(d / CELL) + 1; return at(k, l) - at(i, l) - at(k, j) + at(i, j); }; };
 const lines = q => q.flatMap(t => parts(t.d).map(points)), isUp = t => t.k && page.get(t.b).k === 2, full = ink([...lines(D.trails.filter(t => !t.k)), ...D.lifts.map(l => l.slice(0, 2).map(id => [page.get(id).x * 2, page.get(id).y * 2]))]), dashed = ink([...lines(D.trails.filter(isUp)), ...D.pages.flatMap(p => p.climb ? [p.climb] : [])]), small = ink(lines(D.trails.filter(t => t.k && !isUp(t)))), dashdot = ink([points(D.border)]), slopes = ink([0, 4].flatMap(i => levels[i].rings.map(r => r.q.map(a => [a[0] * 2, a[1] * 2]))));
-/** One place for each name, good at every zoom from `from` on. The topics first, then where you are, then the longest sheets */
-const ZOOM = []; for (let k = MOST; k > .22; k /= 1.1) ZOOM.push(k);
+/** One place for each name, good at every zoom from `from` on. The topics first, then where you are, then the longest sheets. The zoom it opens at counts the most */
 function settle() {
+  const all = opening(), ZOOM = [all]; for (let k = MOST; k > .22; k /= 1.1) ZOOM.push(k); ZOOM.sort((a, b) => b - a);
   for (const l of L) { if (l.p) l.e.classList.remove('tally'); l.w = l.box.offsetWidth; l.h = l.box.offsetHeight; l.at = null; }
   const hit = (a, b) => a[2] > b[0] && a[0] < b[2] && a[3] > b[1] && a[1] < b[3], done = [], detail = .86;
-  const boxAt = (l, q, k) => { const u = l.x + q[0] / k, v = (q[2] ? l.low : l.y) + q[1] / k; const e = l.t ? 5 : 3; return [u + 2 / k, v + e / k, u + (l.w - 2) / k, v + (l.h - e) / k]; };
+  const boxAt = (l, q, k) => { const u = l.x + q[0] / k, v = (q[2] ? l.low : l.y) + q[1] / k; const e = l.t ? 4 : 3; return [u + 2 / k, v + e / k, u + (l.w - 2) / k, v + (l.h - e) / k]; };
   const marks = D.pages.map(p => [p.x, p.y, YOU.has(p) ? 14 : p.k === 2 ? 8 : 5, p]), onMark = (l, b, k) => marks.some(([u, v, r, p]) => p !== l.p && (p.k === 2 || YOU.has(p) || k > detail) && hit(b, [u - r / k, v - r / k, u + r / k, v + r / k]));
   const want = l => l.big ? 0 : l.p && YOU.has(l.p) ? 1 : l.t ? 2 : 3;
   for (const l of [...L].sort((a, b) => want(a) - want(b))) {
@@ -107,7 +107,7 @@ function settle() {
     const spends = (b, k) => full(b) * 3 + dashed(b) * 2 + (k > detail ? small(b) * 2 : 0) + (l.p ? 0 : dashdot(b) + slopes(b) * 3);
     let best = null; for (const q of spots) {
       let from = Infinity, cost = q[3] || 0;
-      if (must) { for (const k of ZOOM) if (k > .5) { const b = boxAt(l, q, k); cost += spends(b, k) * (k < 1.2 ? 2 : 1) + (onMark(l, b, k) || !free(q, k) ? 400 : 0); } from = l.t ? Math.min(.5, first(q)) : 0; }
+      if (must) { for (const k of ZOOM) if (k > .5 || k === all) { const b = boxAt(l, q, k); cost += spends(b, k) * (k === all ? 8 : k < 1.2 ? 2 : 1) + (onMark(l, b, k) ? 400 : 0) + (free(q, k) ? 0 : 9e3); } from = l.t ? Math.min(Math.max(.5, all), first(q)) : 0; }
       else { for (const k of ZOOM) { const b = boxAt(l, q, k); if (k < detail || spends(b, k) || onMark(l, b, k) || !free(q, k)) break; from = k; } cost += from * 100; }
       if (from < Infinity && (!best || cost < best[0])) best = [cost, q, from]; }
     /* between many trails no place is free: the least busy one, from near */
@@ -207,7 +207,7 @@ row.addEventListener('click', e => { if (e.detail) return; const g = +e.target.d
 
 /* ---- a finger, two fingers, a mouse, the keys ---- */
 const touch = new Map(); let moved = false, start = null, pinch = null;
-const spot = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const spot = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left - root.clientLeft, e.clientY - r.top - root.clientTop]; };
 const mark = ([u, v], reach) => { let best = null, d0 = reach; for (const p of D.pages) { if (!drawn(p) || p.k !== 2 && near < .5 && !YOU.has(p) && p !== hot) continue; const d = Math.hypot(X(p.x) - u, Y(p.y) - v); if (d < d0) { d0 = d; best = p; } } return best; };
 /* a mountain is what its lowest line holds, not the box around it. A finger may touch the line from outside. A topic with no mountain has its dot */
 /** Inside a closed line, or not farther than `near` from it */
@@ -241,15 +241,15 @@ names.addEventListener('focusin', e => { const l = L.find(l => l.e === e.target)
 document.addEventListener('keydown', e => {
   if (e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey || doc.classList.contains('menu-open')) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && !e.target.closest('.panel')) { e.preventDefault(); x += d[0] * 90 / s; y += d[1] * 90 / s; bound(); ask(); }
-  else if (e.key === '+' || e.key === '=') zoomAt(1.3, W / 2, H / 2); else if (e.key === '-') zoomAt(1 / 1.3, W / 2, H / 2); else if (e.key === '0') goTo(MW / 2, MH / 2 + FOOT / 2 / whole(), whole());
+  else if (e.key === '+' || e.key === '=') zoomAt(1.3, W / 2, H / 2); else if (e.key === '-') zoomAt(1 / 1.3, W / 2, H / 2); else if (e.key === '0') goTo(MW / 2, MH / 2 + (FOOT + LOW) / 2 / whole(), whole());
   else if (e.key === 'Escape') { if (open) { const t = L.find(l => l.t?.id === open); hide(); t.e.focus({ preventScroll: true }); } else if (pinned) flood(pinned = 0); }
 });
 
-function fit() { const r = root.getBoundingClientRect(); W = r.width; H = r.height; dpr = devicePixelRatio || 1; was = 0; }
+function fit() { W = root.clientWidth; H = root.clientHeight; dpr = devicePixelRatio || 1; was = 0; }
 fit(); settle();
 /* where it opens: the whole of it on a desktop. A phone starts near the page you come from, or where the study starts */
 s = whole();
-if (page.has(asked)) { x = me.x; y = me.y; s = 1.15; } else if (!wide.matches) { const t = topic.get('equazioni'), p = me || { x: t.box[2], y: t.box[1] }; x = p.x; s = Math.max(s, (H - FOOT) / (MH + 20)); y = MH / 2 + FOOT / 2 / s; } else y += FOOT / 2 / s;
+if (page.has(asked)) { x = me.x; y = me.y; s = 1.15; } else if (!wide.matches) { const t = topic.get('equazioni'), p = me || { x: t.box[2], y: t.box[1] }; x = p.x; s = opening(); y = MH / 2 + (FOOT + LOW) / 2 / s; } else y += (FOOT + LOW) / 2 / s;
 bound(); draw(); if (hash.startsWith('t-')) show(hash.slice(2));
 new ResizeObserver(() => { fit(); bound(); draw(); }).observe(root); document.fonts?.ready.then(() => { settle(); ask(); });
 /* the way back to the page you come from */
