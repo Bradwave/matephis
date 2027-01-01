@@ -10,7 +10,8 @@
  *   ground       an axis, with notches at equal distances where something moves
  *   fixed        a thicker line (walls, supports, table tops)
  *   body         its outline; what turns has a mark on its rim
- *   dot          a point, and nothing else: a particle, an origin
+ *   dot          a point: a particle, an origin, the centre of mass of a body
+ *   quarters     the centre of mass of a system (the "com" object)
  *   vector       the heaviest line of the scene; components in a paler tone of it
  *   path         a light line, with a tick at equal intervals of time
  *   four corners what they hold can be moved by hand (grab.js); red while held
@@ -33,8 +34,8 @@ const tone = (color, k) => `color-mix(in srgb, ${color} ${k}%, ${BG})`;
 
 /** Line widths (px) that do not depend on the weights. */
 const W = { guide: 1, path: 1.5, bar: 3.5 };
-/** Radius of a point. */
-const POINT = 4.5;
+/** Radius of a point, and of a round body (px) that is too small to have one inside: it is only its point. */
+const POINT = 4.5, SMALL = 6.5;
 /**
  * How the eye is led in a crowded scene.
  *   equal      bodies as heavy as the vectors
@@ -71,7 +72,7 @@ export function crosses(p, q, b) {
 /** Size of a label, with room for a subscript and for wide letters: here labels keep clear of lines. */
 export function sizeOf(str, size) {
     const { w, h } = estimateTextSize(str, size);
-    return { w: w + (/m/.test(str) ? 5 : 0), h: h + (/_/.test(str) ? size * 0.25 : 0) };
+    return { w: w + (/m/.test(str) ? 5 : /[NM]/.test(str) ? 3 : 0), h: h + (/_/.test(str) ? size * 0.25 : 0) };
 }
 
 export class Look {
@@ -112,8 +113,34 @@ export class Look {
     line(ctx, g, d, color, width, extra = {}) { return ctx.svg('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linejoin': 'miter', ...extra }, g); }
 
     /** A point: drawn after the arrows that start from it. */
-    point(ctx, g, p, color, r = POINT) { if (this.faded) this.dot(ctx, g, p, color, r); else this.points.push({ p, color, r }); }
+    point(ctx, g, p, color, r = POINT) { if (this.faded || this.pale) this.dot(ctx, g, p, color, r); else this.points.push({ p, color, r }); }
     dot(ctx, g, c, color, r = POINT) { ctx.svg('circle', { cx: f1(c.x), cy: f1(c.y), r: f1(r), fill: color }, g); }
+    /** The centre of mass of a body, where it matters: an arrow, a rope or a path belongs to the body. */
+    centre(ctx, g, obj, p, room, color) {
+        if (room < SMALL || !this.matters(obj, ctx.r)) return;
+        this.point(ctx, g, p, color, clamp(room * 0.3, 2.25, 3.25));
+    }
+
+    /** Also while the arrow has no length: the point must not come and go. */
+    matters(obj, r) {
+        const ends = (o) => [o.from, o.to].some(e => e === obj.id || String(e).startsWith(`${obj.id}.`));
+        return obj.id !== undefined && r.objects.some(o => {
+            if (!this.scene._isShown(o)) return false;
+            const s = r.states.get(o);
+            return (o.on === obj.id && s && s.vec && !s.outOfPlane) || (o.type === 'rope' && ends(o)) || (o.type === 'trace' && o.of === obj.id);
+        });
+    }
+
+    /** Directions of the arrows and of the ropes on a body. */
+    pulls(obj, r) {
+        const dirs = [];
+        if (obj.id && r.states) r.states.forEach((s, o) => {
+            if (o.on === obj.id && s && s.vec && !s.outOfPlane && s.mag > 1e-9 && this.scene._isShown(o)) dirs.push(norm({ x: s.vec.x, y: s.vec.y }));
+            if (o.type === 'rope' && s && [o.from, o.to].some(e => e === obj.id || String(e).startsWith(`${obj.id}.`))) dirs.push({ x: 0, y: 1 });
+        });
+        return dirs;
+    }
+
     /** An axle or a hinge: a ring. */
     pin(ctx, g, c, color = INK, r = 3.5) { ctx.svg('circle', { cx: f1(c.x), cy: f1(c.y), r, fill: BG, stroke: color, 'stroke-width': 1.5 }, g); }
 
@@ -133,10 +160,18 @@ export class Look {
         const k = this.w.body / ctx.pxPerMetre;
         this.body(ctx, g, dOf(['bl', 'br', 'tr', 'tl'].map(n => ctx.map(boxAnchor(pos, angle, Math.max(w - k, w / 2), Math.max(h - k, h / 2), n)))), color);
     }
+    /** A round body with its centre of mass: when it is very small, only that. */
+    round(ctx, g, obj, c, R, color) {
+        if (R < SMALL) { this.point(ctx, g, c, color); return; }
+        this.disc(ctx, g, c, R, color);
+        this.centre(ctx, g, obj, c, R, color);
+    }
     disc(ctx, g, c, R, color) { this.body(ctx, g, discPath(c, Math.max(1, R - this.w.body / 2)), color); }
 
     /** Before the objects are drawn. */
     begin() {
+        // Names keep their places while things move, not when the scene gets another size
+        if (this.size !== this.scene.pxPerMetre) { this.size = this.scene.pxPerMetre; this.places.clear(); }
         this.points = [];
         this.labels = [];
         this.tips = [];
@@ -175,11 +210,7 @@ export class Look {
     name(ctx, g, p, obj, st, half, color) {
         const label = obj.label, r = ctx.r;
         if (label === undefined || label === null || label === '') return;
-        const dirs = [];
-        if (obj.id && r.states) r.states.forEach((s, o) => {
-            if (o.on === obj.id && s && s.vec && !s.outOfPlane && s.mag > 1e-9 && this.scene._isShown(o)) dirs.push(norm({ x: s.vec.x, y: s.vec.y }));
-            if (o.type === 'rope' && s && [o.from, o.to].some(e => e === obj.id || String(e).startsWith(`${obj.id}.`))) dirs.push({ x: 0, y: 1 });
-        });
+        const dirs = this.pulls(obj, r);
         if (!dirs.length && !this.timed) { ctx.text(p.x, p.y, label, { color: color, parent: g }); return; }
         // In the corner of a body with room for it, clear of the dot and of the arrows
         if (st.w && Math.abs(st.angle || 0) < 1e-6 && st.w * ctx.pxPerMetre >= 52 && st.h * ctx.pxPerMetre >= 38) {
@@ -223,6 +254,7 @@ export class Look {
     render(obj, st, ctx, g) {
         const fn = this[`_${obj.type}`];
         if (!fn || (this.diagram && ['block', 'ball', 'cart', 'car', 'rod', 'disk'].includes(obj.type))) return false;
+        this.pale = obj.opacity !== undefined; // what it draws stays in its group
         return fn.call(this, obj, st, ctx, g) !== false;
     }
 
@@ -280,13 +312,15 @@ export class Look {
     _block(obj, st, ctx, g) {
         const pts = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k)), c = ctx.map(st.pos), color = this.color(obj, ctx);
         this.box(ctx, g, st.pos, st.angle, st.w, st.h, color);
+        this.centre(ctx, g, obj, c, Math.min(st.w, st.h) * ctx.pxPerMetre / 2, color);
         ctx.obstaclePath([...pts, pts[0]]);
         this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
     _ball(obj, st, ctx, g) {
         const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, color = this.color(obj, ctx), flat = this.soft.ball && this.squashed(ctx, c, R);
-        if (flat) this.body(ctx, g, dOf(flat), color); else this.disc(ctx, g, c, Math.max(R, POINT), color);
+        if (flat) this.body(ctx, g, dOf(flat), color); else this.round(ctx, g, obj, c, R, color);
+        if (flat) this.centre(ctx, g, obj, c, R, color);
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
         this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
@@ -306,6 +340,15 @@ export class Look {
             if (si <= 0) return { x: c.x + a * co, y: c.y + R * (1 - 0.12 * q) * si };
             return { x: c.x + a * Math.sign(co) * Math.abs(co) ** (2 / n), y: c.y + h * si ** (2 / n) };
         });
+    }
+
+    /** The symbol in quarters is for a system: one body has its point. */
+    _com(obj, st, ctx, g) {
+        if ([].concat(obj.of).length > 1) return false;
+        const c = ctx.map(st.pos), color = obj.color ? ctx.color(obj.color) : this.bodyColor([].concat(obj.of)[0], ctx), d = 8;
+        this.point(ctx, g, c, color);
+        if (obj.label) ctx.placeText(obj.label, [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: c.x + x * d, y: c.y + y * d, anchor: x > 0 ? 'start' : 'end', baseline: y < 0 ? 'auto' : 'hanging' })), { color, parent: g });
+        return true;
     }
 
     _particle(obj, st, ctx, g) {
@@ -338,6 +381,7 @@ export class Look {
         this.box(ctx, g, st.pos, st.angle, st.w, st.h, color);
         ctx.obstaclePath([...pts, pts[0]]);
         this.wheels(ctx, g, obj, st, color);
+        this.centre(ctx, g, obj, c, Math.min(st.w, st.h) * ctx.pxPerMetre / 2, color);
         this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
@@ -356,6 +400,7 @@ export class Look {
         }
         const box = ['bl', 'br', 'tr', 'tl'].map(k => boxAnchor(st.pos, st.angle, st.w, st.h, k));
         ctx.obstaclePath([...box, box[0]]);
+        this.centre(ctx, g, obj, c, Math.min(st.w, st.h) * ctx.pxPerMetre / 2, color);
         this.name(ctx, g, c, obj, st, this.half(st, ctx), color);
     }
 
@@ -364,6 +409,7 @@ export class Look {
         this.line(ctx, g, dOf([st.a, st.b].map(ctx.map), false), color, w);
         ctx.obstaclePath([st.a, st.b]);
         if (st.pivot) this.pin(ctx, g, ctx.map(st.pivot));
+        if (this.matters(obj, ctx.r)) this.point(ctx, g, ctx.map(st.com || st.pos), color, Math.max(POINT, w));
         if (obj.label) { const c = ctx.map(st.pos), n = perp(st.frame.t); ctx.text(c.x + n.x * (w + 10), c.y - n.y * (w + 10), obj.label, { color: ctx.ink, parent: g }); }
     }
 
@@ -421,7 +467,7 @@ export class Look {
         if (obj.showVertical !== false && Math.abs(st.angle) > 1e-6) seg(st.pivot, add(st.pivot, { x: 0, y: -st.length, z: 0 }), GUIDE, 1, { 'stroke-dasharray': '5 4' });
         seg(st.pivot, st.bob, obj.color ? ctx.color(obj.color) : INK, this.w.axis);
         ctx.obstaclePath([st.pivot, st.bob]);
-        this.disc(ctx, g, c, Math.max(R, POINT), color);
+        this.round(ctx, g, obj, c, R, color);
         ctx.obstaclePath(circlePoints(st.bob, st.bobRadius));
         const label = obj.label !== undefined ? obj.label : st.bobCfg.label;
         this.name(ctx, g, c, { ...obj, label }, { pos: st.bob }, { x: Math.max(R, 6), y: Math.max(R, 6) }, color);

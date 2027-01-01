@@ -4,6 +4,7 @@ import { Grab } from '../assets/js/matephis-physics-src/core/grab.js';
 import { Resolver } from '../assets/js/matephis-physics-src/core/resolver.js';
 import { Simulation } from '../assets/js/matephis-physics-src/core/simulation.js';
 import { PhysicsCompiler, kinematicIds } from '../assets/js/matephis-physics-src/core/compiler.js';
+import { collinearOffsets } from '../assets/js/matephis-physics-src/core/geometry.js';
 import { OBJECT_TYPES } from '../assets/js/matephis-physics-src/objects/index.js';
 
 const VIEW = { xMin: 0, xMax: 10, yMin: 0, yMax: 5 };
@@ -211,5 +212,42 @@ describe('grab', () => {
         expect(a.v.x).toBeCloseTo(6 * Math.SQRT1_2, 6);
         expect(a.v.y).toBeCloseTo(6 * Math.SQRT1_2, 6);
         expect([s.sim.run, s.sim.tEnd]).toEqual([run, tEnd]);
+    });
+});
+
+describe('centre of mass', () => {
+    const ground = { id: 'g', type: 'ground' }, A = { id: 'A', type: 'block', on: 'g', pos: 3, size: [1.5, 1] };
+    /** Radii of the points that the look draws for an object. */
+    const points = (config, id = 'A') => {
+        const s = scene(config), of = (o) => o.id === id || o.type === id;
+        s.draw();
+        s.look.begin();
+        s.look.name = () => {};
+        const ctx = { r: s.resolver, pxPerMetre: 60, map: (p) => ({ x: p.x * 60, y: -p.y * 60 }), color: (c) => c, ink: '#000', svg: () => ({}), obstacle() {}, obstaclePath() {} };
+        const obj = s.config.objects.find(of), drawn = s.look.render(obj, s.resolver.stateOf(obj), ctx, {});
+        return drawn ? s.look.points.map(p => p.r) : null;
+    };
+    const down = { type: 'force', on: 'A', dir: 'down', mag: 2 };
+    it('is a point on a body that has an arrow, also while the arrow has no length', () => {
+        expect(points({ objects: [ground, A] })).toEqual([]);
+        expect(points({ objects: [ground, A, down] })).toHaveLength(1);
+        expect(points({ objects: [ground, A, { ...down, mag: 0 }] })).toHaveLength(1);
+    });
+    it('is all there is of a very small ball', () => {
+        expect(points({ objects: [ground, { id: 'A', type: 'ball', radius: 0.05, at: [3, 2] }] })).toEqual([4.5]);
+    });
+    it('of a system keeps its own symbol; of one body it is a point', () => {
+        const two = [ground, { id: 'A', type: 'ball', radius: 0.3, at: [2, 2] }, { id: 'B', type: 'ball', radius: 0.3, at: [5, 2] }];
+        expect(points({ objects: [...two, { type: 'com', of: ['A', 'B'] }] }, 'com')).toBe(null);
+        expect(points({ objects: [...two, { type: 'com', of: 'A' }] }, 'com')).toEqual([4.5]);
+    });
+    it('keeps the vector that starts from it in place: the others make room', () => {
+        const seg = (key, y0, y1, keep) => ({ key, a: { x: 0, y: y0 }, b: { x: 0, y: y1 }, keep });
+        const off = collinearOffsets([seg('N', -1, 2), seg('P', 0, -3, true), seg('M', 0.5, -2)], 50);
+        expect(off.get('P')).toBe(0);
+        expect([off.get('N'), off.get('M')].map(Math.abs)).toEqual([7, 7]);
+        // Two bodies on one line: each weight starts from its own body
+        const two = collinearOffsets([seg('N', -1, 4), seg('P', 0, -3, true), seg('Q', 2, 1, true)], 50);
+        expect([two.get('P'), two.get('Q'), Math.abs(two.get('N'))]).toEqual([0, 0, 7]);
     });
 });

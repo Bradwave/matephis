@@ -843,11 +843,11 @@ export class MatephisPhysics {
         }
         // The place that covers least, near its arrow; the one it had, while it is about as good
         const tip = opts.tip, all = look.around(candidates, tip), was = look.places.get(key);
-        // Nearer to the tip of another arrow, it would be read as that one's name
+        // Near its own tip; nearer to the tip of another arrow, it would be read as that one's name
         const astray = (b) => {
             if (!tip) return 0;
             const far = (q) => Math.hypot(Math.max(b.x - q.x, 0, q.x - b.x - b.w), Math.max(b.y - q.y, 0, q.y - b.y - b.h)), own = far(tip);
-            return look.tips.some(q => q !== tip && Math.hypot(q.x - tip.x, q.y - tip.y) > 6 && far(q) < own) ? 24 : 0;
+            return look.tips.some(q => q !== tip && Math.hypot(q.x - tip.x, q.y - tip.y) > 6 && far(q) < own) ? 24 : own / 6;
         };
         const cost = (c, i) => { const b = box(c); return (out(b) ? 60 : 0) + 40 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + 14 * hits(b) + astray(b) + (c.far ? 2 + c.far / 10 : i * 0.3) - (i === was ? 4 : 0); };
         let best = 0, least = Infinity;
@@ -1105,7 +1105,9 @@ export class MatephisPhysics {
             const k = obj.scale !== undefined ? r.num(obj.scale, 'scale') : r.scales[st.kind];
             const w = { x: st.vec.x * k, y: st.vec.y * k };
             const a = obj.tail === 'tip' ? { x: st.pos.x - w.x, y: st.pos.y - w.y } : st.pos;
-            segs.push({ key: obj, a, b: { x: a.x + w.x, y: a.y + w.y } });
+            // In the plot's look what acts at the centre of mass starts from its point
+            const on = this.look && obj.on !== undefined ? states.get(r.objectById(obj.on)) : null, c = on && (on.com || on.pos);
+            segs.push({ key: obj, a, b: { x: a.x + w.x, y: a.y + w.y }, keep: !!c && Math.hypot(c.x - a.x, c.y - a.y) * this.pxPerMetre < 1 });
         });
         // Apparent forces of the frame, so they do not lie on top of the others
         const fict = frame && frame.fictitious && !frame.rotate ? this._fictitiousForces(states, frame, T) : [];

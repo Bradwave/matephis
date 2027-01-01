@@ -141,7 +141,8 @@ export const signedDistance = (p, a, n) => dot(sub(p, a), n);
  * on the same line that overlap by more than a couple of pixels are spread
  * into lanes 7 px apart. Opposite vectors leaving the same point do not
  * overlap and keep their place.
- * @param {{key: any, a: object, b: object}[]} segs - world segments (tail, tip)
+ * @param {{key: any, a: object, b: object, keep?: boolean}[]} segs - world segments (tail, tip); the
+ *   ones with `keep` stay where they are if they can, and the others make room on both sides
  * @param {number} pxPerMetre
  * @returns {Map<any, number>} key -> offset in pixels (perpendicular, left of the vector)
  */
@@ -176,6 +177,21 @@ export function collinearOffsets(segs, pxPerMetre, lane = 7) {
         // Lanes measured on a common side, so a vector and an opposite one end up apart
         const ref = segs[members[0]];
         const n0 = perp(norm(sub(ref.b, ref.a)));
+        if (members.some(i => segs[i].keep)) {
+            // Each goes in the nearest lane that is free along its length, those to keep first
+            const u = norm(sub(ref.b, ref.a)), ends = (s) => [dot(s.a, u), dot(s.b, u)].sort((a, b) => a - b), lanes = new Map();
+            // Two that only touch (action and reaction) would read as one arrow with two heads
+            const free = (at, [lo, hi], keep) => !(lanes.get(at) || []).some(([p, q]) => Math.min(hi, q) - Math.max(lo, p) > (keep ? minOverlap : -minOverlap));
+            [...members.filter(i => segs[i].keep), ...members.filter(i => !segs[i].keep)].forEach(i => {
+                const s = segs[i], range = ends(s);
+                let k = 0;
+                const at = () => (k % 2 ? 1 : -1) * Math.ceil(k / 2);
+                while (!free(at() || 0, range, s.keep)) k++;
+                lanes.set(at() || 0, [...(lanes.get(at() || 0) || []), range]);
+                out.set(s.key, (dot(perp(norm(sub(s.b, s.a))), n0) >= 0 ? 1 : -1) * at() * lane || 0);
+            });
+            return;
+        }
         members.forEach((i, k) => {
             const s = segs[i];
             const own = perp(norm(sub(s.b, s.a)));
