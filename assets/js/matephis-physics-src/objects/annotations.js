@@ -80,7 +80,6 @@ export function drawVector(ctx, p, v, k, opts, g) {
         arrow(ctx, s0, s1, opts, g);
         return;
     }
-    if (ctx.look) ctx.look.tips.push(s1);
     const a = angleOf(v);
     const off = Array.isArray(opts.labelOffset) ? opts.labelOffset : [0, 0];
     if (off[0] || off[1] || opts.labelAt === 'tip') {
@@ -102,13 +101,13 @@ export function drawVector(ctx, p, v, k, opts, g) {
     const vertical = Math.abs(Math.cos(a)) < 0.4;
     const candidates = opts.labelAt === 'middle'
         ? [at(mid, nA, 10), at(mid, nB, 10), ahead]
-        : [...(vertical ? [...sides, ahead] : [ahead, ...(ctx.look ? [{ ...ahead, x: ahead.x + Math.cos(a) * 14, y: ahead.y - Math.sin(a) * 14 }] : []), ...sides]), at(mid, nA, 10), at(mid, nB, 10),
+        : [...(vertical ? [...sides, ahead] : [ahead, ...sides]), at(mid, nA, 10), at(mid, nB, 10),
             // Further out, for arrows running along a spring or a rope
             at(tipBack, nA, 24), at(tipBack, nB, 24), { ...ahead, x: ahead.x + Math.cos(a) * 14, y: ahead.y - Math.sin(a) * 14 }];
     // Drawn first (so the label is on top) but registered after its own label,
     // which may sit next to it
     arrow(ctx, s0, s1, { ...opts, noObstacle: true }, g);
-    ctx.placeText(opts.label, candidates, { color: opts.color, parent: g, tip: s1 });
+    ctx.placeText(opts.label, candidates, { color: opts.color, parent: g, arrow: { from: s0, to: s1 } });
     ctx.obstacle(s0, s1);
 }
 

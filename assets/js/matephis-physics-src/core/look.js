@@ -4,18 +4,16 @@
  *   "look": "plot"                        for a scene
  *   MatephisPhysics.look = 'plot'         for every scene of a page
  *   "look": { "soft": { "ball": true, "sag": "0.01*m" } }   an elastic ball, a table that bends
- *   "look": { "weights": "forces" }       how the eye is led: see WEIGHTS
  *
  * What a mark means:
- *   ground       an axis, with notches at equal distances where something moves
- *   fixed        a thicker line (walls, supports, table tops)
- *   body         its outline; what turns has a mark on its rim
- *   dot          a point: a particle, an origin, the centre of mass of a body
- *   quarters     the centre of mass of a system (the "com" object)
- *   vector       the heaviest line of the scene; components in a paler tone of it
- *   path         a light line, with a tick at equal intervals of time
- *   four corners what they hold can be moved by hand (grab.js); red while held
- * Labels look for free paper, and have an outline only where there is none.
+ *   ground, walls, ropes    a thin line
+ *   body                    a pale shape with a thin outline; a wheel has a spoke
+ *   dot                     a point: a particle, an origin, the centre of mass of a body
+ *   quarters                the centre of mass of a system (the "com" object)
+ *   vector                  the heaviest line, in the colour of its quantity (palette.json)
+ *   path                    strobes at equal times: the body again if it is small, else dots
+ * Nothing else is drawn. What can be moved has no mark of its own (grab.js).
+ * A name is ahead of its arrow, and leaves that place only if something is there.
  *
  * Without a look nothing here runs and scenes are drawn by their own render(). A look only
  * replaces the drawing: geometry, anchors and labels stay with the object types.
@@ -27,27 +25,17 @@ import { estimateTextSize, labelBox, normalizeLabel } from './labels.js';
 
 const BG = 'var(--mp-plot-bg, #fff)';
 const INK = 'var(--physics-ink, #05080a)';
-const NOTCH = 'var(--mp-line-strong, #c0c5c8)';
+const LIGHT = 'var(--mp-line-strong, #c0c5c8)';
 const GUIDE = 'var(--mp-muted, #676a6e)';
 /** A solid paler tone of a colour: nothing shows through it, unlike with opacity. */
 const tone = (color, k) => `color-mix(in srgb, ${color} ${k}%, ${BG})`;
 
-/** Line widths (px) that do not depend on the weights. */
-const W = { guide: 1, path: 1.5, bar: 3.5 };
+/** Line widths (px): what is there, bodies, vectors, helpers. */
+const W = { line: 1.25, body: 1.5, vector: 2.5, guide: 1 };
+/** Tint of a body, and of the components of a vector (%). */
+const TINT = 9, PARTS = 50;
 /** Radius of a point, and of a round body (px) that is too small to have one inside: it is only its point. */
 const POINT = 4.5, SMALL = 6.5;
-/**
- * How the eye is led in a crowded scene.
- *   equal      bodies as heavy as the vectors
- *   forces     thin bodies under heavy vectors
- *   surfaces   bodies are flat pale shapes with no line: every line is a vector, or the scene's
- */
-const WEIGHTS = {
-    equal: { body: 2.5, axis: 2, vector: 2.5, fill: 0, parts: 100 },
-    forces: { body: 1.5, axis: 1.5, vector: 2.5, fill: 0, parts: 50 },
-    surfaces: { body: 0, axis: 1.5, vector: 2.5, fill: 18, parts: 50 },
-};
-
 const NAMES = { plot: {} };
 const f1 = (v) => v.toFixed(2);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -76,17 +64,12 @@ export function sizeOf(str, size) {
 }
 
 export class Look {
-    static get WEIGHTS() { return WEIGHTS; }
-
     constructor(cfg, scene) {
         this.scene = scene;
         this.soft = cfg.soft || {};
-        this.w = WEIGHTS[cfg.weights] || WEIGHTS.forces;
         this.sides = new Map();
-        this.origins = new Map();
         this.points = [];
         this.labels = [];
-        this.tips = [];
         this.places = new Map();
         this.one = null;
         this.scales = new Map();
@@ -137,6 +120,8 @@ export class Look {
         if (obj.id && r.states) r.states.forEach((s, o) => {
             if (o.on === obj.id && s && s.vec && !s.outOfPlane && s.mag > 1e-9 && this.scene._isShown(o)) dirs.push(norm({ x: s.vec.x, y: s.vec.y }));
             if (o.type === 'rope' && s && [o.from, o.to].some(e => e === obj.id || String(e).startsWith(`${obj.id}.`))) dirs.push({ x: 0, y: 1 });
+            // A spring runs to its other end
+            if (o.type === 'spring' && s) [[o.from, s.b, s.a], [o.to, s.a, s.b]].forEach(([e, q, p]) => { if (e === obj.id || String(e).startsWith(`${obj.id}.`)) dirs.push(norm({ x: q.x - p.x, y: q.y - p.y })); });
         });
         return dirs;
     }
@@ -150,14 +135,11 @@ export class Look {
     }
 
     /** A body from its outline (path data). The line lies inside, so that bodies in contact touch. */
-    body(ctx, g, d, color) {
-        const { body, fill } = this.w;
-        ctx.svg('path', { d, fill: fill ? tone(color, fill) : BG, ...(body ? { stroke: color, 'stroke-width': body, 'stroke-linejoin': 'miter' } : {}) }, g);
-    }
+    body(ctx, g, d, color) { ctx.svg('path', { d, fill: tone(color, TINT), stroke: color, 'stroke-width': W.body, 'stroke-linejoin': 'miter' }, g); }
 
     /** Box drawn half a line inside its size. */
     box(ctx, g, pos, angle, w, h, color) {
-        const k = this.w.body / ctx.pxPerMetre;
+        const k = W.body / ctx.pxPerMetre;
         this.body(ctx, g, dOf(['bl', 'br', 'tr', 'tl'].map(n => ctx.map(boxAnchor(pos, angle, Math.max(w - k, w / 2), Math.max(h - k, h / 2), n)))), color);
     }
     /** A round body with its centre of mass: when it is very small, only that. */
@@ -166,7 +148,7 @@ export class Look {
         this.disc(ctx, g, c, R, color);
         this.centre(ctx, g, obj, c, R, color);
     }
-    disc(ctx, g, c, R, color) { this.body(ctx, g, discPath(c, Math.max(1, R - this.w.body / 2)), color); }
+    disc(ctx, g, c, R, color) { this.body(ctx, g, discPath(c, Math.max(1, R - W.body / 2)), color); }
 
     /** Before the objects are drawn. */
     begin() {
@@ -174,7 +156,6 @@ export class Look {
         if (this.size !== this.scene.pxPerMetre) { this.size = this.scene.pxPerMetre; this.places.clear(); }
         this.points = [];
         this.labels = [];
-        this.tips = [];
     }
 
     /** After everything else: the points, and the labels of the arrows, which now know every line. */
@@ -183,18 +164,43 @@ export class Look {
         this.points.forEach(({ p, color, r }) => this.dot(ctx, top, p, color, r));
         this.points.forEach(({ p, r }) => ctx.obstacle({ x: p.x - r, y: p.y }, { x: p.x + r, y: p.y }));
         const list = this.labels;
+        this.ctx = ctx;
         this.labels = null;
-        list.forEach(l => this.scene._placeText(l.str, l.candidates, l.opts, l.key));
+        this.tips = list.filter(l => l.opts.arrow).map(l => l.opts.arrow.to);
+        // What stands still has its place first: the arrows' names go around it
+        list.sort((a, b) => !!a.opts.arrow - !!b.opts.arrow).forEach(l => this.scene._placeText(l.str, l.candidates, l.opts, l.key));
     }
 
-    /** More places for a label than an arrow offers: all around its tip, further and further. */
-    around(candidates, tip) {
-        const out = candidates.slice();
-        if (tip) [16, 24, 32, 40, 50].forEach(q => {
-            const n = q < 30 ? 12 : 20;
-            for (let i = 0; i < n; i++) out.push({ x: tip.x + (q + 4) * Math.cos(i * 2 * Math.PI / n), y: tip.y + q * Math.sin(i * 2 * Math.PI / n), anchor: 'middle', baseline: 'middle', far: q });
-        });
-        return out;
+    /** Nearer to the tip of another arrow, a name would be read as that one's. */
+    astray({ to }, b) {
+        const far = (q) => Math.hypot(Math.max(b.x - q.x, 0, q.x - b.x - b.w), Math.max(b.y - q.y, 0, q.y - b.y - b.h)), own = far(to);
+        return this.tips.some(q => q !== to && Math.hypot(q.x - to.x, q.y - to.y) > 6 && far(q) < own);
+    }
+
+    /**
+     * Places for the name of an arrow: ahead of it, beside its tip, beside its middle. They turn and
+     * grow with the arrow, so the name goes with it. An arrow that ends inside its body has its
+     * name where it would come out.
+     */
+    beside({ from, to }, w, h, index, ctx) {
+        const L = Math.hypot(to.x - from.x, to.y - from.y) || 1, u = { x: (to.x - from.x) / L, y: (to.y - from.y) / L };
+        const r = this.scene.resolver, o = r.objects[index], body = o && o.on !== undefined ? r.objectById(o.on) : null, st = body && r.states.get(body);
+        let end = L, inside = 0, by = [];
+        if (st && st.pos) {
+            const c = ctx.map(st.bob || st.pos), b = st.bobRadius ? { x: st.bobRadius * ctx.pxPerMetre, y: st.bobRadius * ctx.pxPerMetre } : this.half(st, ctx);
+            if (Math.abs(from.x - c.x) <= b.x + 1 && Math.abs(from.y - c.y) <= b.y + 1) {
+                const out = (d, x) => (Math.abs(d) < 1e-6 ? Infinity : (Math.sign(d) * x[0] + x[1]) / d);
+                // Last, over, under or beside the body: for one that touches another, or at the edge of the scene
+                by = [1, -1].map(q => ({ x: c.x + q * (b.x + 6 + w / 2), y: c.y, anchor: 'middle', baseline: 'middle', last: 30 }));
+                by.unshift(...[-1, 1].filter(q => q * u.y > -0.3).map(q => ({ x: to.x, y: c.y + q * (b.y + 5 + h / 2), anchor: 'middle', baseline: 'middle', last: 24 })));
+                inside = Math.min(out(u.x, [b.x, c.x - from.x]), out(u.y, [b.y, c.y - from.y]));
+                end = Math.max(L, inside);
+            }
+        }
+        const at = (s, d, gap) => { const q = gap + Math.abs(d.x) * w / 2 + Math.abs(d.y) * h / 2; return { x: from.x + u.x * s + d.x * q, y: from.y + u.y * s + d.y * q, anchor: 'middle', baseline: 'middle' }; };
+        const a = { x: -u.y, y: u.x }, b = { x: u.y, y: -u.x };
+        const side = L < inside + 12 ? end + 3 + Math.abs(u.x) * w / 2 + Math.abs(u.y) * h / 2 : end - 6;
+        return [at(end, u, 5), at(side, a, 7), at(side, b, 7), ...[a, b].map((d, i) => ({ ...at(end / 2, d, 7), last: (end / 2 < inside ? 26 : 6) + 2 * i })), ...by];
     }
 
     /** Vector scale: fixed at its first value, unless arrows would get out of hand. */
@@ -204,26 +210,21 @@ export class Look {
     }
 
     /**
-     * Name of a body, in its colour. In the middle of a still body; above it, or on the side with
-     * no arrows and no other body, when its dot or arrows are there.
+     * Name of a body, in its colour. In the middle while the body has nothing else on it; else
+     * above it, or on the side with no arrows and no other body.
      */
     name(ctx, g, p, obj, st, half, color) {
         const label = obj.label, r = ctx.r;
         if (label === undefined || label === null || label === '') return;
         const dirs = this.pulls(obj, r);
         if (!dirs.length && !this.timed) { ctx.text(p.x, p.y, label, { color: color, parent: g }); return; }
-        // In the corner of a body with room for it, clear of the dot and of the arrows
-        if (st.w && Math.abs(st.angle || 0) < 1e-6 && st.w * ctx.pxPerMetre >= 52 && st.h * ctx.pxPerMetre >= 38) {
-            ctx.text(p.x - half.x + 8, p.y - st.h * ctx.pxPerMetre / 2 + 14, label, { color: color, parent: g, anchor: 'start' });
-            return;
-        }
         const near = [], px = ctx.pxPerMetre;
         r.states.forEach((s, o) => {
             if (o === obj || !s || !s.pos || !['block', 'ball', 'cart', 'car', 'pendulum'].includes(o.type)) return;
             const d = sub(s.pos, st.pos), L = len(d) * px;
             if (L > 1 && L < half.x + half.y + 90) near.push(norm(d));
         });
-        const at = ([x, y], list) => Math.max(-1, ...list.map(d => d.x * x + d.y * y));
+        const at = ([x, y], list) => Math.max(0, ...list.map(d => d.x * x + d.y * y));
         // A line that is already there (the leg of a table, a wall)
         const size = sizeOf(normalizeLabel(label), 16), segs = this.scene._placed ? this.scene._placed.segs : [];
         const taken = ([x, y]) => { const b = labelBox(p.x + x * (half.x + 7), p.y - y * (half.y + 8), size.w, size.h, x < 0 ? 'end' : x ? 'start' : 'middle', y ? 'auto' : 'middle'); return segs.some(([u, v]) => crosses(u, v, b)); };
@@ -231,7 +232,7 @@ export class Look {
         // The side stays while it is about as good as the best: names must not jump about in motion
         let best = sides.reduce((a, b) => (cost(b) < cost(a) - 0.25 ? b : a));
         const kept = this.sides.get(obj);
-        if (kept && cost(kept) < cost(best) + 0.45) best = kept;
+        if (kept && cost(kept) < cost(best) + 1) best = kept;
         this.sides.set(obj, best);
         ctx.text(p.x + best[0] * (half.x + 7), p.y - best[1] * (half.y + 8), label, { color, parent: g, anchor: best[0] < 0 ? 'end' : best[0] ? 'start' : 'middle', baseline: best[1] ? 'auto' : 'middle' });
     }
@@ -258,55 +259,36 @@ export class Look {
         return fn.call(this, obj, st, ctx, g) !== false;
     }
 
-    /** The ground is an axis. Its notches show how far things go, and move when the ground does. */
+    /** The ground, a wall, a ceiling: a line. */
     _ground(obj, st, ctx, g) {
-        const A = ctx.map(st.a), B = ctx.map(st.b), color = this.color(obj, ctx), px = ctx.pxPerMetre;
-        if (this.timed && obj.hatch !== false) {
-            const L = dist(st.a, st.b), step = nice(32 / px), u = { x: (B.x - A.x) / (L * px), y: (B.y - A.y) / (L * px) }, into = { x: -st.n.x, y: st.n.y };
-            // Whole metres of the scene, wherever this view puts them
-            if (!this.origins.has(obj)) this.origins.set(obj, ((-st.a.x % step) + step) % step);
-            let d = '';
-            for (let s = this.origins.get(obj); s <= L + 1e-9; s += step) {
-                const x = A.x + u.x * s * px, y = A.y + u.y * s * px;
-                if (x > -5 && x < this.scene.width + 5) d += `M${f1(x)} ${f1(y)}l${f1(into.x * 7)} ${f1(into.y * 7)}`;
-            }
-            this.line(ctx, g, d, NOTCH, 1.5);
-        }
-        this.line(ctx, g, dOf([A, B], false), color, this.w.axis);
-        ctx.obstacle(A, B);
+        this.line(ctx, g, dOf([st.a, st.b].map(ctx.map), false), this.color(obj, ctx), W.line);
+        ctx.obstaclePath([st.a, st.b]);
     }
-
-    /** What is fixed: a solid bar on the side of the material. */
-    bar(ctx, g, a, b, n, color = INK) {
-        const o = (p) => ({ x: p.x - n.x * W.bar / 2, y: p.y + n.y * W.bar / 2 });
-        this.line(ctx, g, dOf([o(ctx.map(a)), o(ctx.map(b))], false), color, W.bar);
-        ctx.obstaclePath([a, b]);
-    }
-    _ceiling(obj, st, ctx, g) { this.bar(ctx, g, st.a, st.b, st.n, this.color(obj, ctx)); }
-    _wall(obj, st, ctx, g) { this._ceiling(obj, st, ctx, g); }
+    _ceiling(obj, st, ctx, g) { this._ground(obj, st, ctx, g); }
+    _wall(obj, st, ctx, g) { this._ground(obj, st, ctx, g); }
 
     _slope(obj, st, ctx, g) {
-        this.line(ctx, g, dOf([st.base, st.foot, st.apex].map(ctx.map)), this.color(obj, ctx), this.w.axis, { fill: BG, 'stroke-linejoin': 'round' });
+        this.line(ctx, g, dOf([st.base, st.foot, st.apex].map(ctx.map)), this.color(obj, ctx), W.line, { fill: BG, 'stroke-linejoin': 'round' });
         ctx.obstaclePath([st.base, st.foot, st.apex, st.base]);
         if (obj.label) { const p = ctx.map(st.pos); ctx.text(p.x, p.y, obj.label, { color: ctx.ink, parent: g }); }
     }
 
     _table(obj, st, ctx, g) {
         const color = this.color(obj, ctx), sag = this.soft.sag !== undefined ? ctx.r.num(this.soft.sag, 'look sag') : 0, k = ctx.pxPerMetre;
-        [0.07, 0.93].forEach(f => { const p = ctx.map(lerp(st.tl, st.tr, f)); this.line(ctx, g, `M${f1(p.x)} ${f1(p.y + 1)}V${f1(p.y + st.h * k)}`, color, this.w.axis); ctx.obstacle(p, { x: p.x, y: p.y + st.h * k }); });
+        [0.07, 0.93].forEach(f => { const p = ctx.map(lerp(st.tl, st.tr, f)); this.line(ctx, g, `M${f1(p.x)} ${f1(p.y + 1)}V${f1(p.y + st.h * k)}`, color, W.line); ctx.obstacle(p, { x: p.x, y: p.y + st.h * k }); });
         ctx.obstaclePath([st.tl, st.tr]);
         // Bent by the load at its middle, `sag` metres, between its two legs
         const y = (u) => { const s = clamp((u - 0.07) / 0.86, -0.08, 1.08), q = s < 0.5 ? s : 1 - s; return sag > 0 ? sag * (3 * q - 4 * q ** 3) * k : 0; };
         const N = sag > 0 ? 40 : 1;
-        this.line(ctx, g, dOf(Array.from({ length: N + 1 }, (_, i) => { const p = ctx.map(lerp(st.tl, st.tr, i / N)); return { x: p.x, y: p.y + y(i / N) + W.bar / 2 }; }), false), color, W.bar);
+        this.line(ctx, g, dOf(Array.from({ length: N + 1 }, (_, i) => { const p = ctx.map(lerp(st.tl, st.tr, i / N)); return { x: p.x, y: p.y + y(i / N) }; }), false), color, W.line);
     }
 
     _road(obj, st, ctx, g) {
         const w = st.width * ctx.pxPerMetre, closed = st.closed, pts = (closed ? st.points.slice(0, -1) : st.points).map(ctx.map), d = dOf(pts, !!closed);
-        this.line(ctx, g, d, INK, w + 2 * this.w.axis);
+        this.line(ctx, g, d, INK, w + 2 * W.line);
         this.line(ctx, g, d, BG, w);
         const off = (dd) => st.points.map((p, i, a) => add(p, scale(perp(norm(sub(a[i + 1] || a[i], a[i - 1] || a[i]))), dd)));
-        for (let i = 1; i < st.lanes; i++) this.line(ctx, g, dOf(off(-st.width / 2 + i * st.width / st.lanes).map(ctx.map), false), NOTCH, this.w.axis, { 'stroke-dasharray': '10 8' });
+        for (let i = 1; i < st.lanes; i++) this.line(ctx, g, dOf(off(-st.width / 2 + i * st.width / st.lanes).map(ctx.map), false), LIGHT, W.line, { 'stroke-dasharray': '10 8' });
     }
 
     _block(obj, st, ctx, g) {
@@ -330,9 +312,9 @@ export class Look {
      * middle so that its area stays the same. How flat depends only on how close the centre is.
      */
     squashed(ctx, c, R0) {
-        const o = ctx.r.objects.find(q => q.type === 'ground'), s = o && ctx.r.states.get(o), R = R0 - this.w.body / 2;
+        const o = ctx.r.objects.find(q => q.type === 'ground'), s = o && ctx.r.states.get(o), R = R0 - W.body / 2;
         if (!s) return null;
-        const h = ctx.map(s.a).y - this.w.body / 2 - c.y;
+        const h = ctx.map(s.a).y - W.body / 2 - c.y;
         if (!(h < R - 0.3) || h < R * 0.3) return null;
         const q = (R - h) / R, n = 2 + 5 * q, a = R * (1 + 0.62 * q), N = 72;
         return Array.from({ length: N }, (_, i) => {
@@ -352,7 +334,7 @@ export class Look {
     }
 
     _particle(obj, st, ctx, g) {
-        const c = ctx.map(st.pos), color = ctx.color(obj.color), rad = obj.radius !== undefined ? ctx.r.num(obj.radius, 'radius') : 5;
+        const c = ctx.map(st.pos), color = obj.color ? ctx.color(obj.color) : INK, rad = obj.radius !== undefined ? ctx.r.num(obj.radius, 'radius') : 5;
         this.point(ctx, g, c, color, Math.max(3, Math.min(rad, POINT)));
         if (obj.label) {
             const off = Array.isArray(obj.labelOffset) ? obj.labelOffset : [rad + 4, rad + 4];
@@ -405,7 +387,7 @@ export class Look {
     }
 
     _rod(obj, st, ctx, g) {
-        const w = obj.width !== undefined ? ctx.r.num(obj.width, 'rod width') : W.bar, color = this.color({ color: obj.color }, ctx);
+        const w = obj.width !== undefined ? ctx.r.num(obj.width, 'rod width') : 3, color = this.color({ color: obj.color }, ctx);
         this.line(ctx, g, dOf([st.a, st.b].map(ctx.map), false), color, w);
         ctx.obstaclePath([st.a, st.b]);
         if (st.pivot) this.pin(ctx, g, ctx.map(st.pivot));
@@ -417,7 +399,7 @@ export class Look {
     turning(ctx, g, obj, st, a) {
         const c = ctx.map(st.pos), R = st.radius * ctx.pxPerMetre, color = this.color(obj, ctx);
         this.disc(ctx, g, c, R, color);
-        this.turned(ctx, g, c, R, -a, color, 0.5);
+        this.turned(ctx, g, c, R, -a, color, 0);
         ctx.obstaclePath(circlePoints(st.pos, st.radius));
         return { c, R };
     }
@@ -433,8 +415,8 @@ export class Look {
         let a = Math.PI / 2;
         const r = ctx.r, rope = r.objects.find(o => o.type === 'rope' && [].concat(o.over || []).some(p => String(p).split(':')[0].trim() === obj.id)), rs = rope ? r.stateOf(rope) : null;
         if (rs && rs.segments && rs.arcs && rs.arcs[0]) a += dist(rs.segments[0].a, rs.segments[0].b) / st.radius * (rs.arcs[0].side === 'ccw' ? -1 : 1);
+        if (st.hang) this.line(ctx, g, dOf([ctx.map(st.hang), ctx.map(st.pos)], false), INK, W.line);
         const { c, R } = this.turning(ctx, g, obj, st, a);
-        if (st.hang) this.line(ctx, g, dOf([ctx.map(st.hang), c], false), INK, this.w.axis);
         this.pin(ctx, g, c);
         if (obj.label) ctx.text(c.x + R + 8, c.y, obj.label, { anchor: 'start', color: ctx.ink, parent: g });
     }
@@ -449,23 +431,23 @@ export class Look {
                 d += `A${R} ${R} 0 ${arc.sweep > Math.PI ? 1 : 0} ${arc.side === 'ccw' ? 0 : 1} ${f1(q.x)} ${f1(q.y)}`;
             }
         });
-        this.line(ctx, g, d, this.color(obj, ctx), this.w.axis);
+        this.line(ctx, g, d, this.color(obj, ctx), W.line);
         ctx.obstaclePath(st.points);
     }
 
     /** A pin on a solid triangle. */
     _hinge(obj, st, ctx, g) {
         const c = ctx.map(st.pos), h = 15;
-        ctx.svg('path', { d: `M${f1(c.x)} ${f1(c.y)}l9 ${h}h-18Z`, fill: INK }, g);
-        this.line(ctx, g, `M${f1(c.x - 17)} ${f1(c.y + h + W.bar / 2)}h34`, INK, W.bar);
+        ctx.svg('path', { d: `M${f1(c.x)} ${f1(c.y)}l9 ${h}h-18Z`, fill: BG, stroke: INK, 'stroke-width': W.line }, g);
+        this.line(ctx, g, `M${f1(c.x - 17)} ${f1(c.y + h)}h34`, INK, W.line);
         this.pin(ctx, g, c);
     }
 
     _pendulum(obj, st, ctx, g) {
         const seg = (p, q, color, w, x) => this.line(ctx, g, dOf([ctx.map(p), ctx.map(q)], false), color, w, x), c = ctx.map(st.bob), R = st.bobRadius * ctx.pxPerMetre, color = this.color({ color: st.bobCfg.color || obj.color }, ctx);
-        if (obj.support !== false) this.bar(ctx, g, add(st.pivot, { x: -0.3, y: 0, z: 0 }), add(st.pivot, { x: 0.3, y: 0, z: 0 }), { x: 0, y: -1 });
+        if (obj.support !== false) seg(add(st.pivot, { x: -0.3, y: 0, z: 0 }), add(st.pivot, { x: 0.3, y: 0, z: 0 }), INK, W.line);
         if (obj.showVertical !== false && Math.abs(st.angle) > 1e-6) seg(st.pivot, add(st.pivot, { x: 0, y: -st.length, z: 0 }), GUIDE, 1, { 'stroke-dasharray': '5 4' });
-        seg(st.pivot, st.bob, obj.color ? ctx.color(obj.color) : INK, this.w.axis);
+        seg(st.pivot, st.bob, obj.color ? ctx.color(obj.color) : INK, W.line);
         ctx.obstaclePath([st.pivot, st.bob]);
         this.round(ctx, g, obj, c, R, color);
         ctx.obstaclePath(circlePoints(st.bob, st.bobRadius));
@@ -482,36 +464,39 @@ export class Look {
         const amp = (obj.width !== undefined ? ctx.r.num(obj.width, 'spring width') : 0.24) / 2 * ctx.pxPerMetre, lead = Math.min(L * 0.1, 12), run = L - 2 * lead;
         const at = (s, y) => ({ x: A.x + u.x * s - u.y * y, y: A.y + u.y * s + u.x * y });
         const pts = [A, at(lead, 0), ...Array.from({ length: N }, (_, i) => at(lead + run * (i + 0.5) / N, i % 2 ? amp : -amp)), at(L - lead, 0), B];
-        this.line(ctx, g, dOf(pts, false), this.color(obj, ctx), this.w.axis, { 'stroke-linejoin': 'round' });
+        this.line(ctx, g, dOf(pts, false), this.color(obj, ctx), W.line, { 'stroke-linejoin': 'round' });
         [-amp, 0, amp].forEach(y => ctx.obstacle(at(lead, y), at(L - lead, y)));
         if (obj.label) ctx.text((A.x + B.x) / 2 + st.frame.n.x * 22, (A.y + B.y) / 2 - st.frame.n.y * 22, obj.label, { color: ctx.ink, parent: g });
         return true;
     }
 
-    /** Where the body of a path will go: dots, before the start. */
-    ahead(obj, ctx, g) {
-        const sim = this.scene.sim, pts = sim && sim.hasClock && this.scene.grab.atStart ? (sim.tracks.get(obj.of) || []).map(q => ctx.map(q.pos)) : [];
-        if (pts.length > 1) this.line(ctx, g, dOf(pts, false), GUIDE, 1.5, { 'stroke-dasharray': '1.5 5', 'stroke-linejoin': 'round' });
-    }
-
-    /** A path is a light line with a tick at equal intervals of time (far apart: fast). */
+    /**
+     * Where the body was at equal times: far apart, it was fast. The body again while it is small,
+     * a dot when it is big. The time between two is a round number, for them to stand apart.
+     */
     _trace(obj, st, ctx, g) {
-        if (obj.dash !== undefined) return false;
-        const color = obj.color ? ctx.color(obj.color) : this.bodyColor(obj.of, ctx), pts = st.points.map(ctx.map);
-        this.line(ctx, g, dOf(pts, false), tone(color, 50), W.path, { 'stroke-linejoin': 'round' });
-        if (!st.times) return true;
-        const tl = ctx.r.timeline, step = nice((tl ? tl.tEnd : 1) / 14);
-        let d = '';
+        const r = ctx.r, body = r.objectById(obj.of), own = body && r.states.get(body), tl = r.timeline, track = tl && tl.tracks.get(obj.of);
+        if (!st.times || !own || !track) return false;
+        const k = ctx.pxPerMetre, R = (own.bobRadius || own.radius || (own.w ? Math.max(own.w, own.h) / 2 : 0)) * k, again = R > 0 && R <= 10;
+        const color = obj.color ? ctx.color(obj.color) : this.bodyColor(obj.of, ctx), size = again ? 2 * Math.max(R, POINT) : 4;
+        const long = track.reduce((n, q, i) => n + (i ? dist(q.pos, track[i - 1].pos) * k : 0), 0);
+        if (long < 1) return true;
+        const step = nice(tl.tEnd * Math.max(again ? size * 1.7 : 13, long / 60) / long), dot = { fill: tone(color, 45) };
         st.times.forEach((t, i) => {
-            if (!i || Math.floor(t / step + 1e-6) === Math.floor(st.times[i - 1] / step + 1e-6)) return;
-            const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y);
-            if (L > 1e-6) { const n = { x: -(b.y - a.y) / L * 4, y: (b.x - a.x) / L * 4 }; d += `M${f1(b.x - n.x)} ${f1(b.y - n.y)}L${f1(b.x + n.x)} ${f1(b.y + n.y)}`; }
+            const n = Math.floor(t / step + 1e-6);
+            if (i && n === Math.floor(st.times[i - 1] / step + 1e-6)) return;
+            const u = i ? clamp((n * step - st.times[i - 1]) / (t - st.times[i - 1]), 0, 1) : 1, w = i ? lerp(st.points[i - 1], st.points[i], u) : st.points[i], p = ctx.map(w);
+            if (!again) ctx.svg('circle', { cx: f1(p.x), cy: f1(p.y), r: 2, ...dot }, g);
+            else if (!own.w) ctx.svg('circle', { cx: f1(p.x), cy: f1(p.y), ...(R < SMALL ? { r: POINT, fill: tone(color, 30) } : { r: f1(R - W.guide / 2), fill: BG, stroke: tone(color, 45), 'stroke-width': W.guide }) }, g);
+            else {
+                const a = st.points[Math.max(0, i - 1)], b = st.points[Math.min(st.points.length - 1, i + (i ? 0 : 1))], turn = body.follow ? Math.atan2(b.y - a.y, b.x - a.x) : own.angle || 0;
+                ctx.svg('path', { d: dOf(['bl', 'br', 'tr', 'tl'].map(q => ctx.map(boxAnchor(w, turn, own.w, own.h, q)))), fill: BG, stroke: tone(color, 45), 'stroke-width': W.guide }, g);
+            }
         });
-        if (d) this.line(ctx, g, d, color, W.path);
         return true;
     }
 
-    /** Earlier positions: outlines in the grey of the notches. */
+    /** Earlier positions: light outlines. */
     _ghosts(obj, st, ctx, g) {
         if ([].concat(obj.vectors || []).length || !st.items.length) return false;
         const k = ctx.pxPerMetre, outline = (s) => {
@@ -519,7 +504,7 @@ export class Look {
             if (s.radius) return discPath(ctx.map(s.pos), s.radius * k);
             return s.w && s.h ? dOf(['bl', 'br', 'tr', 'tl'].map(a => ctx.map(boxAnchor(s.pos, s.angle, s.w, s.h, a)))) : discPath(ctx.map(s.pos), POINT);
         };
-        this.line(ctx, g, st.items.map(i => outline(i.state)).join(''), NOTCH, W.guide);
+        this.line(ctx, g, st.items.map(i => outline(i.state)).join(''), LIGHT, W.guide);
         let last = null;
         st.items.forEach((item, i) => {
             if (obj.labels !== 't' && !Array.isArray(obj.labels)) return;
@@ -533,14 +518,14 @@ export class Look {
 
     /** Bar of an energy chart: solid, because it is a quantity; the total is their frame. */
     energyBar(ctx, g, x, y, w, h, color, total) {
-        ctx.svg('rect', total ? { x: x + 1, y: y + 1, width: w - 2, height: Math.max(h - 1, 0.5), fill: 'none', stroke: INK, 'stroke-width': this.w.axis } : { x, y, width: w, height: Math.max(h, 0.5), fill: color }, g);
+        ctx.svg('rect', total ? { x: x + 1, y: y + 1, width: w - 2, height: Math.max(h - 1, 0.5), fill: 'none', stroke: INK, 'stroke-width': W.line } : { x, y, width: w, height: Math.max(h, 0.5), fill: color }, g);
     }
 
     /** An arrow: the heaviest line here. A force has a solid head, a velocity an open one, an acceleration two. */
     arrow(ctx, s0, s1, opts, g) {
         const { color: c0, head = 'filled', dash, opacity } = opts, vector = 'label' in opts; // axes and dimension lines too
-        const part = vector && !!dash, color = part ? tone(c0, this.w.parts) : c0, open = head === 'open';
-        const w = !vector ? Math.min(opts.width || 2, 1.25) : part ? 2 : Math.min(this.w.vector * (opts.width || 2) / 2, 3.25) - (open ? 0.5 : 0);
+        const part = vector && !!dash, color = part ? tone(c0, PARTS) : c0, open = head === 'open';
+        const w = !vector ? Math.min(opts.width || 2, 1.25) : part ? 2 : Math.min(W.vector * (opts.width || 2) / 2, 3.25) - (open ? 0.5 : 0);
         const dx = s1.x - s0.x, dy = s1.y - s0.y, L = Math.hypot(dx, dy), grp = ctx.svg('g', opacity !== undefined ? { opacity } : {}, g);
         if (L < 0.5) return grp;
         const u = { x: dx / L, y: dy / L }, at = (s, o) => ({ x: s0.x + u.x * s - u.y * o, y: s0.y + u.y * s + u.x * o });

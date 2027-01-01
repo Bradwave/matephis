@@ -122,9 +122,7 @@
   touch-action: none;
 }
 
-/* What can be moved by hand in the plot's look (grab.js): four corners around it, red while it is
-   held; around a body in motion they show only when it is pointed at. Nothing here is animated:
-   the only thing that moves is the scene */
+/* What can be moved by hand in the plot's look (grab.js): only the pointer tells it */
 .matephis-physics-svg .mp-grab,
 .matephis-physics-svg .mp-grab *,
 .matephis-physics-as-plot [data-vector] .mp-vector-hit {
@@ -138,28 +136,6 @@
 
 .matephis-physics-svg.dragging .mp-grab {
   cursor: grabbing;
-}
-
-.matephis-physics-svg .mp-corner {
-  fill: none;
-  stroke: var(--physics-ink);
-  stroke-width: 1.5;
-  opacity: 0;
-}
-
-.matephis-physics-svg .mp-grab.is-set .mp-corner {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .matephis-physics-svg .mp-grab:hover .mp-corner {
-    opacity: 1;
-  }
-}
-
-.matephis-physics-svg .mp-grab.is-held .mp-corner {
-  opacity: 1;
-  stroke: var(--mp-accent, #b01a00);
 }
 
 /* One vector at a time: a tap leaves it alone, the others pale */

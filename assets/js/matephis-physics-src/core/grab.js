@@ -3,7 +3,7 @@
  *
  *   a body       dragged along its path, it moves the time
  *   at t = 0     what sets the start: a body where it starts from, the tip of its velocity,
- *                the top of a slope. Four corners around it say that it can be moved
+ *                the top of a slope
  *   a vector     a tap leaves it alone in the scene, the others pale; another tap brings them back
  *
  * Nothing is declared in the scene: which sliders a handle moves is found by trying them, once
@@ -11,8 +11,7 @@
  * solves for their values. While it is held a value follows the hand between the steps of its
  * slider, and settles on a step when let go. Nothing starts by itself: play does.
  *
- * The corners stay in the page from one drawing to the next (the rest of a scene is drawn
- * again every time), so that they can answer with a transition in CSS.
+ * Nothing is drawn for it: only the pointer changes over what can be moved.
  * "drag" on an object (drag.js) still works, and wins.
  */
 import { sub, add, scale, dist, len } from './vec.js';
@@ -182,7 +181,7 @@ export class Grab {
         return { x: st.w * k / 2, y, angle: st.angle || 0, drop };
     }
 
-    /** Puts the corners where the handles are now, in the view being drawn. */
+    /** Puts what a finger can take hold of where the handles are now, in the view being drawn. */
     show(ctx, T, plain) {
         const s = this.scene, svg = s.svg, shown = this.now(T, plain), k = ctx.pxPerMetre, was = this.spots.get(svg), els = was ? was.els : new Map();
         const layer = was ? was.layer : svg.appendChild(createSvgElement('g', { class: 'mp-grabs' }));
@@ -197,12 +196,7 @@ export class Grab {
             if (!el) {
                 const g = createSvgElement('g', { 'data-grab': h.key }), hit = createSvgElement('rect', { fill: 'transparent' });
                 g.appendChild(hit);
-                const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
-                    const c = createSvgElement('path', { class: 'mp-corner' });
-                    g.appendChild(c);
-                    return { c, i, j };
-                });
-                el = { g, hit, corners, size: '' };
+                el = { g, hit, size: '' };
                 els.set(h.key, el);
                 layer.appendChild(g);
             }
@@ -211,12 +205,9 @@ export class Grab {
             const size = `${x.toFixed(1)} ${y.toFixed(1)}`;
             if (size !== el.size) {
                 el.size = size;
-                const hx = Math.max(x, FINGER), hy = Math.max(y, FINGER), l = h.body ? 6 : 4.5;
+                const hx = Math.max(x, FINGER), hy = Math.max(y, FINGER);
                 Object.entries({ x: -hx, y: -hy, width: 2 * hx, height: 2 * hy }).forEach(([a, v]) => el.hit.setAttribute(a, v.toFixed(1)));
-                el.corners.forEach(({ c, i, j }) => c.setAttribute('d', `M${i * (x - l)} ${j * y}H${i * x}V${j * (y - l)}`));
             }
-            // Labels keep clear of the corners that are always in sight
-            if (sets && ctx.obstacle) [[-x, -y, x, -y], [-x, y, x, y], [-x, -y, -x, y], [x, -y, x, y]].forEach(q => ctx.obstacle({ x: p.x + q[0], y: p.y + q[1] }, { x: p.x + q[2], y: p.y + q[3] }));
         });
     }
 

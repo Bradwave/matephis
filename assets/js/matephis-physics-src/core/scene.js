@@ -737,7 +737,7 @@ export class MatephisPhysics {
 
     _drawGrid(cs) {
         const grid = this.config.grid;
-        // In the plot's look the notches of the ground say how far things go
+        // In the plot's look a grid is for the scenes that ask for axes
         if (!grid || (this.look && !this.config.axes)) return;
         const step = typeof grid === 'number' && grid > 0 ? grid : 1;
         // Full strength, so the token itself (the plot's FALLBACK grid is drawn faded)
@@ -841,17 +841,11 @@ export class MatephisPhysics {
             const pick = candidates.find(free) || candidates[0];
             return this._text(pick.x, pick.y, str, { ...opts, anchor: pick.anchor, baseline: pick.baseline });
         }
-        // The place that covers least, near its arrow; the one it had, while it is about as good
-        const tip = opts.tip, all = look.around(candidates, tip), was = look.places.get(key);
-        // Near its own tip; nearer to the tip of another arrow, it would be read as that one's name
-        const astray = (b) => {
-            if (!tip) return 0;
-            const far = (q) => Math.hypot(Math.max(b.x - q.x, 0, q.x - b.x - b.w), Math.max(b.y - q.y, 0, q.y - b.y - b.h)), own = far(tip);
-            return look.tips.some(q => q !== tip && Math.hypot(q.x - tip.x, q.y - tip.y) > 6 && far(q) < own) ? 24 : own / 6;
-        };
-        const cost = (c, i) => { const b = box(c); return (out(b) ? 60 : 0) + 40 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + 14 * hits(b) + astray(b) + (c.far ? 2 + c.far / 10 : i * 0.3) - (i === was ? 4 : 0); };
+        // An arrow's name goes with it (look.js, beside); it changes place only when it would cover something
+        const all = opts.arrow ? look.beside(opts.arrow, w, h, Number(key.split(' ')[1]), look.ctx) : candidates, was = look.places.get(key);
+        const cost = (c, i) => { const b = box(c); return (out(b) ? 60 : 0) + 40 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + 14 * Math.min(2, hits(b)) + (opts.arrow && look.astray(opts.arrow, b) ? 24 : 0) + (c.last || i * 2) - (i === was ? 20 : 0); };
         let best = 0, least = Infinity;
-        all.forEach((c, i) => { const q = least <= 0 ? Infinity : cost(c, i); if (q < least - 1e-9) { least = q; best = i; } });
+        all.forEach((c, i) => { const q = cost(c, i); if (q < least - 1e-9) { least = q; best = i; } });
         if (key) look.places.set(key, best);
         const pick = all[best], b = box(pick);
         // Room for a finger on the name of a vector (grab.js)
@@ -923,7 +917,9 @@ export class MatephisPhysics {
                     outside(spec.a1, -Math.PI / 2), outside(spec.a2, Math.PI / 2),
                     { ...polar(c, mid, radius + 16), ...anchorFor(mid) },
                 ];
-                ctx.placeText(text, cands, { color, size: 15, parent: g, tip: this.look ? polar(c, mid, radius) : undefined });
+                // A narrow angle has room for its name further out
+                if (this.look) cands.splice(1, 0, ...[16, 28, 42].map(q => ({ ...polar(c, mid, radius + q), ...anchorFor(mid) })));
+                ctx.placeText(text, cands, { color, size: 15, parent: g });
             },
         };
         return ctx;
@@ -1130,8 +1126,6 @@ export class MatephisPhysics {
             .sort((p, q) => LAYERS.indexOf(layerOf(p[0])) - LAYERS.indexOf(layerOf(q[0])) || place(p) - place(q));
         ordered.forEach(([obj, index]) => {
             const state = states.get(obj);
-            // A path that has not begun: where its body will go, while the start is being set
-            if (!state && under(obj) && main && !T && this._isShown(obj)) this.look.ahead(obj, ctx, this.layerGroups.bodies);
             if (!state || !this._isShown(obj) || !this._inView(obj)) return;
             const def = OBJECT_TYPES[obj.type];
             // Panel types draw beside the scene; some also mark the scene (an energy zero level)

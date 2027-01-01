@@ -80,7 +80,7 @@ describe('look', () => {
         const ctx = { map: (p) => p, r: { objects: [g], states: new Map([[g, { a: { x: 0, y: 100 } }]]) } };
         const area = (P) => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p.x * q.y - q.x * p.y; }, 0) / 2);
         expect(l.squashed(ctx, { x: 0, y: 40 }, 40)).toBe(null); // clear of it
-        const P = l.squashed(ctx, { x: 0, y: 70 }, 40), R = 40 - l.w.body / 2;
+        const P = l.squashed(ctx, { x: 0, y: 70 }, 40), R = 40 - 1.5 / 2;
         expect(Math.max(...P.map(p => p.y))).toBeLessThanOrEqual(100);
         expect(area(P) / (Math.PI * R * R)).toBeGreaterThan(0.9);
         expect(area(P) / (Math.PI * R * R)).toBeLessThan(1.1);
@@ -249,5 +249,47 @@ describe('centre of mass', () => {
         // Two bodies on one line: each weight starts from its own body
         const two = collinearOffsets([seg('N', -1, 4), seg('P', 0, -3, true), seg('Q', 2, 1, true)], 50);
         expect([two.get('P'), two.get('Q'), Math.abs(two.get('N'))]).toEqual([0, 0, 7]);
+    });
+});
+
+describe('names of arrows', () => {
+    const ctx = { map: (p) => ({ x: p.x * 60, y: -p.y * 60 }), pxPerMetre: 60 };
+    const places = (from, to) => {
+        const s = scene({ objects: [{ id: 'A', type: 'block', at: [0, 0], size: [1, 1] }, { type: 'velocity', on: 'A', vec: [1, 0] }] });
+        s.draw();
+        return s.look.beside({ from, to }, 10, 10, 1, ctx);
+    };
+    it('are ahead of the tip, and turn with the arrow', () => {
+        const [a] = places({ x: 0, y: 0 }, { x: 80, y: 0 }), [b] = places({ x: 0, y: 0 }, { x: 0, y: 80 });
+        expect([a.x, a.y]).toEqual([90, 0]);
+        expect([b.x, b.y].map(Math.round)).toEqual([0, 90]);
+    });
+    it('are outside the body when the arrow ends inside it', () => {
+        expect(places({ x: 0, y: 0 }, { x: 8, y: 0 })[0].x).toBe(40);
+    });
+    it('are never on the side opposite to the arrow', () => {
+        places({ x: 0, y: 0 }, { x: 0, y: 80 }).filter(c => c.x === 0).forEach(c => expect(c.y).toBeGreaterThan(0));
+    });
+});
+
+describe('strobes', () => {
+    /** The marks a trace leaves at the end of a uniform motion of 8 m in 4 s. */
+    const marks = (radius, v = 2) => {
+        const s = scene({ time: { max: 4 }, objects: [{ id: 'B', type: 'ball', radius, at: [`${v}*t`, 1] }, { type: 'trace', of: 'B' }] }), out = [];
+        s.sim.seek ? s.sim.prepare(VIEW) : 0;
+        s.sim.t = 4;
+        s.draw();
+        const r = s.resolver, o = r.objects[1];
+        s.look.render(o, r.states.get(o), { r, pxPerMetre: 60, map: (p) => ({ x: p.x * 60, y: -p.y * 60 }), color: String, svg: (n, a) => out.push(a) }, {});
+        return out;
+    };
+    it('show a small body again, and a dot for a big one', () => {
+        expect(new Set(marks(0.15).map(m => m.r))).toEqual(new Set(['8.50']));
+        expect(new Set(marks(0.5).map(m => m.r))).toEqual(new Set([2]));
+    });
+    it('are at equal times, and stand apart', () => {
+        const x = marks(0.5).map(m => Number(m.cx)), d = x.slice(1).map((q, i) => q - x[i]);
+        expect(Math.min(...d)).toBeGreaterThan(12);
+        expect(Math.max(...d) - Math.min(...d)).toBeLessThan(0.1);
     });
 });
