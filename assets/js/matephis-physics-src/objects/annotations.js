@@ -80,6 +80,7 @@ export function drawVector(ctx, p, v, k, opts, g) {
         arrow(ctx, s0, s1, opts, g);
         return;
     }
+    if (ctx.look) ctx.look.tips.push(s1);
     const a = angleOf(v);
     const off = Array.isArray(opts.labelOffset) ? opts.labelOffset : [0, 0];
     if (off[0] || off[1] || opts.labelAt === 'tip') {
@@ -107,7 +108,7 @@ export function drawVector(ctx, p, v, k, opts, g) {
     // Drawn first (so the label is on top) but registered after its own label,
     // which may sit next to it
     arrow(ctx, s0, s1, { ...opts, noObstacle: true }, g);
-    ctx.placeText(opts.label, candidates, { color: opts.color, parent: g });
+    ctx.placeText(opts.label, candidates, { color: opts.color, parent: g, tip: s1 });
     ctx.obstacle(s0, s1);
 }
 
@@ -242,6 +243,49 @@ const frame = {
                 ctx.text(tip.x + Math.cos(a) * 6, tip.y - Math.sin(a) * 6, label, { ...anchorFor(a), color, parent: g });
             }
         });
+    },
+};
+
+/**
+ * Who is looking: an eye in the corner of two axes, at a point ("at") or carried by a body
+ * ("on"). "frame" turns the axes as those of an object; "flip" has it look to the left.
+ * In a view that moves with the body ("frames") it is the observer that stands still.
+ */
+const observer = {
+    keys: ['frame', 'labels', 'length', 'flip'],
+    layer: 'annotations',
+    anchorNames: ['origin'],
+    resolve(obj, r) {
+        const owner = obj.on !== undefined ? r.state(obj.on) : null;
+        const p = obj.at !== undefined ? r.point(obj.at, 'observer at') : owner ? (owner.com || owner.pos) : null;
+        if (!p) { r.warn(`observer${obj.id ? ` '${obj.id}'` : ''}: needs 'at' (a point) or 'on' (a body)`); return null; }
+        const f = obj.frame !== undefined ? r.frame(obj.frame, p, 'observer frame') : null;
+        const t = f ? f.t : fromAngle(obj.angle !== undefined ? r.angle(obj.angle, 'observer angle') : 0);
+        return { pos: p, angle: angleOf(t), frame: { t, n: f ? f.n : perp(t), labels: Array.isArray(obj.labels) ? obj.labels : ['$x$', '$y$'] } };
+    },
+    anchor(st, name) { return name === 'origin' ? st.pos : null; },
+    render(obj, st, ctx, g) {
+        const color = obj.color ? ctx.color(obj.color) : ctx.ink, o = ctx.map(st.pos), side = obj.flip === true ? -1 : 1;
+        const L = obj.length !== undefined ? ctx.r.num(obj.length, 'observer length') * ctx.pxPerMetre : 46;
+        const px = (d, s) => ({ x: d.x * s, y: -d.y * s }), t = px(st.frame.t, side), n = px(st.frame.n, 1);
+        const at = (a, b) => `${(o.x + t.x * a + n.x * b).toFixed(2)} ${(o.y + t.y * a + n.y * b).toFixed(2)}`;
+        // Light lines with an open tip: axes, not vectors
+        ctx.svg('path', {
+            d: `M${at(L, 0)}L${at(0, 0)}L${at(0, L)}M${at(L - 5, 3.5)}L${at(L, 0)}L${at(L - 5, -3.5)}M${at(-3.5, L - 5)}L${at(0, L)}L${at(3.5, L - 5)}`,
+            fill: 'none', stroke: color, 'stroke-width': 1.25, 'stroke-linejoin': 'miter',
+        }, g);
+        const a = 11, c = [7 + a, 15];
+        ctx.svg('path', {
+            d: `M${at(c[0] - a, c[1])}Q${at(c[0], c[1] + 13)} ${at(c[0] + a, c[1])}Q${at(c[0], c[1] - 13)} ${at(c[0] - a, c[1])}Z`,
+            style: 'fill: var(--mp-plot-bg, #fff)', stroke: color, 'stroke-width': 1.5, 'stroke-linejoin': 'round',
+        }, g);
+        ctx.svg('circle', { cx: o.x + t.x * (c[0] + 2) + n.x * c[1], cy: o.y + t.y * (c[0] + 2) + n.y * c[1], r: 3.6, fill: color }, g);
+        // The names of the axes inside their corner, where nothing else is
+        const text = (str, u, v, anchor) => { if (str) { const [x, y] = at(u, v).split(' ').map(Number); ctx.text(x, y, str, { anchor, color, size: 15, parent: g }); } };
+        text(st.frame.labels[0], L - 2, 11, 'middle');
+        text(st.frame.labels[1], 11, L - 3, 'middle');
+        text(obj.label, -7, L - 6, t.x < 0 ? 'start' : 'end');
+        [t, n].forEach(d => ctx.obstacle(o, { x: o.x + d.x * L, y: o.y + d.y * L }));
     },
 };
 
@@ -803,5 +847,5 @@ const fbd = {
 
 export const ANNOTATION_TYPES = {
     ...Object.fromEntries(VECTOR_KINDS.map(k => [k, vectorType(k)])),
-    frame, decompose, angle, dimension, label, com, path, resultant, pairs, fbd,
+    frame, observer, decompose, angle, dimension, label, com, path, resultant, pairs, fbd,
 };

@@ -126,7 +126,7 @@ export class Simulation {
 
     get dt() {
         const v = this.time.dt !== undefined ? this.scene._num(this.time.dt, 'time dt') : DEFAULT_DT;
-        return v > 0 ? v : DEFAULT_DT;
+        return Math.max(v > 0 ? v : DEFAULT_DT, this.draft ? this.draft * DEFAULT_DT : 0);
     }
 
     /** End of the time span: "max", or the latest "to" of ghosts and traces in a static scene. */
@@ -140,6 +140,9 @@ export class Simulation {
         return m || STATIC_SPAN;
     }
 
+    /** Time between the points of a path. */
+    get trackDt() { return this.draft ? this.draft * TRACK_DT : TRACK_DT; }
+
     /** Params that the motion depends on (everything but t and the state). */
     _signature() {
         const p = this.scene.params;
@@ -151,7 +154,11 @@ export class Simulation {
         const sig = this._signature();
         if (sig !== this.signature) {
             this.signature = sig;
+            const t0 = performance.now();
             this._compute(view);
+            // What a full run costs: a long one is made coarser while a
+            // handle is held ("draft": how many times, grab.js)
+            if (!this.draft) this.cost = performance.now() - t0;
         }
         this.setTime(this.t);
         this._kinematicsNow(view);
@@ -171,10 +178,10 @@ export class Simulation {
         this.tracks = new Map();
         const traced = [...new Set(r.objects.filter(o => o.type === 'trace' && o.of).map(o => o.of))];
         if (traced.length) {
-            const n = Math.max(1, Math.ceil(this.tEnd / TRACK_DT));
+            const n = Math.max(1, Math.ceil(this.tEnd / this.trackDt));
             traced.forEach(id => this.tracks.set(id, []));
             for (let i = 0; i <= n; i++) {
-                const t = Math.min(this.tEnd, i * TRACK_DT);
+                const t = Math.min(this.tEnd, i * this.trackDt);
                 const states = this._statesAt(t, traced, view);
                 traced.forEach(id => {
                     const st = states.get(id);
@@ -249,7 +256,7 @@ export class Simulation {
         // Where each body goes, to be dragged along it (look.js, grab.js)
         const look = this.scene.look && slot === 0;
         this.paths = look ? new Map(r.objects.filter(o => o.id && GRABBED.includes(o.type)).map(o => [o, []])) : null;
-        const n = look && !fine ? 120 : fine ? Math.min(MAX_SAMPLES, Math.max(BASE_SAMPLES, Math.ceil(this.tEnd * SAMPLES_PER_SECOND))) : BASE_SAMPLES;
+        const n = look && !fine ? (this.draft ? 40 : 120) : fine ? Math.min(MAX_SAMPLES, Math.max(BASE_SAMPLES, Math.ceil(this.tEnd * SAMPLES_PER_SECOND / (this.draft || 1)))) : BASE_SAMPLES;
         const max = {};
         const energy = new Map(energies.map(o => [o, { E0: NaN, maxPos: 0, maxNeg: 0 }]));
         this.energy = energy;
@@ -344,10 +351,10 @@ export class Simulation {
             const s0 = this._statesAt(0, [f.of], view).get(f.of);
             if (!s0) { this._warn(`frames '${f.name}': no body '${f.of}'`); return; }
             this.frameStarts.set(f.name, { pos: s0.com || s0.pos, angle: s0.angle || 0 });
-            const n = Math.max(1, Math.ceil(this.tEnd / TRACK_DT));
+            const n = Math.max(1, Math.ceil(this.tEnd / this.trackDt));
             const track = [];
             for (let i = 0; i <= n; i++) {
-                const t = Math.min(this.tEnd, i * TRACK_DT);
+                const t = Math.min(this.tEnd, i * this.trackDt);
                 const st = this._statesAt(t, [f.of], view).get(f.of);
                 if (st) track.push({ t, pos: st.com || st.pos, angle: st.angle || 0 });
             }
@@ -373,7 +380,7 @@ export class Simulation {
     frameAt(frame, t) {
         const track = this.frameTracks && this.frameTracks.get(frame.name);
         if (!track || !track.length) return null;
-        const i = Math.min(track.length - 1, Math.max(0, Math.floor(t / TRACK_DT)));
+        const i = Math.min(track.length - 1, Math.max(0, Math.floor(t / this.trackDt)));
         const a = track[i], b = track[Math.min(track.length - 1, i + 1)];
         const u = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
         const lerp = (x, y) => x + (y - x) * u;

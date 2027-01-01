@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Look } from '../assets/js/matephis-physics-src/core/look.js';
+import { Look, crosses } from '../assets/js/matephis-physics-src/core/look.js';
 import { Grab } from '../assets/js/matephis-physics-src/core/grab.js';
 import { Resolver } from '../assets/js/matephis-physics-src/core/resolver.js';
 import { Simulation } from '../assets/js/matephis-physics-src/core/simulation.js';
@@ -79,14 +79,68 @@ describe('look', () => {
         const ctx = { map: (p) => p, r: { objects: [g], states: new Map([[g, { a: { x: 0, y: 100 } }]]) } };
         const area = (P) => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p.x * q.y - q.x * p.y; }, 0) / 2);
         expect(l.squashed(ctx, { x: 0, y: 40 }, 40)).toBe(null); // clear of it
-        const P = l.squashed(ctx, { x: 0, y: 70 }, 40), R = 40 - 1.25;
+        const P = l.squashed(ctx, { x: 0, y: 70 }, 40), R = 40 - l.w.body / 2;
         expect(Math.max(...P.map(p => p.y))).toBeLessThanOrEqual(100);
         expect(area(P) / (Math.PI * R * R)).toBeGreaterThan(0.9);
         expect(area(P) / (Math.PI * R * R)).toBeLessThan(1.1);
     });
 });
 
+describe('look: labels', () => {
+    it('tells whether a line crosses a box, touching its corner or from inside', () => {
+        const b = { x: 10, y: 10, w: 10, h: 10 }, p = (x, y) => ({ x, y });
+        expect(crosses(p(0, 15), p(30, 15), b)).toBe(1);
+        expect(crosses(p(14, 14), p(16, 16), b)).toBe(1);
+        expect(crosses(p(0, 0), p(30, 30), b)).toBe(1);
+        expect(crosses(p(0, 15), p(8, 15), b)).toBe(0);
+        expect(crosses(p(0, 25), p(25, 0), b)).toBe(1);
+        expect(crosses(p(0, 12), p(12, 0), b)).toBe(0);
+    });
+});
+
 describe('grab', () => {
+    it('follows the hand between the steps of a slider, and settles on one', () => {
+        const s = scene({ params: { x: { val: 2, min: 0, max: 8, step: 0.5, unit: 'm' } }, time: { max: 1 }, objects: [{ id: 'A', type: 'ball', radius: 0.3, at: ['x + t', 1] }] });
+        const h = s.draw()[0];
+        expect([h.kind, h.params]).toEqual(['start', ['x']]);
+        s.grab.solve({ ...h, target: { x: 3.37, y: 1, z: 0 } });
+        expect(s.params.x).toBeCloseTo(3.37, 3);
+        s.grab.held = { ...h, svg: s.svg };
+        s.grab.moved = true;
+        globalThis.matchMedia = () => ({ matches: true });
+        s.grab.up();
+        delete globalThis.matchMedia;
+        expect(s.params.x).toBe(3.5);
+    });
+    it('keeps the tip of a velocity within reach when the velocity is zero', () => {
+        const s = scene({
+            params: { v0: { val: 0, min: 0, max: 5, step: 0.1, unit: 'm/s' } }, time: { max: 1 },
+            objects: [{ id: 'B', type: 'ball', radius: 0.2, at: ['v0*t + 1', 1] }, { type: 'velocity', on: 'B' }],
+        });
+        const h = s.draw().find(q => q.kind === 'velocity');
+        expect((h.p.x - h.from.x) * s.pxPerMetre).toBeCloseTo(20, 6);
+        s.grab.solve({ ...h, target: { ...h.p, x: h.p.x + 0.5 } });
+        expect(s.params.v0).toBeGreaterThan(0.2);
+    });
+    it('does not jump to another part of the path that is nearer to the hand', () => {
+        // Round and round: the hand is across the circle, the body goes half way and no further
+        const s = scene({ time: { max: 6 }, objects: [{ id: 'B', type: 'ball', radius: 0.2, at: ['5 + 2*cos(pi*t)', '2.5 + 2*sin(pi*t)'] }] });
+        s.draw();
+        s.sim.seek(2.1);
+        const h = { ...s.draw()[0], dir: 1 };
+        s.grab.scrub({ ...h, target: { x: 5 + 2 * Math.cos(Math.PI * 0.4), y: 2.5 + 2 * Math.sin(Math.PI * 0.4), z: 0 } });
+        expect(s.sim.t).toBeCloseTo(2.4, 2);
+    });
+    it('shortens the runs of a slow scene only while it is held', () => {
+        const s = shot();
+        s.draw();
+        s.sim.cost = 20;
+        s.grab.solve({ ...s.grab.shown[0], target: s.grab.shown[0].p });
+        expect(s.sim.draft).toBe(5);
+        const n = s.sim.dt;
+        s.sim.draft = 0;
+        expect(n).toBeGreaterThan(s.sim.dt);
+    });
     it('finds which sliders a velocity moves, and never the mass', () => {
         const s = shot(), hs = s.draw();
         expect(hs.map(h => [h.kind, h.params])).toEqual([['velocity', ['v0', 'a']], ['time', undefined]]);
@@ -133,7 +187,7 @@ describe('grab', () => {
         s.grab.solve({ ...hs[0], target: { x: 1 + 6 * Math.cos(0.7), y: 6 * Math.sin(0.7), z: 0 } });
         expect(s.params.al).toBeCloseTo(0.7, 3);
     });
-    it('swings a pendulum without stretching it, and lets it go', () => {
+    it('swings a pendulum without stretching it, and waits for play', () => {
         const s = scene({
             params: { th: { val: 30, min: -80, max: 80, unit: 'deg' }, L: { val: 2, min: 1, max: 3, unit: 'm' } },
             state: { q: 'th', w: 0 }, ode: { q: 'w', w: '-g/L*sin(q)' }, time: { max: 2 },
@@ -147,7 +201,8 @@ describe('grab', () => {
         expect(s.params.th).toBeCloseTo(-Math.PI / 4, 3);
         expect(s.params.L).toBe(2);
         s.grab.up();
-        expect(s.calls).toEqual(['play']);
+        expect(s.params.th).toBeCloseTo(-Math.PI / 4, 3);
+        expect(s.calls).toEqual([]); // nothing starts by itself
         s.sim.seek(0.5);
         expect(s.draw()[0].kind).toBe('time');
     });

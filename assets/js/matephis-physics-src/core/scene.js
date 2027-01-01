@@ -37,14 +37,14 @@ import { randomValues, mixSeed, urlSeed } from './random.js';
 import { parseFrames, parseViews, viewTransform, transformStates, frameMap } from './views.js';
 import { massOf } from '../objects/shared.js';
 import { scale as scaleVec } from './vec.js';
-import { drawVector } from '../objects/annotations.js';
+import { drawVector, VECTOR_KINDS } from '../objects/annotations.js';
 import { Readouts } from './readouts.js';
 import { Graphs, graphPosition } from './graphs.js';
 import { Clock } from './clock.js';
 import { DragController } from './drag.js';
 import { Grab } from './grab.js';
 import { OBJECT_TYPES, LAYERS } from '../objects/index.js';
-import { Look } from './look.js';
+import { Look, crosses, sizeOf } from './look.js';
 import { lazyEnabled, flushPending, placeBlock, placeholder, slidersHeight } from '../../matephis-plot-src/core/lazy-init.js';
 
 let uidCounter = 0;
@@ -609,9 +609,17 @@ export class MatephisPhysics {
         if (!color) color = chrome.axis;
         const str = normalizeLabel(raw);
         const fontSize = size || this.config.fontSize || 16;
+        // In the plot's look a label has an outline only where a line runs through it
+        let outline = true;
         if (this._placed) {
-            const { w, h } = estimateTextSize(str, fontSize);
-            this._placed.boxes.push(labelBox(x, y, w, h, anchor, baseline));
+            const { w, h } = (this.look ? sizeOf : estimateTextSize)(str, fontSize), b = labelBox(x, y, w, h, anchor, baseline);
+            this._placed.boxes.push(b);
+            if (this.look) {
+                // Formulas have no "hanging" baseline: by the middle of the box
+                if (baseline === 'hanging') { y = b.y + h / 2; baseline = 'middle'; }
+                const c = { x: b.x + 2, y: b.y + 2, w: b.w - 4, h: b.h - 4 };
+                outline = this._placed.segs.some(([p, q]) => crosses(p, q, c));
+            }
         }
         const plain = () => {
             const t = this._svg("text", {
@@ -619,6 +627,7 @@ export class MatephisPhysics {
                 "dominant-baseline": baseline, fill: color, "font-size": `${fontSize}px`, "font-weight": weight,
             }, parent);
             t.textContent = str;
+            if (!outline) { t.style.setProperty('stroke', 'none', 'important'); return t; }
             t.style.paintOrder = "stroke";
             t.style.stroke = chrome.halo;
             t.style.strokeWidth = "2.5px";
@@ -626,8 +635,11 @@ export class MatephisPhysics {
         };
         if (str.includes('$') && texReady(this)) {
             // Formulas get the same outline as plain labels unless "labelHalo": false
-            const halo = this.config.labelHalo !== false ? { color: chrome.halo } : null;
-            return renderMathJaxLabel(toTeX(str), x, y, fontSize, color, anchor, baseline, parent, plain, { halo, owner: this });
+            const halo = outline && this.config.labelHalo !== false ? { color: chrome.halo } : null;
+            const node = renderMathJaxLabel(toTeX(str), x, y, fontSize, color, anchor, baseline, parent, plain, { halo, owner: this });
+            // The arrow over a letter can stick out of its box (the outline shows it otherwise)
+            if (!outline && node) node.style.overflow = 'visible';
+            return node;
         }
         return plain();
     }
@@ -812,21 +824,38 @@ export class MatephisPhysics {
      * label and no registered line drawn so far; falls back to the first.
      * @param {{x, y, anchor, baseline}[]} candidates - screen positions, in order of preference
      */
-    _placeText(str, candidates, opts = {}) {
+    _placeText(str, candidates, opts = {}, key) {
+        const look = this.look;
+        // In the plot's look: once every line is drawn (look.js, finish)
+        if (look && look.labels) {
+            look.labels.push({ str, candidates, opts, key: `${this.viewport.def ? this.viewport.def.index : 0} ${look.drawing[0]} ${look.drawing[1]++}` });
+            return null;
+        }
         const fontSize = opts.size || this.config.fontSize || 16;
-        const { w, h } = estimateTextSize(normalizeLabel(str), fontSize);
-        const free = (c) => {
-            const b = labelBox(c.x, c.y, w, h, c.anchor, c.baseline);
-            if (b.x < 0 || b.y < 0 || b.x + b.w > this._placed.w || b.y + b.h > this._placed.h) return false;
-            if (this._placed.boxes.some(o => boxesOverlap(o, b))) return false;
-            return !this._placed.segs.some(([p, q]) => segmentHitsBox(p, q, b));
+        const { w, h } = (look ? sizeOf : estimateTextSize)(normalizeLabel(str), fontSize);
+        const box = (c) => labelBox(c.x, c.y, w, h, c.anchor, c.baseline);
+        const out = (b) => b.x < 0 || b.y < 0 || b.x + b.w > this._placed.w || b.y + b.h > this._placed.h;
+        const hits = (b) => this._placed.segs.reduce((n, [p, q]) => n + (look ? crosses(p, q, b) : segmentHitsBox(p, q, b)), 0);
+        if (!look) {
+            const free = (c) => { const b = box(c); return !out(b) && !this._placed.boxes.some(o => boxesOverlap(o, b)) && !hits(b); };
+            const pick = candidates.find(free) || candidates[0];
+            return this._text(pick.x, pick.y, str, { ...opts, anchor: pick.anchor, baseline: pick.baseline });
+        }
+        // The place that covers least, near its arrow; the one it had, while it is about as good
+        const tip = opts.tip, all = look.around(candidates, tip), was = look.places.get(key);
+        // Nearer to the tip of another arrow, it would be read as that one's name
+        const astray = (b) => {
+            if (!tip) return 0;
+            const far = (q) => Math.hypot(Math.max(b.x - q.x, 0, q.x - b.x - b.w), Math.max(b.y - q.y, 0, q.y - b.y - b.h)), own = far(tip);
+            return look.tips.some(q => q !== tip && Math.hypot(q.x - tip.x, q.y - tip.y) > 6 && far(q) < own) ? 24 : 0;
         };
-        // Nowhere free: the first place, or in the plot's look the one that covers least
-        const cost = (c) => {
-            const b = labelBox(c.x, c.y, w, h, c.anchor, c.baseline);
-            return 4 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + this._placed.segs.filter(([p, q]) => segmentHitsBox(p, q, b)).length;
-        };
-        const pick = candidates.find(free) || (this.look ? candidates.reduce((a, c) => (cost(c) < cost(a) ? c : a)) : candidates[0]);
+        const cost = (c, i) => { const b = box(c); return (out(b) ? 60 : 0) + 40 * this._placed.boxes.filter(o => boxesOverlap(o, b)).length + 14 * hits(b) + astray(b) + (c.far ? 2 + c.far / 10 : i * 0.3) - (i === was ? 4 : 0); };
+        let best = 0, least = Infinity;
+        all.forEach((c, i) => { const q = least <= 0 ? Infinity : cost(c, i); if (q < least - 1e-9) { least = q; best = i; } });
+        if (key) look.places.set(key, best);
+        const pick = all[best], b = box(pick);
+        // Room for a finger on the name of a vector (grab.js)
+        if (opts.parent) this._svg('rect', { class: 'mp-vector-hit', x: b.x - 5, y: b.y - 5, width: b.w + 10, height: b.h + 10, fill: 'transparent' }, opts.parent);
         return this._text(pick.x, pick.y, str, { ...opts, anchor: pick.anchor, baseline: pick.baseline });
     }
 
@@ -894,7 +923,7 @@ export class MatephisPhysics {
                     outside(spec.a1, -Math.PI / 2), outside(spec.a2, Math.PI / 2),
                     { ...polar(c, mid, radius + 16), ...anchorFor(mid) },
                 ];
-                ctx.placeText(text, cands, { color, size: 15, parent: g });
+                ctx.placeText(text, cands, { color, size: 15, parent: g, tip: this.look ? polar(c, mid, radius) : undefined });
             },
         };
         return ctx;
@@ -987,7 +1016,7 @@ export class MatephisPhysics {
                     const def = OBJECT_TYPES[obj.type];
                     const st = states.get(obj);
                     // The bodies and what moves with them; surroundings, panels and labels once
-                    if (!st || def.panel || def.layer === 'environment' || ['label', 'dimension', 'angle', 'frame'].includes(obj.type)) return;
+                    if (!st || def.panel || def.layer === 'environment' || ['label', 'dimension', 'angle', 'frame', 'observer'].includes(obj.type)) return;
                     if (!this._isShown(obj)) return;
                     try {
                         const bare = { ...obj, label: undefined, showValue: false, angleLabel: undefined };
@@ -1030,6 +1059,7 @@ export class MatephisPhysics {
         }
         if (this.grab && main && plain) this.grab.prepare(view);
         const world = r.resolveAll({ xMin: cs.xMin, xMax: cs.xMax, yMin: cs.yMin, yMax: cs.yMax });
+        if (this.look) this.look.world = world;
         // Seen from another side or from a moving frame: the states as that view sees them
         const T = this._viewTransformFor(vdef, frame, world);
         this._viewT = T;
@@ -1085,15 +1115,21 @@ export class MatephisPhysics {
         });
         const offsets = collinearOffsets(segs, this.pxPerMetre);
         ctx.vectorOffset = (obj) => offsets.get(obj) || 0;
-        if (this.look) this.look.begin(ctx, main && !T);
+        if (this.look) this.look.begin();
+        const vectors = [...VECTOR_KINDS, 'decompose'];
         const panels = [];
         // Layer by layer (list order within a layer), so labels placed in upper
         // layers already see the lines drawn underneath
-        const layerOf = (obj) => (this.look && obj.type === 'trace' && !obj.layer ? 'environment' : LAYERS.includes(obj.layer) ? obj.layer : OBJECT_TYPES[obj.type].layer);
+        const under = (obj) => this.look && obj.type === 'trace' && !obj.layer;
+        const layerOf = (obj) => (under(obj) ? 'bodies' : LAYERS.includes(obj.layer) ? obj.layer : OBJECT_TYPES[obj.type].layer);
+        // In the plot's look a path is just under its body
+        const place = ([obj, index]) => (under(obj) ? r.objects.indexOf(r.objectById(obj.of)) - 0.5 : index);
         const ordered = r.objects.map((obj, index) => [obj, index])
-            .sort((p, q) => LAYERS.indexOf(layerOf(p[0])) - LAYERS.indexOf(layerOf(q[0])) || p[1] - q[1]);
+            .sort((p, q) => LAYERS.indexOf(layerOf(p[0])) - LAYERS.indexOf(layerOf(q[0])) || place(p) - place(q));
         ordered.forEach(([obj, index]) => {
             const state = states.get(obj);
+            // A path that has not begun: where its body will go, while the start is being set
+            if (!state && under(obj) && main && !T && this._isShown(obj)) this.look.ahead(obj, ctx, this.layerGroups.bodies);
             if (!state || !this._isShown(obj) || !this._inView(obj)) return;
             const def = OBJECT_TYPES[obj.type];
             // Panel types draw beside the scene; some also mark the scene (an energy zero level)
@@ -1102,6 +1138,15 @@ export class MatephisPhysics {
             const layer = layerOf(obj);
             const g = this._svg("g", { class: `matephis-physics-${obj.type}` }, this.layerGroups[layer]);
             if (obj.opacity !== undefined) g.setAttribute("opacity", r.num(obj.opacity, `${describe(obj)} opacity`));
+            if (this.look) {
+                this.look.drawing = [index, 0];
+                // A tap on a vector leaves it alone (grab.js); its components go with it
+                const v = obj.type === 'decompose' ? r.objectById(obj.vector) : obj;
+                if (v && vectors.includes(obj.type)) {
+                    g.setAttribute('data-vector', r.objects.indexOf(v));
+                    if (this.look.one === v) g.classList.add('is-one');
+                }
+            }
             if (obj.drag !== undefined && this.dragger && main && !T) {
                 g.setAttribute('data-drag', index);
                 g.classList.add('mp-draggable');
@@ -1127,7 +1172,10 @@ export class MatephisPhysics {
             }
         });
         if (fict.length) this._drawFictitious(ctx, fict);
-        if (this.look) this.look.finish(ctx);
+        if (this.look) {
+            if (this.grab) this.grab.show(ctx, T, main && !T);
+            this.look.finish(ctx);
+        }
         // Panels sit outside the views: once, from the main one
         if (!main) return;
         this.panelHost.textContent = '';
