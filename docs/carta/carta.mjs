@@ -31,7 +31,7 @@ const near = (t, k) => map.routes.filter(r => r[1 - k] === t).map(r => r[k]);
 const inside = ([x, y], c) => { let k = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) if (c[i][1] > y !== c[j][1] > y && x < (c[j][0] - c[i][0]) * (y - c[i][1]) / (c[j][1] - c[i][1]) + c[i][0]) k = !k; return k; };
 const bands = map.lines.map((l, i) => { const has = map.pages.filter(p => p.bars.some(([v]) => Math.round(v) === i + 1)), of = q => q.flatMap((c, k) => has.some(p => inside([p.x, p.y], c.pts)) ? [k] : []); return [of(l), of(map.lines[i + 1] || [])]; });
 const data = {
-  size: map.size, border: path(map.border), top: Math.round(map.border.reduce((a, b) => Math.abs(b[1] - 32) < Math.abs(a[1] - 32) ? b : a)[0]), marks: map.marks.map(([g, x, y, a, d]) => [g, Math.round(x), Math.round(y), +a.toFixed(2), +d.toFixed(1)]), lines: map.lines.map(l => l.map(c => path(c.pts, 2, c.closed))), bands,
+  size: map.size, border: path(map.border), top: Math.round(map.border.reduce((a, b) => Math.abs(b[1] - 32) < Math.abs(a[1] - 32) ? b : a)[0]), lines: map.lines.map(l => l.map(c => path(c.pts, 2, c.closed))), bands,
   trails: map.trails.map(t => ({ k: t.kind === 'via' ? 0 : 1, a: t.a, b: t.b, d: t.parts.map(p => path(p)).join(''), w: path(t.pts) })), lifts,
   climbs: Object.fromEntries(map.pages.filter(p => p.climb).map(p => [p.id, [p.climb.lo, p.climb.hi].map(c => c.length > 1 ? path(c, 4) : '')])),
   topics: map.topics.map(t => ({ id: t.id, steps: t.steps.filter(id => page.get(id).climb), sub: t.sub, name: t.name, at: t.label.map(Math.round), box: t.box.map(Math.round), hub: t.hub.map(Math.round), bare: !t.gate, road: before(t.id) })),
@@ -43,7 +43,7 @@ writeFileSync(dir + '/carta-dati.js', `MPCarta(${JSON.stringify(data)});\n`);
 const home = readFileSync(dir + '/index.html', 'utf8'), bar = readFileSync(dir + '/parabola.html', 'utf8').match(/<header class="bar">.*?<div class="page">/s)[0].replace('<div class="page">', '');
 const icon = Object.fromEntries([...home.matchAll(/<dt>(<svg.*?<\/svg>)(.*?)<\/dt>/gs)].map(m => [m[2], m[1]]));
 const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const MAP = '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', LIST = '<path d="M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2"/>', CLOSE = '<path d="M5 5l14 14M19 5L5 19"/>';
+const MAP = '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', CLOSE = '<path d="M5 5l14 14M19 5L5 19"/>';
 const swap = (href, label, d) => `<a class="ib" id="b-swap" href="${href}" aria-label="${label}" title="${label}">${I(d)}</a>\n`;
 const lists = Object.fromEntries([...home.matchAll(/id="t-([^"]+)">.*?(<dl class="kinds">.*?<\/dl>)/gs)].map(m => [m[1], m[2]]));
 const to = id => `<a href="#t-${id}">${esc(topic.get(id).name)}</a>`, GO = '<svg class="ic go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
@@ -67,10 +67,10 @@ ${home.match(/<script>try\{.*?<\/script>.*?(?=\n\n?<\/head>)/s)[0]}
 <link rel="stylesheet" href="carta.css">
 </head>
 <body class="map">
-${bar.replace('<button class="ib" id="b-search"', swap('index.html', 'Tutti gli argomenti, in elenco', LIST) + '<button class="ib" id="b-search"')}
+${bar.replace('<button class="ib" id="b-search"', `<a class="ib" id="b-close" href="index.html" hidden>${I(CLOSE)}</a><button class="ib" id="b-search"`)}
 <main class="carta" aria-label="Carta degli argomenti">
 <h1 class="vh">La carta</h1>
-<canvas aria-hidden="true"></canvas>
+<svg class="draw" aria-hidden="true"></svg>
 <nav class="names" aria-label="Argomenti e pagine"></nav>
 <div class="grades" role="group" aria-label="Dove sono gli esercizi di un grado"><p></p><div>${SCALE.slice(0, 10).map((g, i) => `<button type="button" aria-pressed="false" data-g="${i + 1}"><span class="difficulty-tag diff-${g.toLowerCase().replace('/', '-')}">${g}</span></button>`).join('')}</div></div>
 <aside class="panel" aria-label="Argomento"><button class="ib" type="button" aria-label="Chiudi">${I(CLOSE)}</button>
@@ -121,7 +121,7 @@ for (const p of map.pages) {
 /* the home and the map are the same thing, as a list and as a picture: one button in the same place swaps them */
 writeFileSync(dir + '/index.html', home.replace(/(<meta name="claude:search" content=".*?)(?=">)/, '$1 The button with a folded map shows the same topics as a trail map: sheets are summits, grades are contour lines, trails are the order of study.').replace('<link rel="stylesheet" href="v5.css">', '$&\n<link rel="stylesheet" href="carta.css">').replace('<button class="ib" id="b-menu"', swap('carta.html', 'Tutti gli argomenti, sulla carta', MAP) + '<button class="ib" id="b-menu"'));
 /* from anywhere: in the menu, after the two subjects */
-for (const f of readdirSync(dir).filter(f => f.endsWith('.html'))) { const t = readFileSync(`${dir}/${f}`, 'utf8'); writeFileSync(`${dir}/${f}`, t.replace(/(<nav class="menu" hidden>.*?)(<hr>)/s, (_, a, b) => `${a}<a href="carta.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MAP}</svg>Carta</a>${b}`)); }
+for (const f of readdirSync(dir).filter(f => f.endsWith('.html'))) { const t = readFileSync(`${dir}/${f}`, 'utf8'); const from = page.has(f.slice(0, -5)) ? '#' + f.slice(0, -5) : ''; writeFileSync(`${dir}/${f}`, t.replace(/(<nav class="menu" hidden>.*?)(<hr>)/s, (_, a, b) => `${a}<a href="carta.html${from}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${MAP}</svg>Carta</a>${b}`)); }
 for (const f of ['carta.css', 'carta.js', 'carta-vista.js']) copyFileSync(`${here}/${f}`, `${dir}/${f}`);
 let v = readFileSync(dir + '/v5.js', 'utf8'); if (!v.includes("if (!note && $('.hero'))")) { v = v.replace('/* ---- Home ---- */\nif (!note) {', "/* ---- Home ---- */\nif (!note && $('.hero')) {"); writeFileSync(dir + '/v5.js', v); }
 console.log(`${map.pages.length} pages, ${lifts.length} cableways, map ${Math.round(JSON.stringify(data).length / 1024)} KB, largest small map ${r1(big / 1024)} KB`);

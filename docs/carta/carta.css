@@ -6,35 +6,50 @@
 .map, html:has(> .map) { height: 100%; overflow: hidden; }
 html:has(> .map) { scrollbar-gutter: auto; }
 .map .bar-in { max-width: none; } .map #b-search { margin-right: 0; }
-.carta { --mp-soft: var(--mp-ink); --mp-muted: var(--mp-ink); --mp-text: var(--mp-ink); --mp-line: var(--mp-ink); position: fixed; inset: var(--bar) 0 0; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.carta { --mp-soft: var(--mp-ink); --mp-muted: var(--mp-ink); --mp-text: var(--mp-ink); --mp-line: var(--mp-ink); position: fixed; inset: var(--bar) 0 0; background: var(--mp-surface); overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
 .carta.drag { cursor: grabbing; } .carta.aim { cursor: pointer; }
-.carta canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map #b-close[hidden] { display: none; }
+/* the drawing. The ground is the same ink made pale, the trails are full ink, red is you and what you choose */
+.draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.draw path { fill: none; stroke: var(--mp-ink); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.draw .cross { stroke-width: 1; opacity: .24; }
+.draw .line path { stroke-width: .9; stroke-opacity: .3; } .draw .line.hi path { stroke: var(--mp-accent); stroke-opacity: .38; } .draw .line.main path { stroke-width: 1.3; stroke-opacity: .5; }
+.draw .band { stroke-width: 1.2; stroke-opacity: .7; fill: var(--mp-ink); fill-opacity: .16; } .draw .band.hi { stroke: var(--mp-accent); fill: var(--mp-accent); }
+.draw .border { stroke-width: .9; stroke-opacity: .55; stroke-dasharray: 14 5 2 5; }
+.draw .cable path { stroke-width: .9; stroke-opacity: .5; } .draw .cable.on path { stroke-width: 1.3; stroke-opacity: 1; } .draw .pylon { fill: var(--mp-ink); opacity: .6; } .draw .on .pylon { opacity: 1; }
+.draw .via { stroke-width: var(--via); } .draw .foot { stroke-width: var(--foot); stroke-opacity: .75; stroke-dasharray: 4 3.2; }
+.draw .up path { stroke-width: var(--up); stroke-dasharray: 5.5 2.6; } .draw .up .hi { stroke: var(--mp-accent); } .draw .up .done { stroke: var(--mp-ink); stroke-width: calc(var(--up) + 1.2px); stroke-dasharray: none; }
+.hike .draw .via:not(.on) { stroke-opacity: .22; } .draw .via.on { stroke-width: calc(var(--via) + 1.6px); }
+.draw .mark :is(path, circle) { fill: var(--mp-surface); stroke: var(--mp-ink); stroke-width: 1.6; } .draw .mark.whole path { fill: var(--mp-ink); } .draw .mark:not(.peak, .me, .hot) { opacity: var(--near); } .draw .hub { fill: var(--mp-ink); }
+.draw .mark.hot :is(path, circle) { fill: var(--mp-accent); stroke: var(--mp-accent); } .draw .mark.me :is(path, circle) { fill: var(--mp-accent); stroke: var(--mp-accent); } .draw .mark.me .ring { fill: var(--mp-surface); stroke-width: 2; } .draw .here { fill: var(--mp-accent); }
+
+/* the names. Nothing behind them: each has the place where no trail passes, and where there is none it waits for the zoom */
 .names > * { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--mp-ink); text-decoration: none; will-change: transform; }
 .names > :not(.in):not(:focus-visible) { visibility: hidden; }
 .names :is(button, a > span) { cursor: inherit; } .names button:focus-visible, .names a:focus-visible > span { outline: 2px solid var(--mp-accent); outline-offset: 2px; } .names a:focus-visible { outline: none; }
 .names button { padding: 6px 4px; border: 0; background: none; font: 600 1rem/1.15 var(--mp-font-title); text-align: center; }
-/* a page: the point is its mark, the name stands on one of the four sides */
-.names a { width: 0; height: 0; font: 400 .82rem/1.25 var(--mp-font); } .names a i { font-style: normal; }
-.names a > span { position: absolute; left: 12px; top: 0; width: max-content; max-width: 9.6rem; padding: 4px 2px; white-space: normal; text-wrap: balance; transform: translateY(-50%); } .names a small { display: block; font-size: .72rem; opacity: .75; }
-.names a[data-at="l"] > span { left: auto; right: 12px; text-align: right; } .names a[data-at="u"] > span { left: 8px; transform: translateY(-100%); } .names a[data-at="v"] > span { left: 8px; transform: none; } .names a[data-at="b"] > span { left: 0; top: 9px; transform: translateX(-50%); text-align: center; } .names a[data-at="t"] > span { left: 0; top: auto; bottom: 9px; transform: translateX(-50%); text-align: center; }
-.names a b { margin-right: 6px; font-weight: 600; } .names a b:empty { display: none; }
-.names a .ic { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; margin: 0; padding: 1px; background: var(--mp-surface); color: var(--mp-ink); }
+/* a page: the point is its mark, the name stands on one of its eight sides */
+.names a { --o: 0px; --d: calc(11px + var(--o)); --e: 7.7px; width: 0; height: 0; font: 400 .82rem/1.25 var(--mp-font); } .names a i { font-style: normal; } .names a.you { --d: calc(17px + var(--o)); --e: 11.9px; }
+.names a > span { position: absolute; left: var(--d); top: 0; width: max-content; max-width: 9.6rem; padding: 4px 2px; white-space: normal; text-wrap: balance; transform: translateY(-50%); } .names a small { display: block; font-size: .72rem; opacity: .75; } .names a small:empty { display: none; }
+.names a[data-at="l"] > span { left: auto; right: var(--d); text-align: right; } .names a:is([data-at="w"], [data-at="x"]) > span { left: auto; right: var(--e); text-align: right; } .names a:is([data-at="u"], [data-at="v"]) > span { left: var(--e); }
+.names a:is([data-at="u"], [data-at="w"]) > span { top: calc(-1px - var(--o)); transform: translateY(-100%); } .names a:is([data-at="v"], [data-at="x"]) > span { top: calc(1px + var(--o)); transform: none; }
+.names a:is([data-at="b"], [data-at="t"]) > span { left: 0; top: var(--d); transform: translateX(-50%); text-align: center; } .names a[data-at="t"] > span { top: auto; bottom: var(--d); }
+.names a b { display: none; font-weight: 600; } .names .tally :is(i, small) { display: none; } .names .tally b { display: inline; }   /* of a grade: the number alone, until there is room for the name */
 /* where you are: the same sign on the whole map and on the small one */
 .you em { display: table; margin: 0 0 2px; padding: 1px 6px 2px; background: var(--mp-accent); color: var(--mp-on-accent); font: 600 .74rem/1.3 var(--mp-font); }
-.names .you > span { left: 17px; } .names .you[data-at="l"] > span { left: auto; right: 17px; } .names .you:is([data-at="u"], [data-at="v"]) > span { left: 12px; } .names .you[data-at="l"] em { margin-left: auto; } .names .you[data-at="b"] > span { left: 0; top: 14px; } .names .you[data-at="t"] > span { left: 0; bottom: 14px; } .names .you:is([data-at="b"], [data-at="t"]) em { margin: 0 auto 2px; }
+.names .you:is([data-at="l"], [data-at="w"], [data-at="x"]) em { margin-left: auto; } .names .you:is([data-at="b"], [data-at="t"]) em { margin: 0 auto 2px; }
 .names .you i { font-weight: 600; }
-.names .hot, .names .sel, .names .over { color: var(--mp-accent); } .names .hot .ic { color: var(--mp-accent); }
+.names .hot, .names .sel, .names .over { color: var(--mp-accent); }
 .names .big { font: 400 1.5rem/1 var(--mp-font-title); letter-spacing: .02em; pointer-events: none; }
-.graded .names a:not(.has):not(.you) { visibility: hidden; } .graded .names small, .far.graded .names a:not(.hot):not(.you) i { display: none; } .far.graded .names a:not(.hot):not(.you) b { margin: 0; }
 .names .without:not(:hover, :focus-visible) { opacity: .35; }   /* a topic with no exercises of the chosen grade, or off the road: only its name steps back */
 
-/* the scale: what a line means, and where the exercises of a grade are */
-.grades { position: absolute; z-index: 2; left: 24px; bottom: 16px; cursor: default; background: var(--mp-surface); box-shadow: 0 0 10px 10px var(--mp-surface); }
-.grades p { margin: 0 0 2px 1px; font-size: .84rem; line-height: 1.4; color: var(--mp-ink); } .grades p:empty { display: none; }
-.grades div { display: flex; touch-action: none; }
-.grades button { flex: none; min-width: 40px; height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer; }
-.grades .difficulty-tag { display: block; margin: 0; padding: .1em .4em; pointer-events: none; text-align: center; font-size: .8rem; } .grades .difficulty-tag::after { display: none; }   /* the tags of the exercises, as everywhere */
-.graded .grades button:not(.on) { opacity: .4; }
+/* the scale: what a line means, and where the exercises of a grade are. The colour of each tag is a line under its letters; the one you choose is the whole tag */
+.grades { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 4px 24px 8px 20px; cursor: default; background: var(--mp-surface); }
+.grades { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 24px; } .grades p { margin: 0; font-size: .84rem; line-height: 1.4; color: var(--mp-ink); } .grades p:empty { display: none; }
+.grades div { display: flex; width: max-content; touch-action: none; }
+.grades button { flex: none; min-width: 42px; height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
+.grades .difficulty-tag { display: block; margin: 0; padding: .1em .2em .25em; border: 0; pointer-events: none; text-align: center; font-size: .78rem; line-height: 1.5; } .grades .difficulty-tag::after { display: none; }
+.grades button:not(.on) .difficulty-tag { color: var(--mp-ink); font-weight: 400; box-shadow: inset 0 1.65em var(--mp-surface); }
 .grades button:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -4px; }
 
 /* a topic: the list of the home, beside the map or from below */
@@ -59,7 +74,7 @@ html:has(> .map) { scrollbar-gutter: auto; }
 .panel .kinds { margin-top: 1.25rem; grid-template-columns: 5.4rem minmax(0, 1fr); } .panel .kinds a { grid-template-columns: minmax(0, 1fr) auto; } .panel .kinds .mini { display: none; }   /* the altimetry above has them all */
 
 @media (max-width: 900px) {
-  .grades { box-shadow: none; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(4px + env(safe-area-inset-bottom)); } .grades p { margin-left: 8px; } .grades button { flex: 1; min-width: 0; padding: 0 1px; } .grades .difficulty-tag { padding: .15em 0; font-size: .74rem; }
+  .grades { padding: 6px 8px calc(4px + env(safe-area-inset-bottom)); } .grades { flex-direction: column; align-items: stretch; gap: 0; } .grades p { padding: 4px 8px 6px; } .grades div { width: auto; } .grades button { flex: 1; min-width: 0; padding: 0 2px; } .grades .difficulty-tag { padding-inline: 0; font-size: .74rem; }
   .panel { left: 0; top: auto; width: auto; max-height: 52%; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); border: solid var(--mp-line); border-width: 1px 0 0; }
   .panel .kinds { grid-template-columns: minmax(0, 1fr); } .road a { padding: 9px 0; } .ride a { padding: 6px 0; }
 }
