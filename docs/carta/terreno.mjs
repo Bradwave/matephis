@@ -90,11 +90,11 @@ export function build(site, places) {
   for (const t of topics) {
     const c = T[t.id], from = before(t.id)[0], mine = peaks.filter(p => p.topics.includes(t.id)), R = mine.length ? Math.max(...mine.map(p => Math.hypot(p.x - c[0], p.y - c[1]) + p.R)) : 40;
     const rest = t.pages.map(id => pages.get(id)).filter(p => !p.peak).sort((a, b) => order[a.kind] - order[b.kind]);
-    const put = i => {
-      let best = null;
+    const put = (i, id) => {
+      let best = null; const own = hash(id) % 628 / 100;   // a side of its own: a change elsewhere does not make it jump
       for (let a = 0; a < 6.283; a += .07) for (let d = 20; d < R + 90; d += 9) {
         const x = c[0] + Math.cos(a) * d, y = c[1] + Math.sin(a) * d; if (x < 60 || y < 40 || x > W - 60 || y > H - 40) continue;
-        let k = F(x, y) * 34 + d * .35;
+        let k = F(x, y) * 34 + d * .35 + (1 - Math.cos(a - own)) * 9;
         for (const o of taken) { const e = Math.hypot(x - o.x, (y - o.y) * 1.25); if (e < o.r + 34) k += (o.r + 34 - e) * 5; }
         for (const p of peaks) if (!mine.includes(p)) { const e = Math.hypot(x - p.x, y - p.y) - p.R; if (e < 30) k += (30 - e) * 4; }
         if (from) { const f = Math.atan2(from[1] - c[1], from[0] - c[0]); k += (1 - Math.cos(a - f)) * (i ? 16 : 60); }
@@ -102,8 +102,8 @@ export function build(site, places) {
       }
       taken.push({ x: best[1], y: best[2], r: 14 }); return [best[1], best[2]];
     };
-    const starts = rest.length && order[rest[0].kind] < 2; if (!starts) t.hub = put(0);   // a test is not where one starts
-    rest.forEach((p, i) => { [p.x, p.y] = put(starts ? i : i + 1); if (starts && !i) { t.hub = [p.x, p.y]; t.gate = p.id; } });
+    const starts = rest.length && order[rest[0].kind] < 2; if (!starts) t.hub = put(0, t.id);   // a test is not where one starts
+    rest.forEach((p, i) => { [p.x, p.y] = put(starts ? i : i + 1, p.id); if (starts && !i) { t.hub = [p.x, p.y]; t.gate = p.id; } });
   }
 
   /* 5. trails: the cheapest way over the ground. Climbing costs, and a trail that exists costs less, so they join */
@@ -141,9 +141,15 @@ export function build(site, places) {
     const k = pts.findIndex(q => F(...q) >= 5); p.foot = foot; p.climb = { pts: thin(pts, .15), lo: thin(k < 0 ? pts : pts.slice(0, k + 1), .15), hi: k < 0 ? [] : thin(pts.slice(k), .15) };
   }
   for (const t of topics) {
-    const mine = t.pages.map(id => pages.get(id)).filter(p => p.id !== t.gate).sort((p, q) => Math.hypot(p.x - t.hub[0], p.y - t.hub[1]) - Math.hypot(q.x - t.hub[0], q.y - t.hub[1]));
+    const mine = t.pages.map(id => pages.get(id)).filter(p => p.id !== t.gate).sort((p, q) => !!q.peak - !!p.peak || Math.hypot(p.x - t.hub[0], p.y - t.hub[1]) - Math.hypot(q.x - t.hub[0], q.y - t.hub[1]));
     for (const p of mine) lay('sale', t.id, p.id, t.hub, p.foot || [p.x, p.y], 1.1);
   }
+
+  /* the grade written on its line, as the height on the lines of a map: where there is most room around it */
+  const walked = trails.flatMap(t => t.pts).concat(solid.flatMap(p => p.climb.pts)), marks = lines.slice(0, 10).flatMap((l, i) => l.flatMap(c => {
+    const q = c.closed ? even([...c.pts, c.pts[0]], 4) : []; if (q.length < 24) return []; const [x0, y0, x1, y1] = [0, 1].map(k => Math.min(...q.map(a => a[k]))).concat([0, 1].map(k => Math.max(...q.map(a => a[k])))), by = [lines[i - 1], lines[i + 1]].flatMap(o => o || []).flatMap(o => o.pts.length > 1 ? even([...o.pts, o.pts[0]], 4) : []).concat(walked, [...pages.values()].map(p => [p.x, p.y])).filter(a => a[0] > x0 - 30 && a[0] < x1 + 30 && a[1] > y0 - 30 && a[1] < y1 + 30);
+    let best = [0]; q.forEach((a, k) => { const u = q[(k + q.length - 3) % q.length], v = q[(k + 3) % q.length]; let d = Math.min(24, ...by.map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))); d -= Math.abs(Math.atan((v[1] - u[1]) / (v[0] - u[0] || .01))) * 2; if (d > best[0]) best = [d, a[0], a[1], Math.atan((v[1] - u[1]) / (v[0] - u[0] || .01))]; });
+    return best[0] > 4 ? [[i + 1, ...best.slice(1), best[0]]] : []; }));
 
   /* 6. the order of a topic: first read, then try, then the sheets from the easiest, then the tests */
   const mean = p => p.bars.length ? p.bars.reduce((s, [v, n]) => s + v * n, 0) / p.bars.reduce((s, b) => s + b[1], 0) : 0;
@@ -166,7 +172,7 @@ export function build(site, places) {
     const up = cost(top - 34, top), dn = cost(low, low + 34); t.label = [x, top, low, up <= dn ? 0 : 1]; t.box = [Math.min(...c.map(p => p.x - (p.R || 30))), top, Math.max(...c.map(p => p.x + (p.R || 30))), low];
   }
 
-  return { border, size: [W, H], topics: topics.map(t => ({ ...t, c: T[t.id] })), pages: [...pages.values()], lines, trails, routes: places.routes, height: F };
+  return { border, size: [W, H], topics: topics.map(t => ({ ...t, c: T[t.id] })), pages: [...pages.values()], lines, marks, trails, routes: places.routes, height: F };
 }
 
 class Heap { constructor() { this.a = []; this.n = 0; }

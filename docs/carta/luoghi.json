@@ -41,5 +41,8 @@
     ["circuiti", "magnetismo"],
     ["funzioni-circolari", "onde-e-ottica"],
     ["equazioni", "misure-e-densita"]
+  ],
+  "lifts": [
+    ["parabola", "cinematica-ripasso", "Nel moto uniformemente accelerato il grafico spazio-tempo è una parabola."]
   ]
 }

@@ -9,31 +9,32 @@ html:has(> .map) { scrollbar-gutter: auto; }
 .carta { --mp-soft: var(--mp-ink); --mp-muted: var(--mp-ink); --mp-text: var(--mp-ink); --mp-line: var(--mp-ink); position: fixed; inset: var(--bar) 0 0; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
 .carta.drag { cursor: grabbing; } .carta.aim { cursor: pointer; }
 .carta canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.names > * { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--mp-ink); text-decoration: none; will-change: transform;
-  text-shadow: 0 0 3px var(--mp-surface), 1px 1px 1px var(--mp-surface), -1px 1px 1px var(--mp-surface), 1px -1px 1px var(--mp-surface), -1px -1px 1px var(--mp-surface); }
+.names > * { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--mp-ink); text-decoration: none; will-change: transform; }
 .names > :not(.in):not(:focus-visible) { visibility: hidden; }
-.names > .off { visibility: hidden; }
-.names :is(a, button):focus-visible { outline: 2px solid var(--mp-accent); outline-offset: 2px; }
-.names button { padding: 6px 4px; border: 0; background: none; cursor: inherit; font: 600 1rem/1.15 var(--mp-font-title); text-align: center; }
-.names a { display: flex; align-items: center; min-height: 28px; font: 400 .82rem/1.2 var(--mp-font); cursor: inherit; }
-.names a > span { padding: 4px 4px 4px 14px; } .names a b { padding: 4px 0 4px 14px; font-weight: 600; } .names a b:empty { display: none; } .names a b:not(:empty) + span { padding-left: 6px; }
-.names .flip > span { padding: 4px 14px 4px 4px; } .names .flip b:not(:empty) { padding: 4px 14px 4px 4px; } .names .flip b:not(:empty) + span { order: -1; padding-right: 6px; } .names .flip b:not(:empty) { padding-left: 0; }
-.names a .ic { width: 18px; height: 18px; margin-left: -9px; padding: 1px; background: var(--mp-surface); color: var(--mp-soft); } .names a .ic + b + span, .names a .ic + span { padding-left: 5px; }
-.names .me { font-weight: 600; }
-.names .hot, .names .sel { color: var(--mp-accent); } .names .hot .ic { color: var(--mp-accent); }
-.names .big { font: 400 1.5rem/1 var(--mp-font-title); letter-spacing: .02em; color: var(--mp-muted); pointer-events: none; }
-.graded .names a:not(.has) { visibility: hidden; }
-.names .without:not(:hover, :focus-visible) { opacity: .35; }   /* a topic with no exercises of the chosen grade: only its name steps back */
-.far .names a:not(.hot):not(.me) > span { display: none; }
+.names :is(button, a > span) { cursor: inherit; } .names button:focus-visible, .names a:focus-visible > span { outline: 2px solid var(--mp-accent); outline-offset: 2px; } .names a:focus-visible { outline: none; }
+.names button { padding: 6px 4px; border: 0; background: none; font: 600 1rem/1.15 var(--mp-font-title); text-align: center; }
+/* a page: the point is its mark, the name stands on one of the four sides */
+.names a { width: 0; height: 0; font: 400 .82rem/1.25 var(--mp-font); } .names a i { font-style: normal; }
+.names a > span { position: absolute; left: 12px; top: 0; width: max-content; max-width: 9.6rem; padding: 4px 2px; white-space: normal; text-wrap: balance; transform: translateY(-50%); } .names a small { display: block; font-size: .72rem; opacity: .75; }
+.names a[data-at="l"] > span { left: auto; right: 12px; text-align: right; } .names a[data-at="u"] > span { left: 8px; transform: translateY(-100%); } .names a[data-at="v"] > span { left: 8px; transform: none; } .names a[data-at="b"] > span { left: 0; top: 9px; transform: translateX(-50%); text-align: center; } .names a[data-at="t"] > span { left: 0; top: auto; bottom: 9px; transform: translateX(-50%); text-align: center; }
+.names a b { margin-right: 6px; font-weight: 600; } .names a b:empty { display: none; }
+.names a .ic { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; margin: 0; padding: 1px; background: var(--mp-surface); color: var(--mp-ink); }
+/* where you are: the same sign on the whole map and on the small one */
+.you em { display: table; margin: 0 0 2px; padding: 1px 6px 2px; background: var(--mp-accent); color: var(--mp-on-accent); font: 600 .74rem/1.3 var(--mp-font); }
+.names .you > span { left: 17px; } .names .you[data-at="l"] > span { left: auto; right: 17px; } .names .you:is([data-at="u"], [data-at="v"]) > span { left: 12px; } .names .you[data-at="l"] em { margin-left: auto; } .names .you[data-at="b"] > span { left: 0; top: 14px; } .names .you[data-at="t"] > span { left: 0; bottom: 14px; } .names .you:is([data-at="b"], [data-at="t"]) em { margin: 0 auto 2px; }
+.names .you i { font-weight: 600; }
+.names .hot, .names .sel, .names .over { color: var(--mp-accent); } .names .hot .ic { color: var(--mp-accent); }
+.names .big { font: 400 1.5rem/1 var(--mp-font-title); letter-spacing: .02em; pointer-events: none; }
+.graded .names a:not(.has):not(.you) { visibility: hidden; } .graded .names small, .far.graded .names a:not(.hot):not(.you) i { display: none; } .far.graded .names a:not(.hot):not(.you) b { margin: 0; }
+.names .without:not(:hover, :focus-visible) { opacity: .35; }   /* a topic with no exercises of the chosen grade, or off the road: only its name steps back */
 
 /* the scale: what a line means, and where the exercises of a grade are */
 .grades { position: absolute; z-index: 2; left: 24px; bottom: 16px; cursor: default; background: var(--mp-surface); box-shadow: 0 0 10px 10px var(--mp-surface); }
 .grades p { margin: 0 0 2px 1px; font-size: .84rem; line-height: 1.4; color: var(--mp-ink); } .grades p:empty { display: none; }
 .grades div { display: flex; touch-action: none; }
-.grades button { position: relative; flex: none; min-width: 44px; height: 44px; padding: 0 4px; border: 0; background: none; font: 500 .88rem var(--mp-font); color: var(--mp-soft); cursor: pointer; }
-.grades button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--mp-muted); }
-.grades button.hi { color: var(--mp-accent); } .grades button.hi::after { background: var(--mp-accent); }
-.grades button.on { font-weight: 700; } .grades button.on::after { height: 4px; bottom: 5px; }
+.grades button { flex: none; min-width: 40px; height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer; }
+.grades .difficulty-tag { display: block; margin: 0; padding: .1em .4em; pointer-events: none; text-align: center; font-size: .8rem; } .grades .difficulty-tag::after { display: none; }   /* the tags of the exercises, as everywhere */
+.graded .grades button:not(.on) { opacity: .4; }
 .grades button:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -4px; }
 
 /* a topic: the list of the home, beside the map or from below */
@@ -44,21 +45,23 @@ html:has(> .map) { scrollbar-gutter: auto; }
 .alt { margin: 2px 0 10px; }
 .alt-bars { position: relative; height: 52px; cursor: pointer; touch-action: pan-y; } .alt-bars.none { display: none; }
 .alt-bars svg { display: block; width: 100%; height: 100%; overflow: visible; } .alt-bars svg * { pointer-events: none; } .alt-bars rect { fill: var(--mp-ink); }
+.alt-bars .ground { fill: var(--mp-ink); opacity: .16; } .alt-bars .ground.red { fill: var(--mp-accent); opacity: .26; }
 .alt-bars .top { fill: none; stroke: var(--mp-ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; } .alt-bars .full { fill: var(--mp-ink); } .alt-bars .top.red { stroke: var(--mp-accent); } .alt-bars .full.red { fill: var(--mp-accent); }
 .alt-says { display: flex; align-items: center; gap: 12px; min-height: 36px; margin: 0; font-size: .88rem; line-height: 1.35; color: var(--mp-soft); }
 .alt-says > span { flex: 1; display: flex; align-items: center; min-width: 0; white-space: nowrap; } .alt-says a { overflow: hidden; text-overflow: ellipsis; padding: 6px 0; color: var(--mp-ink); text-decoration: none; }
-.alt-says i { flex: none; margin-right: 10px; font-style: normal; font-weight: 600; } .alt-says i.hi { color: var(--mp-accent); }
+.alt-says .difficulty-tag { flex: none; margin: 0 10px 0 0; } .alt-says .difficulty-tag::after { display: none; }
 .alt-says .tx { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; text-decoration: none; } .alt-says .tx .ic { width: 18px; height: 18px; color: inherit; } .alt-says .tx[aria-pressed="true"] { color: var(--mp-accent); }
-.panel .way { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); margin: 0; font-size: .88rem; line-height: 1.5; color: var(--mp-muted); }
-.panel .way > span:first-child, .panel .way a { padding: 3px 0; }
-.panel .way a { display: inline-block; margin-right: 14px; color: var(--mp-text); text-decoration: none; }
-@media (hover: hover) { .panel .way a:hover { color: var(--mp-accent); } }
+.road { margin: 0 0 10px; font-size: .88rem; line-height: 1.5; } .road p { margin: 0; } .road h3 { margin: 0; padding: 0; border: 0; font: 400 .82rem/1.5 var(--mp-font); opacity: .75; }
+.road a { display: inline-block; padding: 3px 0; color: var(--mp-ink); text-decoration: none; } .road b { font-weight: 600; } .road .go { width: 14px; height: 14px; margin: 0 2px; vertical-align: -2px; color: var(--mp-ink); }
+@media (hover: hover) { .road a:hover { color: var(--mp-accent); } }
+.ride { display: flex; gap: 8px; margin: 0 0 10px; font-size: .88rem; line-height: 1.45; } .ride .ic { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--mp-ink); } .ride a { display: block; color: var(--mp-ink); font-weight: 500; text-decoration: none; }
+@media (hover: hover) { .ride a:hover { color: var(--mp-accent); } }
 .panel .kinds { margin-top: 1.25rem; grid-template-columns: 5.4rem minmax(0, 1fr); } .panel .kinds a { grid-template-columns: minmax(0, 1fr) auto; } .panel .kinds .mini { display: none; }   /* the altimetry above has them all */
 
 @media (max-width: 900px) {
-  .grades { box-shadow: none; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(4px + env(safe-area-inset-bottom)); } .grades p { margin-left: 8px; } .grades button { flex: 1; min-width: 0; padding: 0; font-size: .84rem; }
+  .grades { box-shadow: none; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(4px + env(safe-area-inset-bottom)); } .grades p { margin-left: 8px; } .grades button { flex: 1; min-width: 0; padding: 0 1px; } .grades .difficulty-tag { padding: .15em 0; font-size: .74rem; }
   .panel { left: 0; top: auto; width: auto; max-height: 52%; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); border: solid var(--mp-line); border-width: 1px 0 0; }
-  .panel .kinds { grid-template-columns: minmax(0, 1fr); } .panel .way { line-height: 1.4; } .panel .way > span:first-child, .panel .way a { padding: 8px 0; }
+  .panel .kinds { grid-template-columns: minmax(0, 1fr); } .road a { padding: 9px 0; } .ride a { padding: 6px 0; }
 }
 
 /* ---- The home: one more button in the bar, so the field leaves it some room ---- */
@@ -69,14 +72,15 @@ html:has(> .map) { scrollbar-gutter: auto; }
 .rel h2 { line-height: 28px; margin-bottom: 4px; }
 .rel-swap, .rel-all { position: absolute; right: -11px; top: -8px; } .rel .rel-all { right: 33px; display: grid; padding: 0; color: var(--mp-ink); } .rel.as-list .rel-all { display: none; } @media (hover: hover) { .rel .rel-all:hover { color: var(--mp-accent); } } :is(.rel-swap, .rel-all) svg { width: 18px; height: 18px; }
 .rel:not(.as-list) > ul, .rel.as-list > :is(.rel-map, .rel-cap) { display: none; }
-.rel-map { position: relative; height: 200px; overflow: hidden; }
+.rel-map { position: relative; height: 240px; overflow: hidden; }
 .rel-map .all { position: absolute; inset: 0; padding: 0; }
 .rel-map svg { position: absolute; left: calc(50% - 180px); top: 0; pointer-events: none; background: none; }
 .rel-map svg path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.rel-map .lo { stroke: var(--mp-ink); stroke-width: 1.2; } .rel-map .hi { stroke: var(--mp-accent); stroke-width: 1.4; }
-.rel-map .via { stroke: var(--mp-ink); stroke-width: 3; } .rel-map .sp { stroke: var(--mp-ink); stroke-width: 1.8; stroke-dasharray: 7 6; stroke-linecap: butt; }
-.rel-map .up { stroke: var(--mp-ink); stroke-width: 2.6; stroke-dasharray: 10 5; stroke-linecap: butt; } .rel-map .up.hi { stroke: var(--mp-accent); stroke-width: 2.6; }
-[data-theme="dark"] .rel-map { & .lo { stroke-width: .8; } & .hi { stroke-width: 1; } & .sp { stroke-width: 1.2; } & .via { stroke-width: 2.4; } & :is(.up, .up.hi) { stroke-width: 2; } }   /* a light line on a dark page looks thicker than it is */
+.rel-map .lo { stroke: var(--mp-ink); stroke-width: 1.6; opacity: .3; } .rel-map .hi { stroke: var(--mp-accent); stroke-width: 1.6; opacity: .4; }
+.rel-map .via { stroke: var(--mp-ink); stroke-width: 3; } .rel-map .sp { stroke: var(--mp-ink); stroke-width: 2; stroke-dasharray: 7 6; stroke-linecap: butt; opacity: .75; }
+.rel-map .up { stroke: var(--mp-ink); stroke-width: 2.6; stroke-dasharray: 10 5; stroke-linecap: butt; } .rel-map .up.hi { stroke: var(--mp-accent); stroke-width: 2.6; opacity: 1; }
+/* the names, where there is room for them: never past the edge */
+.rel-map .tip { position: absolute; left: 0; top: 0; width: max-content; padding: 0 !important; font-size: .74rem !important; line-height: 1.25; color: var(--mp-ink); text-decoration: none; text-wrap: balance; } .rel-map .tip small { display: block; font-size: .68rem; opacity: .75; } .rel-map .tip.hot { color: var(--mp-accent); } .rel-map .tip em { margin: 0; font-size: .7rem; }
 .rel-map svg a { padding: 0; } .rel-map circle { fill: transparent; pointer-events: all; }
 .rel-map svg a path { fill: var(--mp-surface); stroke: var(--mp-ink); stroke-width: 2; }
 .rel-map svg a.on path { stroke: var(--mp-ink); stroke-width: 4; } .rel-map svg a.done path { fill: var(--mp-ink); stroke: var(--mp-ink); }
