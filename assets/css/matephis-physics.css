@@ -122,8 +122,9 @@
   touch-action: none;
 }
 
-/* What can be moved by hand in the plot's look (grab.js): four corners around it. They close
-   in and turn red while it is held; around a body in motion they show only when it is pointed at */
+/* What can be moved by hand in the plot's look (grab.js): four corners around it, red while it is
+   held; around a body in motion they show only when it is pointed at. Nothing here is animated:
+   the only thing that moves is the scene */
 .matephis-physics-svg .mp-grab,
 .matephis-physics-svg .mp-grab *,
 .matephis-physics-as-plot [data-vector] .mp-vector-hit {
@@ -131,7 +132,6 @@
 }
 
 .matephis-physics-svg .mp-grab {
-  --d: 0px;
   cursor: grab;
   touch-action: none;
 }
@@ -145,8 +145,6 @@
   stroke: var(--physics-ink);
   stroke-width: 1.5;
   opacity: 0;
-  transform: translate(calc(var(--x) * var(--d)), calc(var(--y) * var(--d)));
-  transition: transform 120ms ease-out, opacity 120ms ease-out, stroke 120ms ease-out;
 }
 
 .matephis-physics-svg .mp-grab.is-set .mp-corner {
@@ -154,17 +152,9 @@
 }
 
 @media (hover: hover) {
-  .matephis-physics-svg .mp-grab:hover {
-    --d: 3px;
-  }
-
   .matephis-physics-svg .mp-grab:hover .mp-corner {
     opacity: 1;
   }
-}
-
-.matephis-physics-svg .mp-grab.is-held {
-  --d: -2px;
 }
 
 .matephis-physics-svg .mp-grab.is-held .mp-corner {
@@ -175,24 +165,10 @@
 /* One vector at a time: a tap leaves it alone, the others pale */
 .matephis-physics-as-plot [data-vector] {
   cursor: pointer;
-  transition: opacity 120ms ease-out;
 }
 
 .matephis-physics-svg.mp-has-one [data-vector]:not(.is-one) {
   opacity: 0.15;
-}
-
-@media (hover: hover) {
-  .matephis-physics-svg:not(.dragging, .mp-has-one):has([data-vector]:hover) [data-vector]:not(:hover) {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .matephis-physics-svg .mp-corner,
-  .matephis-physics-as-plot [data-vector] {
-    transition: none;
-  }
 }
 
 /* Energy bars in the same look: no box around them */

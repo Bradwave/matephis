@@ -107,9 +107,7 @@ describe('grab', () => {
         expect(s.params.x).toBeCloseTo(3.37, 3);
         s.grab.held = { ...h, svg: s.svg };
         s.grab.moved = true;
-        globalThis.matchMedia = () => ({ matches: true });
         s.grab.up();
-        delete globalThis.matchMedia;
         expect(s.params.x).toBe(3.5);
     });
     it('keeps the tip of a velocity within reach when the velocity is zero', () => {

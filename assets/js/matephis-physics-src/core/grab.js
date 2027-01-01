@@ -29,7 +29,6 @@ const PLACE = [undefined, 'm', 'cm', 'deg', 'rad'], MOTION = [undefined, 'm/s', 
 const FINGER = 22, TIP = 10;
 /** A run slower than this (ms) is made coarser while something is held. */
 const SLOW = 5;
-const SETTLE_MS = 120;
 /** How far from the body the corners of an arrow of length L are (px): at its tip, or clear of the body when it is short. */
 const NEAR = 20, reach = (L) => L + Math.max(0, NEAR - L / 2), unreach = (D) => (D > 2 * NEAR ? D : Math.max(0, 2 * (D - NEAR)));
 
@@ -199,7 +198,7 @@ export class Grab {
                 const g = createSvgElement('g', { 'data-grab': h.key }), hit = createSvgElement('rect', { fill: 'transparent' });
                 g.appendChild(hit);
                 const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
-                    const c = createSvgElement('path', { class: 'mp-corner', style: `--x:${i};--y:${j}` });
+                    const c = createSvgElement('path', { class: 'mp-corner' });
                     g.appendChild(c);
                     return { c, i, j };
                 });
@@ -251,7 +250,6 @@ export class Grab {
         svg.setPointerCapture(e.pointerId);
         this.svgs.forEach(q => q.classList.add('dragging'));
         this.moved = false;
-        if (this.settling) this.settling();
         this.held = { ...h, svg, pointer: e.pointerId, start: [e.clientX, e.clientY], off: sub(h.p, this.world(e, svg)), dir: 1, pxPerMetre: v.k };
         if (h.kind === 'time' && s.clock) s.clock.pause();
         s.requestDraw();
@@ -293,29 +291,11 @@ export class Grab {
     }
     round(k, v) { const { lo, hi, step } = this.range(k); return step ? Number(clamp(lo + Math.round((v - lo) / step) * step, lo, hi).toFixed(6)) : v; }
 
-    /** Let go: the values go to the nearest step of their sliders. */
+    /** Let go: the values go to the nearest step of their sliders, at once. */
     settle(h) {
-        const s = this.scene, from = h.params.map(k => this.value(k)), to = h.params.map((k, i) => this.round(k, from[i])), sim = s.sim;
-        const end = () => {
-            this.settling = null;
-            h.params.forEach((k, i) => s.setParam(k, to[i], false));
-            if (sim) { sim.draft = 0; sim.signature = null; }
-            s.requestDraw();
-        };
-        const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (typeof performance === 'undefined' || typeof requestAnimationFrame !== 'function' || still) { end(); return; }
-        const t0 = performance.now();
-        let on = true;
-        this.settling = () => { on = false; end(); };
-        const step = () => {
-            if (!on || s._destroyed) return;
-            const u = (performance.now() - t0) / SETTLE_MS;
-            if (u >= 1) { end(); return; }
-            h.params.forEach((k, i) => this.put(k, from[i] + (to[i] - from[i]) * (1 - (1 - u) ** 3)));
-            s.requestDraw();
-            requestAnimationFrame(step);
-        };
-        step();
+        const s = this.scene;
+        h.params.forEach(k => s.setParam(k, this.round(k, this.value(k)), false));
+        if (s.sim) { s.sim.draft = 0; s.sim.signature = null; }
     }
 
     /**
