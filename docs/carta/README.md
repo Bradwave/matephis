@@ -32,7 +32,7 @@ page has, or what the page is. Where you are, neither.
 
 The map explains itself: no captions.
 
-The map stands in a frame, one thin line of ink, with the scale as its bottom strip and the open topic as its side. The
+The map stands in a frame, the thin pale line of the site's dividers, with the scale as its bottom strip and the open topic as its side. The
 small map has the same frame. The opening view keeps room for the outermost names, so that the frame cuts none on a desktop.
 
 The scale under the map has the letters and the colours of the difficulty tags of the site, each colour as a line; the one you

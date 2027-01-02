@@ -3,10 +3,12 @@
    The red mark is where you are. */
 
 /* ---- The whole map ---- */
+/* the frame is the line of the site, as quiet as its dividers: inside .carta that token is ink */
+.map { --frame: var(--mp-line); }
 .map, html:has(> .map) { height: 100%; overflow: hidden; }
 html:has(> .map) { scrollbar-gutter: auto; } .map::before { display: none; }
 .map .bar-in { max-width: none; } .map #b-search { margin-right: 0; }
-.carta { --mp-soft: var(--mp-ink); --mp-muted: var(--mp-ink); --mp-text: var(--mp-ink); --mp-line: var(--mp-ink); position: fixed; inset: var(--bar) 24px 24px; border: 1px solid var(--mp-line); background: var(--mp-surface); overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.carta { --mp-soft: var(--mp-ink); --mp-muted: var(--mp-ink); --mp-text: var(--mp-ink); --mp-line: var(--mp-ink); position: fixed; inset: var(--bar) 24px 24px; border: 1px solid var(--frame); background: var(--mp-surface); overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
 .carta.drag { cursor: grabbing; } .carta.aim { cursor: pointer; }
 .map #b-close[hidden] { display: none; }
 /* the drawing. The ground is the same ink made pale, the trails are full ink, red is you and what you choose */
@@ -39,12 +41,12 @@ html:has(> .map) { scrollbar-gutter: auto; } .map::before { display: none; }
 .you em { display: table; margin: 0 0 2px; padding: 1px 6px 2px; background: var(--mp-accent); color: var(--mp-on-accent); font: 600 .74rem/1.3 var(--mp-font); }
 .names .you:is([data-at="l"], [data-at="w"], [data-at="x"]) em { margin-left: auto; } .names .you:is([data-at="b"], [data-at="t"]) em { margin: 0 auto 2px; }
 .names .you i { font-weight: 600; }
-.names .hot, .names .sel, .names .over { color: var(--mp-accent); }
+.names .hot, .names .sel, .names .aimed { color: var(--mp-accent); }
 .names .big { font: 400 1.5rem/1 var(--mp-font-title); letter-spacing: .02em; pointer-events: none; }
 .names .without:not(:hover, :focus-visible) { opacity: .35; }   /* a topic with no exercises of the chosen grade, or off the road: only its name steps back */
 
 /* the scale: what a line means, and where the exercises of a grade are. The colour of each tag is a line under its letters; the one you choose is the whole tag */
-.grades { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 4px 16px 4px 12px; border-top: 1px solid var(--mp-line); cursor: default; background: var(--mp-surface); }
+.grades { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 4px 16px 4px 12px; border-top: 1px solid var(--frame); cursor: default; background: var(--mp-surface); }
 .grades { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 24px; } .grades p { margin: 0; font-size: .84rem; line-height: 1.4; color: var(--mp-ink); } .grades p:empty { display: none; }
 .grades div { display: flex; width: max-content; touch-action: none; }
 .grades button { flex: none; min-width: 42px; height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
@@ -53,7 +55,7 @@ html:has(> .map) { scrollbar-gutter: auto; } .map::before { display: none; }
 .grades button:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -4px; }
 
 /* a topic: the list of the home, beside the map or from below */
-.panel { position: absolute; z-index: 3; right: 0; top: 0; bottom: 0; width: 25rem; padding: 6px 24px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--mp-surface); border-left: 1px solid var(--mp-line); cursor: auto; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+.panel { position: absolute; z-index: 3; right: 0; top: 0; bottom: 0; width: 25rem; padding: 6px 24px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--mp-surface); border-left: 1px solid var(--frame); cursor: auto; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
 .carta:not(.open) .panel { display: none; } .panel section:not(.on) { display: none; }
 .panel > .ib { position: sticky; float: right; top: 0; margin-right: -11px; background: var(--mp-surface); }
 .panel h2 { margin: 0 0 .5rem; padding: 0; border: 0; font: 600 1.35rem/44px var(--mp-font-title); outline: none; }
@@ -76,7 +78,7 @@ html:has(> .map) { scrollbar-gutter: auto; } .map::before { display: none; }
 @media (max-width: 900px) {
   .carta { inset: var(--bar) 16px max(16px, env(safe-area-inset-bottom)); }
   .grades { padding: 4px; } .grades { flex-direction: column; align-items: stretch; gap: 0; } .grades p { padding: 4px 8px 6px; } .grades div { width: auto; } .grades button { flex: 1; min-width: 0; padding: 0 2px; } .grades .difficulty-tag { padding-inline: 0; font-size: .74rem; }
-  .panel { left: 0; top: auto; width: auto; max-height: 52%; padding: 4px 16px 16px; border: solid var(--mp-line); border-width: 1px 0 0; }
+  .panel { left: 0; top: auto; width: auto; max-height: 52%; padding: 4px 16px 16px; border: solid var(--frame); border-width: 1px 0 0; }
   .panel .kinds { grid-template-columns: minmax(0, 1fr); } .road a { padding: 9px 0; } .ride a { padding: 6px 0; }
 }
 
@@ -88,7 +90,7 @@ html:has(> .map) { scrollbar-gutter: auto; } .map::before { display: none; }
 .rel h2 { line-height: 28px; margin-bottom: 10px; }
 .rel-swap, .rel-all { position: absolute; right: -11px; top: -8px; } .rel .rel-all { right: 33px; display: grid; padding: 0; color: var(--mp-ink); } .rel.as-list .rel-all { display: none; } @media (hover: hover) { .rel .rel-all:hover { color: var(--mp-accent); } } :is(.rel-swap, .rel-all) svg { width: 18px; height: 18px; }
 .rel:not(.as-list) > ul, .rel.as-list > :is(.rel-map, .rel-cap) { display: none; }
-.rel-map { position: relative; box-sizing: border-box; height: 242px; overflow: hidden; border: 1px solid var(--mp-ink); }
+.rel-map { position: relative; box-sizing: border-box; height: 242px; overflow: hidden; border: 1px solid var(--mp-line); }
 .rel-map .all { position: absolute; inset: 0; padding: 0; }
 .rel-map svg { position: absolute; left: calc(50% - 180px); top: 0; pointer-events: none; background: none; }
 .rel-map svg path { fill: none; stroke-linejoin: round; stroke-linecap: round; }

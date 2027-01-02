@@ -128,7 +128,7 @@ function label() {
   }
 }
 /** The topic under the mouse */
-const aim = t => { if (t === over) return; for (const l of L) if (l.t) l.e.classList.toggle('over', l.t.id === t); over = t; };
+const aim = t => { if (t === over) return; for (const l of L) if (l.t) l.e.classList.toggle('aimed', l.t.id === t); over = t; };
 const heat = p => { if (p === hot) return; hot?.e.classList.remove('hot'); hot = p; p?.e.classList.add('hot'); root.classList.toggle('aim', !!p); ask(); };
 
 /* ---- moving. A jump is short, so the eye can follow it ---- */
